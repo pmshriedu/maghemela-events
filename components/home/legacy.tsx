@@ -20,7 +20,7 @@ const milestones = [
     description: "Awarded cultural heritage status",
   },
   {
-    year: "2026",
+    year: "Present",
     title: "71 Years",
     description: "Celebrating 71 Years of Culture & Community",
   },

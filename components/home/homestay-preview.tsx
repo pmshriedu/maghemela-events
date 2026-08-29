@@ -101,7 +101,7 @@ export function HomestayPreview() {
           </div>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
             Experience the warmth of Sikkim hospitality at our carefully
-            selected homestays and hotels. Perfect for your Maghey Mela 2026
+            selected homestays and hotels. Perfect for your Maghey Mela
             visit.
           </p>
         </div>

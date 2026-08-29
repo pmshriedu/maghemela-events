@@ -6,9 +6,7 @@ const nextConfig = {
   images: {
     unoptimized: true,
   },
-  turbopack: {
-    root: "c:\\Users\\NIGHTWOLF\\Documents\\cultural-event-webapp",
-  },
+
 };
 
 export default nextConfig;

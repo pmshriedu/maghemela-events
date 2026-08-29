@@ -41,11 +41,11 @@ const cinzel = Cinzel({
 
 export const metadata: Metadata = {
   title: {
-    default: "Maghey Sankranti Mela 2026 - Sikkim's Grandest Cultural Festival",
-    template: "%s | Maghey Sankranti Mela 2026",
+    default: "Maghey Sankranti Mela - Sikkim's Grandest Cultural Festival",
+    template: "%s | Maghey Sankranti Mela",
   },
   description:
-    "Experience the 71-year legacy of Maghey Sankranti Mela at Jorethang Nayabazar, Sikkim. Join thousands for cultural performances, adventure activities, holy dips, and festivities celebrating Sikkim's rich heritage from January 14-22, 2026.",
+    "Experience the 71-year legacy of Maghey Sankranti Mela at Jorethang Nayabazar, Sikkim. Join thousands for cultural performances, adventure activities, holy dips, and festivities celebrating Sikkim's rich heritage from January 14-22.",
   keywords: [
     "Maghey Sankranti Mela",
     "Jorethang Nayabazar",
@@ -66,7 +66,7 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Maghey Sankranti Mela Celebration Committee" }],
   creator: "Maghey Sankranti Mela Celebration Committee",
-  publisher: "Maghey Sankranti Mela 2026",
+  publisher: "Maghey Sankranti Mela",
   formatDetection: {
     email: false,
     address: false,
@@ -77,11 +77,11 @@ export const metadata: Metadata = {
     canonical: "/",
   },
   openGraph: {
-    title: "Maghey Sankranti Mela 2026 - Sikkim's Grandest Cultural Festival",
+    title: "Maghey Sankranti Mela - Sikkim's Grandest Cultural Festival",
     description:
-      "Experience 71 years of cultural heritage at Jorethang Nayabazar, Sikkim. Join thousands for cultural performances, adventure activities, and traditional celebrations from January 14-22, 2026.",
+      "Experience 71 years of cultural heritage at Jorethang Nayabazar, Sikkim. Join thousands for cultural performances, adventure activities, and traditional celebrations from January 14-22.",
     url: "https://magheymela.com",
-    siteName: "Maghey Sankranti Mela 2026",
+    siteName: "Maghey Sankranti Mela",
     locale: "en_US",
     type: "website",
     images: [
@@ -89,13 +89,13 @@ export const metadata: Metadata = {
         url: "/og-image.jpg",
         width: 1200,
         height: 630,
-        alt: "Maghey Sankranti Mela 2026 - Cultural Festival at Jorethang Nayabazar, Sikkim",
+        alt: "Maghey Sankranti Mela - Cultural Festival at Jorethang Nayabazar, Sikkim",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Maghey Sankranti Mela 2026 - Sikkim's Grandest Cultural Festival",
+    title: "Maghey Sankranti Mela - Sikkim's Grandest Cultural Festival",
     description:
       "Experience 71 years of cultural heritage at Jorethang Nayabazar, Sikkim. Join thousands for cultural performances and traditional celebrations.",
     images: ["/og-image.jpg"],
@@ -119,7 +119,7 @@ export const metadata: Metadata = {
   category: "culture",
   classification: "Cultural Festival",
   generator: "Next.js 14",
-  applicationName: "Maghey Sankranti Mela 2026",
+  applicationName: "Maghey Sankranti Mela",
   referrer: "origin-when-cross-origin",
   icons: {
     icon: [
@@ -165,10 +165,10 @@ export default function RootLayout({
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "Event",
-              name: "Maghey Sankranti Mela 2026",
+              name: "Maghey Sankranti Mela",
               description:
                 "Sikkim's grandest cultural festival celebrating 71 years of heritage, tradition, and unity at the sacred confluence of Rangeet and Rammam rivers.",
-              startDate: "2026-01-14",
+              startDate: "01-14",
               endDate: "2026-01-21",
               eventStatus: "https://schema.org/EventScheduled",
               eventAttendanceMode:

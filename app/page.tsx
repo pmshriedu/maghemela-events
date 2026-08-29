@@ -16,21 +16,21 @@ import { DesktopDock } from "@/components/navigation/desktop-dock";
 import { MobileNav } from "@/components/navigation/mobile-nav";
 
 export const metadata: Metadata = {
-  title: "Home - Welcome to Maghey Sankranti Mela 2026",
+  title: "Home - Welcome to Maghey Sankranti Mela",
   description:
-    "Welcome to the official website of Maghey Sankranti Mela 2026, Sikkim's grandest cultural festival at Jorethang Nayabazar. Experience 71 years of tradition, cultural heritage, adventure activities, and spiritual celebrations from January 14-22, 2026.",
+    "Welcome to the official website of Maghey Sankranti Mela, Sikkim's grandest cultural festival at Jorethang Nayabazar. Experience 71 years of tradition, cultural heritage, adventure activities, and spiritual celebrations from January 14-22.",
   keywords: [
     "home page",
     "welcome",
-    "Maghey Sankranti Mela 2026",
+    "Maghey Sankranti Mela",
     "festival home",
     "Sikkim cultural festival",
-    "January 2026 events",
+    "January events",
     "Jorethang celebration",
   ],
   openGraph: {
     title:
-      "Welcome to Maghey Sankranti Mela 2026 - Sikkim's Grandest Cultural Festival",
+      "Welcome to Maghey Sankranti Mela - Sikkim's Grandest Cultural Festival",
     description:
       "Discover the magic of 71 years of tradition at Jorethang Nayabazar, Sikkim. Join us for cultural performances, adventure activities, and spiritual celebrations.",
     url: "/",
@@ -39,7 +39,7 @@ export const metadata: Metadata = {
         url: "/og-home.jpg",
         width: 1200,
         height: 630,
-        alt: "Maghey Sankranti Mela 2026 Homepage - Cultural Festival Celebration",
+        alt: "Maghey Sankranti Mela Homepage - Cultural Festival Celebration",
       },
     ],
   },

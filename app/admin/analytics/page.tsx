@@ -85,7 +85,7 @@ export default function VisitorAnalyticsPage() {
             📊 Visitor Analytics Dashboard
           </h1>
           <p className="text-muted-foreground">
-            Track and analyze website visitors for Maghey Sankranti Mela 2026
+            Track and analyze website visitors for Maghey Sankranti Mela
           </p>
         </div>
 

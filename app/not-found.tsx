@@ -8,9 +8,9 @@ import { MobileNav } from "@/components/navigation/mobile-nav";
 import { GoBackButton } from "@/components/ui/go-back-button";
 
 export const metadata: Metadata = {
-  title: "Page Not Found - Maghey Sankranti Mela 2026",
+  title: "Page Not Found - Maghey Sankranti Mela",
   description:
-    "The page you're looking for doesn't exist. Return to the Maghey Sankranti Mela 2026 homepage to explore Sikkim's grandest cultural festival.",
+    "The page you're looking for doesn't exist. Return to the Maghey Sankranti Mela homepage to explore Sikkim's grandest cultural festival.",
 };
 
 export default function NotFoundPage() {
@@ -47,7 +47,7 @@ export default function NotFoundPage() {
                 <p className="text-base text-muted-foreground mb-8">
                   Perhaps you mistyped the URL or the page has been moved. Let's
                   get you back to celebrating the rich heritage of Maghey
-                  Sankranti Mela 2026.
+                  Sankranti Mela.
                 </p>
 
                 {/* Action Buttons */}

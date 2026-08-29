@@ -23,7 +23,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "About Maghey Sankranti Mela - 71 Years of Cultural Heritage",
     description:
-      "Discover the remarkable journey of Sikkim's grandest cultural festival from 1955 to 2026, celebrating traditions and bringing communities together.",
+      "Discover the remarkable journey of Sikkim's grandest cultural festival from 1955 to the present day, celebrating traditions and bringing communities together.",
     url: "/about",
     images: [
       {
@@ -50,7 +50,7 @@ export default function AboutPage() {
 
           <div className="max-w-4xl mx-auto">
             <h1 className="text-5xl font-bold mb-6 text-balance">
-              About Maghey Sankranti Mela 2026
+              About Maghey Sankranti Mela
             </h1>
 
             <div className="text-center mb-8">

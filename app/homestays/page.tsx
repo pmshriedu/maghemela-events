@@ -331,14 +331,14 @@ export default function HomestaysPage() {
               </h1>
               <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
                 Discover comfortable homestays and premium hotels for your visit
-                to the Maghey Sankranti Mela 2026. Experience authentic
+                to the Maghey Sankranti Mela. Experience authentic
                 Sikkimese hospitality in the heart of West Sikkim.
               </p>
 
               <div className="flex flex-wrap justify-center gap-4 text-sm">
                 <div className="flex items-center gap-2 px-4 py-2 bg-card rounded-full border">
                   <Calendar className="h-4 w-4 text-primary" />
-                  <span>14-22 January 2026</span>
+                  <span>14-22 January</span>
                 </div>
                 <div className="flex items-center gap-2 px-4 py-2 bg-card rounded-full border">
                   <MapPin className="h-4 w-4 text-secondary" />
@@ -481,7 +481,7 @@ export default function HomestaysPage() {
             >
               <h2 className="text-2xl md:text-3xl font-bold mb-6 text-foreground flex items-center gap-2">
                 <Star className="h-6 w-6 text-accent" />
-                Important Information for Maghey Sankranti Mela 2026
+                Important Information for Maghey Sankranti Mela
               </h2>
               <div className="grid md:grid-cols-2 gap-8">
                 <div>

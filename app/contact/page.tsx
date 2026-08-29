@@ -20,7 +20,7 @@ export default function ContactPage() {
     {
       icon: Users,
       title: "Organising Committee",
-      details: ["Maghey Sankranti Mela 2026 . Jorethang Nayabazar"],
+      details: ["Maghey Sankranti Mela . Jorethang Nayabazar"],
       color: "text-primary",
     },
     {
@@ -37,7 +37,7 @@ export default function ContactPage() {
       icon: Calendar,
       title: "Festival Dates",
       details: [
-        "14th January – 22nd January 2026",
+        "14th January – 22nd January",
         "9 Days of Celebration",
         "Daily Events: 6:00 AM - 10:00 PM",
       ],
@@ -372,7 +372,7 @@ export default function ContactPage() {
 
               <div className="text-center mt-8">
                 <p className="text-lg font-semibold text-primary mb-2">
-                  Jorethang Maghey Sankranti Mela 2026
+                  Jorethang Maghey Sankranti Mela
                 </p>
                 <p className="text-muted-foreground">
                   "Like the confluence of the Rangeet and Rangam rivers, Maghey
