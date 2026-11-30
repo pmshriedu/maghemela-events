@@ -300,24 +300,37 @@ export default function GalleryPage() {
 
   const categories = [
     "All",
+    "Latest",
+    "Past Celebrations",
     "Cultural",
     "Community",
-    "Arts",
     "Sports",
-    "Entertainment",
-    "Education",
     "Agriculture",
+    "Arts",
+    "Entertainment",
   ];
+
+  const isLatestPhoto = (src: string) => {
+    // 2026 and earlier are past celebrations. Only new year 2027 uploads are latest.
+    if (src.includes("2026")) return false;
+    return (
+      src.includes("2027") ||
+      src.includes("banner gallery") ||
+      src.includes("logo launching")
+    );
+  };
 
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(
     null
   );
 
-  const filteredImages =
-    selectedCategory === "All"
-      ? galleryImages
-      : galleryImages.filter((image) => image.category === selectedCategory);
+  const filteredImages = galleryImages.filter((image) => {
+    if (selectedCategory === "All") return true;
+    if (selectedCategory === "Latest") return isLatestPhoto(image.src);
+    if (selectedCategory === "Past Celebrations") return !isLatestPhoto(image.src);
+    return image.category === selectedCategory;
+  });
 
   const openModal = (index: number) => {
     setSelectedImageIndex(index);
@@ -407,6 +420,18 @@ export default function GalleryPage() {
                       fill
                       className="object-cover group-hover:scale-110 transition-transform duration-500"
                     />
+                    {/* Status Badge */}
+                    <div className="absolute top-3 right-3 z-10 pointer-events-none">
+                      {isLatestPhoto(image.src) ? (
+                        <span className="inline-flex items-center bg-gradient-to-r from-amber-500 to-orange-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-md border border-white/30 backdrop-blur-xs">
+                          Latest
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center bg-black/60 text-white/90 text-[10px] font-medium px-2 py-0.5 rounded-full backdrop-blur-xs border border-white/20">
+                          Past Celebration
+                        </span>
+                      )}
+                    </div>
                     <div className="absolute inset-0 bg-linear-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                   </div>
 

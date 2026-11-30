@@ -1,5 +1,6 @@
 "use client";
 
+import React from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useVisitor } from "@/components/providers/visitor-provider";
 import { toast } from "sonner";
@@ -11,13 +12,13 @@ interface NavigationBlockerProps {
   className?: string;
 }
 
-export function NavigationBlocker({
-  href,
-  children,
-  onClick,
-  className,
-  ...props
-}: NavigationBlockerProps & React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+export const NavigationBlocker = React.forwardRef<
+  HTMLAnchorElement,
+  NavigationBlockerProps & React.AnchorHTMLAttributes<HTMLAnchorElement>
+>(function NavigationBlocker(
+  { href, children, onClick, className, ...props },
+  ref
+) {
   const router = useRouter();
   const pathname = usePathname();
   const { hasCompletedForm, isPopupVisible } = useVisitor();
@@ -59,8 +60,14 @@ export function NavigationBlocker({
   };
 
   return (
-    <a href={href} onClick={handleClick} className={className} {...props}>
+    <a
+      ref={ref}
+      href={href}
+      onClick={handleClick}
+      className={className}
+      {...props}
+    >
       {children}
     </a>
   );
-}
+});

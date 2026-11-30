@@ -14,6 +14,7 @@ import {
   Camera,
   MoreHorizontal,
   X,
+  Compass,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { motion, AnimatePresence } from "framer-motion";
@@ -22,8 +23,9 @@ import { VisitorContext } from "@/components/providers/visitor-provider";
 
 const navItems = [
   { href: "/", icon: Home, label: "Home" },
-  { href: "/about", icon: Info, label: "About" },
   { href: "/events", icon: Calendar, label: "Events" },
+  { href: "/map", icon: Compass, label: "Map" },
+  { href: "/about", icon: Info, label: "About" },
   { href: "/homestays", icon: MapPin, label: "Homestays" },
   { href: "/gallery", icon: Camera, label: "Gallery" },
   { href: "/blogs", icon: BookOpen, label: "Blog" },

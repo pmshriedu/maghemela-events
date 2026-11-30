@@ -16,7 +16,7 @@ export function Footer() {
           <div>
             <h3 className="text-2xl font-bold mb-4">Maghey Sankranti Mela</h3>
             <p className="text-primary-foreground/80 leading-relaxed">
-              Celebrating 71 Years of Culture & Community
+              Celebrating 72 Years of Culture & Community
             </p>
           </div>
 

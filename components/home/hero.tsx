@@ -242,7 +242,7 @@ export default function Hero() {
             className="text-sm md:text-lg text-gray-100 max-w-4xl mx-auto leading-relaxed drop-shadow-md mb-6"
           >
             Experience Sikkim's grandest cultural festival at the sacred
-            confluence of Rangeet and Rammam rivers. Celebrating 71 years of
+            confluence of Rangeet and Rammam rivers. Celebrating 72 years of
             heritage, tradition, and unity from{" "}
             <span className="text-amber-400 font-semibold">
               January 14-22

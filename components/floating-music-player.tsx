@@ -64,7 +64,7 @@ const FloatingMusicPlayer: React.FC = () => {
     <>
       {/* Floating Music Player */}
       <motion.div
-        className="fixed bottom-20 sm:bottom-8 left-4 z-50"
+        className="fixed bottom-20 sm:bottom-8 left-4 sm:left-6 z-40"
         initial={{ scale: 0, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ delay: 1, duration: 0.5, type: "spring" }}

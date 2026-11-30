@@ -15,6 +15,7 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import useEmblaCarousel from "embla-carousel-react";
 
 interface Event {
@@ -31,6 +32,7 @@ interface Event {
 export function UpcomingEvents() {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState<"all" | "upcoming" | "past">("all");
   const [emblaRef, emblaApi] = useEmblaCarousel({
     loop: false,
     align: "start",
@@ -115,6 +117,13 @@ export function UpcomingEvents() {
     return { day, month, fullDate };
   };
 
+  const filteredEvents = events.filter((event) => {
+    const expired = isEventExpired(event.date);
+    if (filter === "upcoming") return !expired;
+    if (filter === "past") return expired;
+    return true;
+  });
+
   if (loading) {
     return (
       <section className="py-20 bg-linear-to-br from-slate-50 to-amber-50 relative overflow-hidden">
@@ -153,22 +162,96 @@ export function UpcomingEvents() {
           <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
             Upcoming Events
           </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed mb-6">
             Don't miss these exciting events during the Maghey Sankranti Mela
           </p>
+
+          {/* Event Status Filter Buttons */}
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <Button
+              variant={filter === "all" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setFilter("all")}
+              className={`rounded-full px-4 text-xs font-semibold transition-all ${
+                filter === "all"
+                  ? "bg-amber-600 hover:bg-amber-700 text-white shadow-md"
+                  : "bg-white hover:bg-amber-50 text-gray-700 border-amber-200"
+              }`}
+            >
+              All Events ({events.length})
+            </Button>
+            <Button
+              variant={filter === "upcoming" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setFilter("upcoming")}
+              className={`rounded-full px-4 text-xs font-semibold transition-all ${
+                filter === "upcoming"
+                  ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-md"
+                  : "bg-white hover:bg-emerald-50 text-gray-700 border-emerald-200"
+              }`}
+            >
+              Upcoming Events ({events.filter((e) => !isEventExpired(e.date)).length})
+            </Button>
+            <Button
+              variant={filter === "past" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setFilter("past")}
+              className={`rounded-full px-4 text-xs font-semibold transition-all ${
+                filter === "past"
+                  ? "bg-slate-800 hover:bg-slate-900 text-white shadow-md"
+                  : "bg-white hover:bg-slate-100 text-slate-700 border-slate-300"
+              }`}
+            >
+              Past Events ({events.filter((e) => isEventExpired(e.date)).length})
+            </Button>
+          </div>
         </div>
 
-        {events.length === 0 ? (
-          <div className="text-center py-16">
-            <div className="bg-white rounded-2xl shadow-lg p-12 max-w-md mx-auto">
-              <Calendar className="h-20 w-20 text-amber-400 mx-auto mb-6" />
-              <h3 className="text-2xl font-semibold text-gray-800 mb-4">
-                No Events Found
+        {filteredEvents.length === 0 ? (
+          <div className="text-center py-12 px-4">
+            <div className="bg-white/95 rounded-2xl shadow-md border border-amber-200/80 p-8 sm:p-10 max-w-lg mx-auto">
+              <div className="w-16 h-16 bg-amber-100 rounded-full flex items-center justify-center mx-auto mb-4 border border-amber-300">
+                <Calendar className="h-8 w-8 text-amber-600" />
+              </div>
+              <h3 className="text-xl font-bold text-gray-900 mb-2">
+                {filter === "upcoming"
+                  ? "No Upcoming Events Right Now"
+                  : filter === "past"
+                  ? "No Past Events Found"
+                  : "No Events Found"}
               </h3>
-              <p className="text-gray-600 leading-relaxed">
-                We're planning exciting events for you. Check back soon for new
-                programs and celebrations!
+              <p className="text-sm text-gray-600 leading-relaxed mb-6">
+                {filter === "upcoming"
+                  ? "All scheduled festival performances for this period have concluded or are in preparation. You can view past headliner shows or explore the festival map!"
+                  : "We are currently organizing upcoming cultural programs and artist performances. Check back soon!"}
               </p>
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                {filter === "upcoming" && (
+                  <Button
+                    size="sm"
+                    onClick={() => setFilter("past")}
+                    className="bg-slate-800 hover:bg-slate-900 text-white font-medium text-xs rounded-lg px-4 py-2"
+                  >
+                    View Past Events ({events.filter((e) => isEventExpired(e.date)).length})
+                  </Button>
+                )}
+                <Button
+                  size="sm"
+                  onClick={() => setFilter("all")}
+                  variant="outline"
+                  className="border-amber-300 text-amber-900 hover:bg-amber-50 font-medium text-xs rounded-lg px-4 py-2"
+                >
+                  View All ({events.length})
+                </Button>
+                <Link href="/map">
+                  <Button
+                    size="sm"
+                    className="bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white font-medium text-xs rounded-lg px-4 py-2"
+                  >
+                    Festival Map
+                  </Button>
+                </Link>
+              </div>
             </div>
           </div>
         ) : (
@@ -200,7 +283,7 @@ export function UpcomingEvents() {
             {/* Carousel Container */}
             <div className="overflow-hidden" ref={emblaRef}>
               <div className="flex gap-6">
-                {events.map((event) => {
+                {filteredEvents.map((event) => {
                   const dateInfo = formatDate(event.date);
                   const expired = isEventExpired(event.date);
 
@@ -211,7 +294,11 @@ export function UpcomingEvents() {
                     >
                       <Card
                         onClick={() => router.push(`/events/${event.id}`)}
-                        className="group relative overflow-hidden rounded-2xl bg-card border border-border hover:shadow-xl transition-all duration-300 cursor-pointer h-full p-0"
+                        className={`group relative overflow-hidden rounded-2xl border transition-all duration-300 cursor-pointer h-full p-0 ${
+                          expired
+                            ? "bg-slate-100/95 border-slate-300 shadow-sm grayscale contrast-125 opacity-75 hover:grayscale-0 hover:opacity-100 hover:shadow-lg"
+                            : "bg-card border-border hover:shadow-xl"
+                        }`}
                       >
                         {/* Image Section - No gap at top */}
                         <div className="relative overflow-hidden m-0 p-0">
@@ -221,7 +308,9 @@ export function UpcomingEvents() {
                                 src={event.image}
                                 alt={event.title}
                                 fill
-                                className="object-cover group-hover:scale-110 transition-transform duration-500"
+                                className={`object-cover group-hover:scale-110 transition-transform duration-500 ${
+                                  expired ? "grayscale group-hover:grayscale-0" : ""
+                                }`}
                                 style={{ objectPosition: "center top" }}
                               />
                               {/* Gradient overlay */}
@@ -242,20 +331,34 @@ export function UpcomingEvents() {
 
                           {/* Top colored border */}
                           <div
-                            className={`absolute top-0 left-0 right-0 h-1 ${
+                            className={`absolute top-0 left-0 right-0 h-1.5 ${
                               expired
-                                ? "bg-gray-400"
+                                ? "bg-slate-600"
                                 : "bg-linear-to-r from-amber-500 to-orange-500"
                             }`}
                           />
 
                           {/* Date Badge */}
-                          <div className="absolute top-4 left-4 bg-white/95 backdrop-blur-sm rounded-xl p-3 shadow-lg">
+                          <div
+                            className={`absolute top-4 left-4 backdrop-blur-sm rounded-xl p-3 shadow-lg ${
+                              expired
+                                ? "bg-slate-900/90 text-white"
+                                : "bg-white/95"
+                            }`}
+                          >
                             <div className="text-center">
-                              <div className="text-xl font-bold text-amber-600">
+                              <div
+                                className={`text-xl font-bold ${
+                                  expired ? "text-slate-100" : "text-amber-600"
+                                }`}
+                              >
                                 {dateInfo.day}
                               </div>
-                              <div className="text-xs font-semibold text-gray-600 uppercase tracking-wide">
+                              <div
+                                className={`text-xs font-semibold uppercase tracking-wide ${
+                                  expired ? "text-slate-300" : "text-gray-600"
+                                }`}
+                              >
                                 {dateInfo.month}
                               </div>
                             </div>
@@ -266,11 +369,11 @@ export function UpcomingEvents() {
                             <Badge
                               className={`${
                                 expired
-                                  ? "bg-gray-500 hover:bg-gray-600"
-                                  : "bg-green-500 hover:bg-green-600"
-                              } text-white shadow-lg px-3 py-1`}
+                                  ? "bg-slate-900 text-white border border-slate-700"
+                                  : "bg-green-500 hover:bg-green-600 text-white"
+                              } shadow-lg px-3 py-1 font-semibold`}
                             >
-                              {expired ? "Expired" : "Upcoming"}
+                              {expired ? "Past Event" : "Upcoming"}
                             </Badge>
                           </div>
                         </div>
@@ -281,12 +384,12 @@ export function UpcomingEvents() {
                             <span
                               className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium ${
                                 expired
-                                  ? "bg-gray-100 text-gray-700"
+                                  ? "bg-slate-200 text-slate-800"
                                   : "bg-linear-to-r from-amber-500 to-orange-500 text-white"
                               }`}
                             >
                               <Calendar className="h-3 w-3" />
-                              Event
+                              {expired ? "Past Event" : "Event"}
                             </span>
                           </div>
 

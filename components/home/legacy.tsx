@@ -21,8 +21,8 @@ const milestones = [
   },
   {
     year: "Present",
-    title: "71 Years",
-    description: "Celebrating 71 Years of Culture & Community",
+    title: "72 Years",
+    description: "Celebrating 72 Years of Culture & Community",
   },
 ];
 

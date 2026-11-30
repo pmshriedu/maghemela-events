@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   keywords: [
     "about Maghey Sankranti Mela",
     "festival history",
-    "71 years heritage",
+    "72 years heritage",
     "Sikkim cultural tradition",
     "Jorethang history",
     "festival evolution",
@@ -21,7 +21,7 @@ export const metadata: Metadata = {
     "cultural preservation",
   ],
   openGraph: {
-    title: "About Maghey Sankranti Mela - 71 Years of Cultural Heritage",
+    title: "About Maghey Sankranti Mela - 72 Years of Cultural Heritage",
     description:
       "Discover the remarkable journey of Sikkim's grandest cultural festival from 1955 to the present day, celebrating traditions and bringing communities together.",
     url: "/about",

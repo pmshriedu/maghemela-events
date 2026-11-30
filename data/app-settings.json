@@ -1,0 +1,17 @@
+{
+  "voiceEnabled": true,
+  "sarvamApiKey": "sk_t5iye60h_NycFndvYQAQGNHhfJuwYXQcG",
+  "sarvamSttModel": "saaras:v4",
+  "sarvamTtsModel": "bulbul:v4-flash",
+  "defaultSpeakerEn": "sanchita_en_companion",
+  "defaultSpeakerHi": "sanchita_hi_assistant",
+  "ollamaUrl": "https://ai.jotish.tech",
+  "ollamaModel": "qwen3:1.7b",
+  "ollamaTemperature": 0.2,
+  "maxOutputTokens": 250,
+  "offlineMapEnabled": true,
+  "autoAudioPlayback": true,
+  "maintenanceMode": false,
+  "announcementBanner": "Welcome to Maghey Sankranti Mela 2027! Check out the live stage lineup.",
+  "updatedAt": "2026-11-27T03:52:09.299Z"
+}

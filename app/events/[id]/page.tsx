@@ -30,6 +30,8 @@ interface Event {
   description: string;
   time: string;
   date: Date;
+  venueName?: string;
+  venueId?: string;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -45,17 +47,28 @@ export default function EventDetailPage() {
   useEffect(() => {
     const fetchEventAndRelated = async () => {
       try {
-        // Fetch all events
-        const eventsResponse = await fetch("/api/events");
-        if (!eventsResponse.ok) {
-          throw new Error("Failed to fetch events");
-        }
+        let currentEvent: Event | null = null;
 
-        const eventsData = await eventsResponse.json();
-        setAllEvents(eventsData);
+        // 1. Fetch specific event directly (supports both Prisma DB and act- items)
+        try {
+          const singleRes = await fetch(`/api/events/${params.id}`);
+          if (singleRes.ok) {
+            currentEvent = await singleRes.json();
+          }
+        } catch {}
 
-        // Find the specific event
-        const currentEvent = eventsData.find((e: Event) => e.id === params.id);
+        // 2. Fetch all events for related list
+        try {
+          const eventsResponse = await fetch("/api/events");
+          if (eventsResponse.ok) {
+            const eventsData = await eventsResponse.json();
+            setAllEvents(eventsData);
+            if (!currentEvent) {
+              currentEvent = eventsData.find((e: Event) => e.id === params.id) || null;
+            }
+          }
+        } catch {}
+
         if (!currentEvent) {
           setError("Event not found");
           return;
@@ -327,16 +340,28 @@ export default function EventDetailPage() {
                     </div>
 
                     <div className="space-y-4">
-                      <div className="flex items-center gap-3">
-                        <div className="flex items-center justify-center w-10 h-10 bg-green-500/10 rounded-full">
-                          <MapPin className="h-5 w-5 text-green-600" />
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-3">
+                          <div className="flex items-center justify-center w-10 h-10 bg-green-500/10 rounded-full">
+                            <MapPin className="h-5 w-5 text-green-600" />
+                          </div>
+                          <div>
+                            <p className="font-semibold">Location / Venue</p>
+                            <p className="text-muted-foreground">
+                              {event.venueName || "Main Cultural Stage, Jorethang"}
+                            </p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="font-semibold">Location</p>
-                          <p className="text-muted-foreground">
-                            Jorethang, Nayabazar
-                          </p>
-                        </div>
+                        <Link href={`/map?venue=${event.venueId || "venue-main-stage"}`}>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="border-amber-300 text-amber-800 hover:bg-amber-50 text-xs shrink-0"
+                          >
+                            <MapPin className="h-3.5 w-3.5 mr-1 text-amber-600" />
+                            View on Map
+                          </Button>
+                        </Link>
                       </div>
 
                       <div className="flex items-center gap-3">

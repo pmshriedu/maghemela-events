@@ -15,6 +15,8 @@ import {
   Users,
   Menu,
   X,
+  Smartphone,
+  UserCheck,
 } from "lucide-react";
 
 const navItems = [
@@ -22,6 +24,11 @@ const navItems = [
     title: "Dashboard",
     href: "/admin/dashboard",
     icon: Home,
+  },
+  {
+    title: "Voice & AI Admin",
+    href: "/admin/app-admin",
+    icon: Smartphone,
   },
   {
     title: "Blogs",
@@ -58,13 +65,15 @@ function SidebarContent({ onLinkClick }: { onLinkClick?: () => void }) {
           return (
             <Link key={item.href} href={item.href} onClick={onLinkClick}>
               <Button
-                variant={isActive ? "secondary" : "ghost"}
+                variant="ghost"
                 className={cn(
-                  "w-full justify-start",
-                  isActive && "bg-secondary"
+                  "w-full justify-start transition-colors font-medium",
+                  isActive
+                    ? "bg-amber-600 text-white hover:bg-amber-700 hover:text-white shadow-sm"
+                    : "text-gray-700 hover:bg-amber-100 hover:text-amber-950"
                 )}
               >
-                <Icon className="mr-2 h-4 w-4" />
+                <Icon className={cn("mr-2 h-4 w-4", isActive ? "text-white" : "text-amber-700")} />
                 {item.title}
               </Button>
             </Link>

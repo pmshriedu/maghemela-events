@@ -14,6 +14,8 @@ import { VisitorProvider } from "@/components/providers/visitor-provider";
 import { VisitorTrackingWrapper } from "@/components/ui/visitor-tracking-popup";
 import { HowToReachPopup } from "@/components/ui/how-to-reach-popup";
 import FloatingMusicPlayer from "@/components/floating-music-player";
+import FloatingVoiceAgent from "@/components/ai/floating-voice-agent";
+import OfflineBanner from "@/components/common/offline-banner";
 
 // Main body font - clean and readable
 const inter = Inter({
@@ -79,7 +81,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Maghey Sankranti Mela - Sikkim's Grandest Cultural Festival",
     description:
-      "Experience 71 years of cultural heritage at Jorethang Nayabazar, Sikkim. Join thousands for cultural performances, adventure activities, and traditional celebrations from January 14-22.",
+      "Experience 72 years of cultural heritage at Jorethang Nayabazar, Sikkim. Join thousands for cultural performances, adventure activities, and traditional celebrations from January 14-22.",
     url: "https://magheymela.com",
     siteName: "Maghey Sankranti Mela",
     locale: "en_US",
@@ -97,7 +99,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Maghey Sankranti Mela - Sikkim's Grandest Cultural Festival",
     description:
-      "Experience 71 years of cultural heritage at Jorethang Nayabazar, Sikkim. Join thousands for cultural performances and traditional celebrations.",
+      "Experience 72 years of cultural heritage at Jorethang Nayabazar, Sikkim. Join thousands for cultural performances and traditional celebrations.",
     images: ["/og-image.jpg"],
     creator: "@MagheyMela",
   },
@@ -138,6 +140,7 @@ export const metadata: Metadata = {
     ],
     apple: "/favicons/apple-touch-icon.png",
   },
+  manifest: "/manifest.json",
 };
 
 export const viewport = {
@@ -159,17 +162,22 @@ export default function RootLayout({
   return (
     <html lang="en">
       <head>
+        <link rel="manifest" href="/manifest.json" />
+        <meta name="theme-color" content="#EA580C" />
+        <meta name="apple-mobile-web-app-capable" content="yes" />
+        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+        <meta name="apple-mobile-web-app-title" content="Maghe 2027" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "Event",
-              name: "Maghey Sankranti Mela",
+              name: "Maghey Sankranti Mela 2027",
               description:
-                "Sikkim's grandest cultural festival celebrating 71 years of heritage, tradition, and unity at the sacred confluence of Rangeet and Rammam rivers.",
-              startDate: "01-14",
-              endDate: "2026-01-21",
+                "Sikkim's grandest cultural festival celebrating 72 years of heritage, tradition, and unity at the sacred confluence of Rangeet and Rammam rivers.",
+              startDate: "2027-01-14",
+              endDate: "2027-01-22",
               eventStatus: "https://schema.org/EventScheduled",
               eventAttendanceMode:
                 "https://schema.org/OfflineEventAttendanceMode",
@@ -212,11 +220,13 @@ export default function RootLayout({
       >
         <SessionProviderWrapper>
           <VisitorProvider>
+            <OfflineBanner />
             {children}
             <Toaster />
             <HowToReachPopup />
             <VisitorTrackingWrapper />
             <FloatingMusicPlayer />
+            <FloatingVoiceAgent />
           </VisitorProvider>
         </SessionProviderWrapper>
         <Analytics />

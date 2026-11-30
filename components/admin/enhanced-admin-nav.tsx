@@ -25,6 +25,8 @@ import {
   FileText,
   Calendar,
   Star,
+  Smartphone,
+  UserCheck,
 } from "lucide-react";
 
 const navItems = [
@@ -33,6 +35,12 @@ const navItems = [
     href: "/admin/dashboard",
     icon: Home,
     description: "Overview & Analytics",
+  },
+  {
+    title: "Voice & AI Admin",
+    href: "/admin/app-admin",
+    icon: Smartphone,
+    description: "Maghe AI Voice & Config",
   },
   {
     title: "Blogs",
@@ -128,35 +136,44 @@ function SidebarContent({ onLinkClick }: { onLinkClick?: () => void }) {
             <Link key={item.href} href={item.href} onClick={onLinkClick}>
               <div
                 className={cn(
-                  "group flex items-center gap-3 rounded-lg px-3 py-3 text-sm transition-all hover:bg-amber-100 hover:shadow-sm",
+                  "group flex items-center gap-3 rounded-lg px-3 py-3 text-sm transition-all",
                   isActive
-                    ? "bg-amber-600 text-white shadow-md"
-                    : "text-gray-700 hover:text-gray-900"
+                    ? "bg-amber-600 text-white shadow-md hover:bg-amber-700 hover:text-white"
+                    : "text-gray-800 hover:bg-amber-100/90 hover:text-amber-950 hover:shadow-sm"
                 )}
               >
                 <Icon
                   className={cn(
-                    "h-5 w-5",
+                    "h-5 w-5 transition-colors",
                     isActive
-                      ? "text-amber-100"
-                      : "text-gray-500 group-hover:text-amber-600"
+                      ? "text-amber-100 group-hover:text-white"
+                      : "text-amber-700/80 group-hover:text-amber-800"
                   )}
                 />
                 <div className="flex-1">
-                  <div className="font-medium">{item.title}</div>
                   <div
                     className={cn(
-                      "text-xs",
+                      "transition-colors",
                       isActive
-                        ? "text-amber-100"
-                        : "text-gray-500 group-hover:text-gray-600"
+                        ? "text-white font-semibold"
+                        : "text-gray-900 group-hover:text-amber-950 font-medium"
+                    )}
+                  >
+                    {item.title}
+                  </div>
+                  <div
+                    className={cn(
+                      "text-xs transition-colors",
+                      isActive
+                        ? "text-amber-100 group-hover:text-white"
+                        : "text-gray-600 group-hover:text-amber-900/90"
                     )}
                   >
                     {item.description}
                   </div>
                 </div>
                 {isActive && (
-                  <div className="h-2 w-2 rounded-full bg-amber-100 shadow-sm" />
+                  <div className="h-2 w-2 rounded-full bg-white shadow-sm" />
                 )}
               </div>
             </Link>

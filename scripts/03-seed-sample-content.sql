@@ -3,7 +3,7 @@ INSERT INTO "Blog" (id, title, slug, content, "coverImage", "createdAt", "update
 VALUES
   (
     gen_random_uuid()::text,
-    'Celebrating 71 Years of Cultural Heritage',
+    'Celebrating 72 Years of Cultural Heritage',
     'celebrating-71-years',
     'For seven decades, our cultural festival has been a beacon of tradition, unity, and celebration. This milestone represents not just the passage of time, but the collective effort of generations who have kept our heritage alive. Join us as we reflect on this incredible journey and look forward to the future.',
     '/placeholder.svg?height=400&width=800',

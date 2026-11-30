@@ -7,7 +7,7 @@ import Link from "next/link";
 import Image from "next/image";
 
 export async function BlogPreview() {
-  let blogs = [];
+  let blogs: any[] = [];
   try {
     blogs = await prisma.blog.findMany({
       take: 3,

@@ -1,0 +1,458 @@
+[
+  {
+    "id": "gal-1",
+    "title": "Cultural Dance Performance",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/gallery/culture.jpg",
+    "thumbnailUrl": "https://www.magheymela.com/assets/gallery/culture.jpg",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-2",
+    "title": "Festival Crowd Celebration",
+    "category": "Community",
+    "imageUrl": "https://www.magheymela.com/assets/gallery/crowd%201.jpg",
+    "thumbnailUrl": "https://www.magheymela.com/assets/gallery/crowd%201.jpg",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-3",
+    "title": "Traditional Gurung Dance",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/gallery/gurung%20dance.jpg",
+    "thumbnailUrl": "https://www.magheymela.com/assets/gallery/gurung%20dance.jpg",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-4",
+    "title": "Traditional Handicrafts",
+    "category": "Arts",
+    "imageUrl": "https://www.magheymela.com/assets/gallery/handicrafts.jpg",
+    "thumbnailUrl": "https://www.magheymela.com/assets/gallery/handicrafts.jpg",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-5",
+    "title": "Festival Sports Events",
+    "category": "Sports",
+    "imageUrl": "https://www.magheymela.com/assets/gallery/sports.jpg",
+    "thumbnailUrl": "https://www.magheymela.com/assets/gallery/sports.jpg",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-6",
+    "title": "Giant Wheel Attraction",
+    "category": "Entertainment",
+    "imageUrl": "https://www.magheymela.com/assets/gallery/giant%20wheel.jpg",
+    "thumbnailUrl": "https://www.magheymela.com/assets/gallery/giant%20wheel.jpg",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-7",
+    "title": "Book Stall Exhibition",
+    "category": "Education",
+    "imageUrl": "https://www.magheymela.com/assets/gallery/book%20stall.jpg",
+    "thumbnailUrl": "https://www.magheymela.com/assets/gallery/book%20stall.jpg",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-8",
+    "title": "Logo Launching Ceremony",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/gallery/logo%20launching.jpg",
+    "thumbnailUrl": "https://www.magheymela.com/assets/gallery/logo%20launching.jpg",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-9",
+    "title": "Damphu Traditional Music",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/gallery/Damphu.jpg",
+    "thumbnailUrl": "https://www.magheymela.com/assets/gallery/Damphu.jpg",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-10",
+    "title": "Community Gathering",
+    "category": "Community",
+    "imageUrl": "https://www.magheymela.com/assets/gallery/crowd%202.jpg",
+    "thumbnailUrl": "https://www.magheymela.com/assets/gallery/crowd%202.jpg",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-11",
+    "title": "Jorethang Festival Scene",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/gallery/jore.JPEG",
+    "thumbnailUrl": "https://www.magheymela.com/assets/gallery/jore.JPEG",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-12",
+    "title": "Festival Highlights",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/gallery/one.jpeg",
+    "thumbnailUrl": "https://www.magheymela.com/assets/gallery/one.jpeg",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-13",
+    "title": "Community Celebration 1",
+    "category": "Community",
+    "imageUrl": "https://www.magheymela.com/assets/gallery/banner%20gallery/bn0gallery1.jpeg",
+    "thumbnailUrl": "https://www.magheymela.com/assets/gallery/banner%20gallery/bn0gallery1.jpeg",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-14",
+    "title": "Community Celebration 2",
+    "category": "Community",
+    "imageUrl": "https://www.magheymela.com/assets/gallery/banner%20gallery/bn0gallery12.jpeg",
+    "thumbnailUrl": "https://www.magheymela.com/assets/gallery/banner%20gallery/bn0gallery12.jpeg",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-15",
+    "title": "Community Celebration 3",
+    "category": "Community",
+    "imageUrl": "https://www.magheymela.com/assets/gallery/banner%20gallery/bn0gallery123.jpeg",
+    "thumbnailUrl": "https://www.magheymela.com/assets/gallery/banner%20gallery/bn0gallery123.jpeg",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-16",
+    "title": "Community Celebration 4",
+    "category": "Community",
+    "imageUrl": "https://www.magheymela.com/assets/gallery/banner%20gallery/bn0gallery12ds.jpeg",
+    "thumbnailUrl": "https://www.magheymela.com/assets/gallery/banner%20gallery/bn0gallery12ds.jpeg",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-17",
+    "title": "Community Celebration 5",
+    "category": "Community",
+    "imageUrl": "https://www.magheymela.com/assets/gallery/banner%20gallery/bn0gallerynew1.jpeg",
+    "thumbnailUrl": "https://www.magheymela.com/assets/gallery/banner%20gallery/bn0gallerynew1.jpeg",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-18",
+    "title": "Community Celebration 6",
+    "category": "Community",
+    "imageUrl": "https://www.magheymela.com/assets/gallery/banner%20gallery/bn0gallerynew2.jpeg",
+    "thumbnailUrl": "https://www.magheymela.com/assets/gallery/banner%20gallery/bn0gallerynew2.jpeg",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-19",
+    "title": "Agricultural Haat Event",
+    "category": "Agriculture",
+    "imageUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04658.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04658.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-20",
+    "title": "Agricultural Haat Event",
+    "category": "Agriculture",
+    "imageUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04660.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04660.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-21",
+    "title": "Agricultural Haat Event",
+    "category": "Agriculture",
+    "imageUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04663.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04663.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-22",
+    "title": "Agricultural Haat Event",
+    "category": "Agriculture",
+    "imageUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04665.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04665.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-23",
+    "title": "Agricultural Haat Event",
+    "category": "Agriculture",
+    "imageUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04666.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04666.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-24",
+    "title": "Agricultural Haat Event",
+    "category": "Agriculture",
+    "imageUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04667.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04667.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-25",
+    "title": "Agricultural Haat Event",
+    "category": "Agriculture",
+    "imageUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04669.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04669.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-26",
+    "title": "Agricultural Haat Event",
+    "category": "Agriculture",
+    "imageUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04671.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04671.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-27",
+    "title": "Agricultural Haat Event",
+    "category": "Agriculture",
+    "imageUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04672.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04672.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-28",
+    "title": "Agricultural Haat Event",
+    "category": "Agriculture",
+    "imageUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04673.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04673.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-29",
+    "title": "Agricultural Haat Event",
+    "category": "Agriculture",
+    "imageUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04675.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/agricultural-haatpic/DSC04675.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-30",
+    "title": "Agricultural Haat Event",
+    "category": "Agriculture",
+    "imageUrl": "https://www.magheymela.com/assets/agricultural-haatpic/IMG_20260111_110426.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/agricultural-haatpic/IMG_20260111_110426.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-31",
+    "title": "Agricultural Haat Event",
+    "category": "Agriculture",
+    "imageUrl": "https://www.magheymela.com/assets/agricultural-haatpic/IMG_20260111_111559.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/agricultural-haatpic/IMG_20260111_111559.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-32",
+    "title": "Agricultural Haat Event",
+    "category": "Agriculture",
+    "imageUrl": "https://www.magheymela.com/assets/agricultural-haatpic/IMG_20260111_112327.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/agricultural-haatpic/IMG_20260111_112327.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-33",
+    "title": "Agricultural Haat Event",
+    "category": "Agriculture",
+    "imageUrl": "https://www.magheymela.com/assets/agricultural-haatpic/IMG_20260111_112410.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/agricultural-haatpic/IMG_20260111_112410.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-34",
+    "title": "Agricultural Haat Event",
+    "category": "Agriculture",
+    "imageUrl": "https://www.magheymela.com/assets/agricultural-haatpic/IMG_20260111_112453.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/agricultural-haatpic/IMG_20260111_112453.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-35",
+    "title": "Agricultural Haat Event",
+    "category": "Agriculture",
+    "imageUrl": "https://www.magheymela.com/assets/agricultural-haatpic/IMG_20260111_114348.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/agricultural-haatpic/IMG_20260111_114348.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-36",
+    "title": "Agricultural Haat Event",
+    "category": "Agriculture",
+    "imageUrl": "https://www.magheymela.com/assets/agricultural-haatpic/IMG_20260111_114424.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/agricultural-haatpic/IMG_20260111_114424.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-37",
+    "title": "Agricultural Haat Event",
+    "category": "Agriculture",
+    "imageUrl": "https://www.magheymela.com/assets/agricultural-haatpic/IMG_20260111_114526.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/agricultural-haatpic/IMG_20260111_114526.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-38",
+    "title": "Agricultural Haat Event",
+    "category": "Agriculture",
+    "imageUrl": "https://www.magheymela.com/assets/agricultural-haatpic/IMG_20260111_114714.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/agricultural-haatpic/IMG_20260111_114714.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-39",
+    "title": "Cultural Event January 10",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04587.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04587.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-40",
+    "title": "Cultural Event January 10",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04590.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04590.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-41",
+    "title": "Cultural Event January 10",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04593.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04593.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-42",
+    "title": "Cultural Event January 10",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04596.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04596.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-43",
+    "title": "Cultural Event January 10",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04609.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04609.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-44",
+    "title": "Cultural Event January 10",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04610.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04610.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-45",
+    "title": "Cultural Event January 10",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04614.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04614.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-46",
+    "title": "Cultural Event January 10",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04615.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04615.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-47",
+    "title": "Cultural Event January 10",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04620.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04620.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-48",
+    "title": "Cultural Event January 10",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04621.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04621.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-49",
+    "title": "Cultural Event January 10",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04628.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04628.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-50",
+    "title": "Cultural Event January 10",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04633.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04633.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-51",
+    "title": "Cultural Event January 10",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04636.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04636.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-52",
+    "title": "Cultural Event January 10",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04640.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04640.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-53",
+    "title": "Cultural Event January 10",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04647.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04647.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-54",
+    "title": "Cultural Event January 10",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04650.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04650.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-55",
+    "title": "Cultural Event January 10",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04651.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04651.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-56",
+    "title": "Cultural Event January 10",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04652.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04652.webp",
+    "aspectRatio": 1.33
+  },
+  {
+    "id": "gal-57",
+    "title": "Cultural Event January 10",
+    "category": "Cultural",
+    "imageUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04654.webp",
+    "thumbnailUrl": "https://www.magheymela.com/assets/CulturalJan10/DSC04654.webp",
+    "aspectRatio": 1.33
+  }
+]

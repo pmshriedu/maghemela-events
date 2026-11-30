@@ -6,7 +6,7 @@ import { format } from "date-fns";
 import Link from "next/link";
 
 export async function NewsPreview() {
-  let news = [];
+  let news: any[] = [];
   try {
     news = await prisma.news.findMany({
       take: 3,

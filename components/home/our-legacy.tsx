@@ -22,9 +22,9 @@ const legacyMilestones = [
     image: "/legacy-2000s.jpg",
   },
   {
-    year: "2025",
-    title: "71 Years",
-    description: "Celebrating 71 Years of Culture & Community",
+    year: "Present",
+    title: "72 Years",
+    description: "Celebrating 72 Years of Culture & Community",
     image: "/legacy-2025.jpg",
   },
 ];
