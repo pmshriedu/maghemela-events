@@ -4,20 +4,34 @@ export interface RoutedIntent {
   confidence: number;
 }
 
-export function detectLanguage(text: string, langHint?: string): "en" | "hi" {
-  if (langHint === "hi") {
-    return "hi";
-  }
-  if (langHint === "en" && !/[\u0900-\u097F]/.test(text)) {
-    return "en";
-  }
+export type DetectedStyle = "en" | "hi" | "hinglish";
 
-  // Devanagari script presence indicates Hindi in this context
+const HINGLISH_REGEX = /\b(kya|kab|kaha|kahan|kaun|kaunsa|kaunse|kaunsi|kaise|kitna|kitne|kyu|kyun|hai|hain|hoga|hogi|aaj|kal|parso|batao|bataiye|batana|dikhao|dikhaiye|sunao|chahiye|milega|milegi|milta|mele|mein|rukne|theharne|khana|khane|jaana|jana|pahuche|rasta|raasta|nahi|nhi|kuch|bhai|yaar|shukriya|dhanyawad|namaste|namaskar|theek|accha|achha|badhiya|alvida|kidhar|kisko|ruko|suno|sunno|sunie|chup|thodi|zara|ek|phir|dobara|pichle|purane|beete|maaf|kijiye|awaz|aawaz|haan|hanji|karo|bolo)\b/i;
+
+export function detectLanguageStyle(
+  text: string,
+  langHint?: string
+): { ttsLang: "en" | "hi"; style: DetectedStyle } {
+  // 1. Devanagari script -> native Hindi
   if (/[\u0900-\u097F]/.test(text)) {
-    return "hi";
+    return { ttsLang: "hi", style: "hi" };
   }
 
-  return "en";
+  // 2. Romanized Hindi / Hinglish markers -> respond via Hindi Sanchita voice naturally
+  if (HINGLISH_REGEX.test(text)) {
+    return { ttsLang: "hi", style: "hinglish" };
+  }
+
+  // 3. Respect explicit STT hint only when text has no clear script/Hinglish clues
+  if (langHint === "hi") {
+    return { ttsLang: "hi", style: "hi" };
+  }
+
+  return { ttsLang: "en", style: "en" };
+}
+
+export function detectLanguage(text: string, langHint?: string): "en" | "hi" {
+  return detectLanguageStyle(text, langHint).ttsLang;
 }
 
 export const APP_NAVIGATION_RESPONSES: Record<
@@ -189,8 +203,8 @@ export const APP_NAVIGATION_RESPONSES: Record<
       hi: "संपर्क करें",
     },
     messages: {
-      en: "Reach out to the Maghey Sankranti Mela Celebration Committee, Jorethang Nayabazar, Sikkim. Find helpline numbers, address, and an inquiry form on the Contact page.",
-      hi: "माघे संक्रांति मेला आयोजन समिति, जोरथांग नयाबाजार, सिक्किम से संपर्क करने, हेल्पलाइन नंबर जानने या सवाल पूछने के लिए संपर्क पेज खोलें।",
+      en: "Reach the Maghey Sankranti Mela Celebration Committee (Jorethang Nayabazar, Sikkim) directly:\n• **Festival & Accommodation Helpline:** +91 70012 71507\n• **Emergency Contact:** +91 6296 796 429 (Police: 100 · Ambulance: 108 · Tourist: 1363)\n• **Email:** contact@magheymela.in",
+      hi: "माघे संक्रांति मेला आयोजन समिति, जोरथांग नयाबाजार से सीधे संपर्क करें:\n• **मेला व आवास हेल्पलाइन:** +91 70012 71507\n• **आपातकालीन संपर्क:** +91 6296 796 429 (पुलिस: 100 · एम्बुलेंस: 108 · टूरिस्ट: 1363)\n• **ईमेल:** contact@magheymela.in",
     },
   },
   app_theme_music: {
@@ -229,17 +243,105 @@ export const APP_NAVIGATION_RESPONSES: Record<
 };
 
 export function matchDeterministicIntent(query: string): RoutedIntent | null {
-  const q = query.toLowerCase().trim();
+  const qRaw = query.toLowerCase().trim();
+  const q = qRaw.replace(/^[.,!?।;:'"\s]+|[.,!?।;:'"\s]+$/g, "");
+  const qWords = q.replace(/[.,!?।;:'"]+/g, " ").replace(/\s+/g, " ").trim();
+
+  // 0. Polite Small Talk, Voice Fillers & Call Controls - handle before anything else
+  if (
+    /^(wait|wait a second|wait a sec|wait a moment|wait a min|wait a minute|hold on|hang on|just a sec|just a second|one sec|one second|one minute|ruko|ruk jao|ek second|ek min|ek minute|zara ruko|thodi der|रुको|रुकिए|ठहरो|एक सेकंड|एक मिनट|जरा रुको)(\s+(wait|please|pls|na|yaar|bhai|ji|ruko|रुको))*$/i.test(qWords) ||
+    /\b(wait wait|ruko ruko|रुको रुको|hold on please)\b/i.test(qWords)
+  ) {
+    return { intent: "call_control_wait", params: {}, confidence: 0.99 };
+  }
+
+  if (
+    /^(stop|stop talking|pause|quiet|be quiet|shut up|chup|bas|bas karo|band karo|mat bolo|ruk jao|रुको मत|चुप|बस|बस करो|बंद करो|मत बोलो)(\s+(please|pls|na|ab|अभी))*$/i.test(qWords)
+  ) {
+    return { intent: "call_control_stop", params: {}, confidence: 0.99 };
+  }
+
+  if (
+    /^(repeat|repeat that|say again|say that again|come again|what did you say|pardon|didn't hear|didnt catch|phir se|fir se|phir se bolo|dobara bolo|dobara batao|kya bola|समझ नहीं आया|फिर से बोलो|दोबारा बोलो)$/i.test(qWords)
+  ) {
+    return { intent: "call_control_repeat", params: {}, confidence: 0.99 };
+  }
+
+  if (
+    /^(thank|thanks|thank you|thx|shukriya|dhanyawad|bahut shukriya|bahut dhanyawad|धन्यवाद|शुक्रिया)(\s+you|\s+so much|\s+a lot|\s+bhai|\s+yaar|\s+ji)?$/i.test(q)
+  ) {
+    return { intent: "small_talk_thanks", params: {}, confidence: 0.99 };
+  }
+  if (
+    /^(bye|goodbye|good bye|see you|alvida|ok bye|chalta hu|बाय|अलविदा|good night|goodnight|shubh ratri|शुभ रात्रि)$/i.test(q)
+  ) {
+    return { intent: "small_talk_bye", params: {}, confidence: 0.99 };
+  }
+
+  // 0.5 Language Capabilities & Explicit Language Switching ("hindi me baat karo", "talk in english", "can you speak hindi or english?")
+  const asksLanguageOptions =
+    /\b(which language|what language|how many language|languages do you|language do you|kaunsi bhasha|kaun si bhasha|hindi or english|english or hindi|hindi ya english|english ya hindi|hindi and english)\b/i.test(qWords) ||
+    /can you (speak|talk|understand|reply).*\b(hindi|english|nepali)\b.*\bor\b/i.test(qWords) ||
+    /\b(do you speak|do you know|can you speak|can you talk)\s+(nepali|bengali|marathi|tamil|telugu|french|spanish|nepali language)\b/i.test(qWords) ||
+    q.includes("कौन सी भाषा") ||
+    q.includes("कौन-कौन सी भाषा") ||
+    q.includes("हिंदी या अंग्रेजी") ||
+    q.includes("हिंदी या इंग्लिश");
+
+  if (asksLanguageOptions) {
+    return { intent: "language_capabilities", params: {}, confidence: 0.98 };
+  }
+
+  const wantsHindiSwitch =
+    (/\b(hindi|hinglish)\b/i.test(qWords) || q.includes("हिंदी") || q.includes("हिन्दी")) &&
+    (/\b(talk|speak|reply|answer|explain|tell|say|same|chat|respond|switch|change|convert|translate|use|baat|bol|bolo|bolna|boli|boliye|bolti|bolte|sakti|sakte|aati|aata|batao|bataiye|samjhao|karo|kare|mein|me|please|pls|only|now|prefer|can you|do you)\b/i.test(qWords) ||
+      /^(hindi|hinglish|हिंदी|हिन्दी|in hindi|hindi please|in hinglish)$/i.test(qWords) ||
+      q.includes("में बात") ||
+      q.includes("में बोल") ||
+      q.includes("में बता") ||
+      q.includes("में समझा"));
+
+  if (wantsHindiSwitch) {
+    return {
+      intent: "switch_language",
+      params: {
+        targetLang: "hi",
+        targetStyle: qWords.includes("hinglish") ? "hinglish" : "hi",
+        repeatPrevious: /\b(same|this|that|translate|explain|repeat|batao|samjhao|बताओ|समझाओ)\b/i.test(qWords),
+      },
+      confidence: 0.99,
+    };
+  }
+
+  const wantsEnglishSwitch =
+    (/\b(english)\b/i.test(qWords) || q.includes("अंग्रेजी") || q.includes("इंग्लिश")) &&
+    (/\b(talk|speak|reply|answer|explain|tell|say|same|chat|respond|switch|change|convert|translate|use|baat|bol|bolo|bolna|boli|boliye|bolti|bolte|sakti|sakte|aati|aata|batao|bataiye|samjhao|karo|kare|mein|me|please|pls|only|now|back to|can you)\b/i.test(qWords) ||
+      /^(english|in english|english please|अंग्रेजी|इंग्लिश)$/i.test(qWords) ||
+      q.includes("में बात") ||
+      q.includes("में बोल") ||
+      q.includes("में बता"));
+
+  if (wantsEnglishSwitch) {
+    return {
+      intent: "switch_language",
+      params: {
+        targetLang: "en",
+        targetStyle: "en",
+        repeatPrevious: /\b(same|this|that|translate|explain|repeat|batao|samjhao|बताओ|समझाओ)\b/i.test(qWords),
+      },
+      confidence: 0.99,
+    };
+  }
 
   // 1. Specific Artists & Headliners / Major Festival Activities (Highest Priority)
-  const artists = [
-    { name: "Shaan", keys: ["shaan", "शान"] },
+  const artists: Array<{ name: string; keys: string[]; regex?: RegExp }> = [
+    { name: "Shaan", keys: ["shaan", "शान"], regex: /\bsha?an\b/i },
     { name: "Purna Rai", keys: ["purna rai", "daju bhai", "पूर्ण राई", "पूर्ण"] },
     { name: "1974 AD", keys: ["1974", "1974 ad", "उन्नीस सय चौहत्तर", "१९७४"] },
-    { name: "Laurey", keys: ["laurey", "लाउरे"] },
+    { name: "Laurey", keys: ["laurey", "लाउरे"], regex: /\blaurey?\b/i },
     { name: "Girish", keys: ["girish", "chronicles", "गिरीश", "गिरिश"] },
     { name: "War Tonight", keys: ["war tonight", "वार टुनाइट"] },
-    { name: "John & The Locals", keys: ["john and the locals", "john & the locals", "john", "locals", "जोन"] },
+    { name: "John & The Locals", keys: ["john and the locals", "john & the locals", "locals", "जोन"], regex: /\bjohn\b/i },
     { name: "CB Gurung", keys: ["cb gurung", "सी बी गुरुङ", "सीबी गुरुङ", "गुरुङ", "gurung"] },
     { name: "Durghesh Thapa", keys: ["durgesh", "durghesh", "दुर्गेश"] },
     { name: "Gold Cup", keys: ["football", "gold cup", "फुटबल", "गोल्ड कप"] },
@@ -247,12 +349,12 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     { name: "SARAS Mela", keys: ["saras mela", "saras", "सरस मेला", "सरस"] },
     { name: "Bangey Bazar", keys: ["bangey bazar", "bangey", "बंगेय बाजार", "बंगेय"] },
     { name: "Floriculture", keys: ["floriculture", "agriculture", "फूल प्रदर्शनी", "फूल", "कृषि", "flower show", "flower"] },
-    { name: "Food & Cuisine", keys: ["food festival", "cuisine festival", "खाद्य महोत्सव", "खाद्य", "खाना", "food court", "sel roti"] },
+    { name: "Food & Cuisine", keys: ["food festival", "cuisine festival", "खाद्य महोत्सव", "खाद्य", "खाना", "food court", "food stall", "food stalls", "sel roti", "khana"] },
     { name: "Adventure", keys: ["adventure", "rafting", "र्याफ्टिङ", "ऱ्याफ्टिङ"] },
   ];
 
   for (const a of artists) {
-    if (a.keys.some((k) => q.includes(k))) {
+    if (a.keys.some((k) => q.includes(k)) || (a.regex && a.regex.test(q))) {
       return {
         intent: "search_events",
         params: { query: a.name },
@@ -261,12 +363,10 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     }
   }
 
-  // 2. Today's Events / Concerts (Dynamic check against CMS)
+  // 2. Today's Events / Concerts (English, Hindi & Hinglish)
   const hasToday =
-    q.includes("today") ||
+    /\btoday\b|\btoday's\b|\btodays\b|\btonight\b|\bhappening now\b|\baaj\b/i.test(q) ||
     q.includes("आज") ||
-    q.includes("happening now") ||
-    q.includes("tonight") ||
     q.includes("आजको");
   const isEventWord =
     q.includes("event") ||
@@ -281,12 +381,13 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     q.includes("headliner") ||
     q.includes("programme") ||
     q.includes("program") ||
+    /\bkya\b|\bkaunsa\b|\bkaunse\b|\bkoi\b/i.test(q) ||
     q.includes("कार्यक्रम") ||
     q.includes("कॉन्सर्ट") ||
     q.includes("कलाकार") ||
     q.includes("क्या है");
 
-  if (hasToday && (isEventWord || q === "today" || q === "आज" || q.includes("today's") || q.includes("todays"))) {
+  if (hasToday && (isEventWord || /^(today|aaj|आज)$/i.test(q))) {
     return {
       intent: "today_events",
       params: { query: q },
@@ -294,25 +395,54 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     };
   }
 
-  // 3. Past Events / Previous Lineup
+  // 3. Past Events / Previous Lineup / Event Counts
   const hasPast =
-    q.includes("past") ||
-    q.includes("yesterday") ||
-    q.includes("previous") ||
-    q.includes("concluded") ||
-    q.includes("finished") ||
+    /\b(past|passed|previous|concluded|finished|completed|expired|earlier|before|yesterday)\b/i.test(q) ||
+    q.includes("already happened") ||
     q.includes("last year") ||
+    q.includes("last mela") ||
+    q.includes("last event") ||
+    q.includes("old event") ||
+    q.includes("january 2026") ||
+    (/\bjanuary\b/i.test(q) && isEventWord) ||
+    /\b2026\b.*\b(event|concert|show|mela)\b|\b(event|concert|show|mela)\b.*\b2026\b/i.test(q) ||
+    /\b(performed|happened)\b/i.test(q) ||
+    /\bpichle\b|\bpichla\b|\bpehle\b|\bbeete\b|\bpurane\b|\bpurana\b|\bhua tha\b|\bhuye the\b|\bho chuka\b|\bho gaya\b|\baaya tha\b|\baaye the\b/i.test(q) ||
     q.includes("बीते") ||
     q.includes("पुराने") ||
     q.includes("पिछले") ||
     q.includes("सम्पन्न") ||
+    q.includes("हुआ था") ||
+    q.includes("हो चुका") ||
+    q.includes("आए थे") ||
     q.includes("हिजो");
 
-  if (hasPast && (isEventWord || q.includes("past event") || q.includes("past concert") || q.includes("concluded"))) {
+  if (
+    hasPast &&
+    (isEventWord ||
+      /\b(past|passed|concluded|finished|completed|previous|old|2026|january|pichle|purane|beete)\b/i.test(q) ||
+      q.includes("बीते") ||
+      q.includes("पुराने") ||
+      q.includes("पिछले"))
+  ) {
     return {
       intent: "past_events",
       params: { query: q },
       confidence: 0.99,
+    };
+  }
+
+  // 3.1 Explicit Event Count / Inventory Queries (Exclude duration questions like "how many days")
+  if (
+    !/\b(days|day|din)\b/i.test(q) &&
+    !q.includes("दिन") &&
+    (/\b(how many|total|count|number of)\b/i.test(q) || /\b(kitne|kitni)\b/i.test(q) || q.includes("कितने") || q.includes("कुल")) &&
+    (isEventWord || q.includes("festival") || q.includes("mela") || q.includes("इवेंट") || q.includes("कार्यक्रम"))
+  ) {
+    return {
+      intent: "event_counts",
+      params: { query: q },
+      confidence: 0.98,
     };
   }
 
@@ -337,8 +467,10 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     q.includes("where are the menus") ||
     q.includes("website navigation") ||
     q.includes("app navigation") ||
-    q.includes("how do i use this site") ||
-    q.includes("how to use the website") ||
+    q.includes("website kaise") ||
+    q.includes("app kaise") ||
+    q.includes("kaise use kare") ||
+    q.includes("kaise chalaye") ||
     q.includes("यह वेबसाइट कैसे इस्तेमाल करें") ||
     q.includes("वेबसाइट कैसे चलाएं") ||
     q.includes("वेबसाइट का उपयोग कैसे करें") ||
@@ -356,13 +488,7 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
 
   // 4. Map & Directions / Plot on Map Inquiries
   const isMapOrPlotQuery =
-    q === "map" ||
-    q === "maps" ||
-    q === "plot" ||
-    q === "plot on map" ||
-    q === "plot on maps" ||
-    q.includes("map") ||
-    q.includes("plot") ||
+    /\b(map|maps|plot|naksha)\b/i.test(q) ||
     q.includes("नक्शा") ||
     q.includes("नक्सा") ||
     q.includes("म्याप") ||
@@ -381,6 +507,7 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
       venueId = "venue-football-stadium";
     } else if (
       q.includes("triveni") ||
+      q.includes("tribeni") ||
       q.includes("river") ||
       q.includes("sangam") ||
       q.includes("aarati") ||
@@ -452,10 +579,11 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     };
   }
 
-  // 5. User Location, GPS & Distance Inquiries
+  // 5. User Location, GPS & Distance Inquiries (Defer "reach / directions / airport / train" to section 18)
   if (
-    q.includes("where am i") ||
-    q.includes("my location") ||
+    !/\b(reach|directions|route|airport|flight|train|railway|njp|bagdogra|pakyong|taxi|bus)\b/i.test(q) &&
+    (q.includes("where am i") ||
+      q.includes("my location") ||
     q.includes("my map location") ||
     q.includes("my current location") ||
     q.includes("current location") ||
@@ -465,10 +593,14 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     q.includes("how far is the event") ||
     q.includes("how far is mela") ||
     q.includes("how far is jorethang") ||
-    q.includes("how far") ||
     q.includes("distance from me") ||
     q.includes("distance to event") ||
     q.includes("how far from my location") ||
+    q.includes("meri location") ||
+    q.includes("main kaha hu") ||
+    q.includes("mai kaha hu") ||
+    q.includes("kitni door") ||
+    q.includes("kitna dur") ||
     q.includes("मेरी लोकेशन") ||
     q.includes("मेरी जगह") ||
     q.includes("मेरी स्थिति") ||
@@ -476,11 +608,10 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     q.includes("मैं कितनी दूर हूँ") ||
     q.includes("मेला कितनी दूर है") ||
     q.includes("मुझसे मेला कितना दूर है") ||
-    q.includes("दूरी") ||
     q.includes("नक्शे में मेरी लोकेशन") ||
     q === "gps" ||
     q === "जीपीएस" ||
-    q === "location"
+    q === "location")
   ) {
     return {
       intent: "user_location_distance",
@@ -498,6 +629,7 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     q.includes("music player") ||
     q.includes("mela song") ||
     q.includes("audio player") ||
+    /\b(gana|gaana|geet)\b/i.test(q) ||
     q.includes("थीम सॉन्ग") ||
     q.includes("मेला गीत") ||
     q.includes("गाना") ||
@@ -523,20 +655,15 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
 
   // 8. Homestays & Stays / Accommodations
   if (
-    q.includes("homestay") ||
-    q.includes("homestays") ||
+    /\b(homestay|homestays|hotel|hotels|cottage|cottages|chakhung|rukna|rukne|theharne|kamra)\b/i.test(q) ||
     q.includes("where to stay") ||
-    q.includes("hotel") ||
-    q.includes("hotels") ||
-    q.includes("stay") ||
-    q.includes("stays") ||
+    q.includes("where can i stay") ||
+    q.includes("places to stay") ||
     q.includes("accommodation") ||
-    q.includes("rooms") ||
-    q.includes("cottage") ||
-    q.includes("chakhung") ||
+    q.includes("kaha ruke") ||
+    q.includes("रुकने की जगह") ||
     q.includes("होमस्टे") ||
     q.includes("होटल") ||
-    q.includes("रुकने की जगह") ||
     q.includes("ठहरने") ||
     q.includes("कमरा")
   ) {
@@ -545,12 +672,7 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
 
   // 9. Blogs & Cultural Stories
   if (
-    q.includes("blog") ||
-    q.includes("blogs") ||
-    q.includes("article") ||
-    q.includes("articles") ||
-    q.includes("story") ||
-    q.includes("stories") ||
+    /\b(blog|blogs|article|articles)\b/i.test(q) ||
     q.includes("traditional arts") ||
     q.includes("ब्लॉग") ||
     q.includes("लेख") ||
@@ -561,14 +683,9 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
 
   // 10. News & Announcements
   if (
-    q.includes("news") ||
-    q.includes("announcement") ||
-    q.includes("announcements") ||
-    q.includes("notice") ||
-    q.includes("notices") ||
+    /\b(news|announcement|announcements|notice|notices|khabar|samachar|suchna)\b/i.test(q) ||
     q.includes("press release") ||
-    q.includes("update") ||
-    q.includes("updates") ||
+    q.includes("latest updates") ||
     q.includes("सूचना") ||
     q.includes("समाचार") ||
     q.includes("खबर")
@@ -581,9 +698,8 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     q.includes("contact") ||
     q.includes("phone number") ||
     q.includes("helpline") ||
-    q.includes("how to contact") ||
     q.includes("committee contact") ||
-    q.includes("organizer") ||
+    q.includes("sampark") ||
     q.includes("संपर्क") ||
     q.includes("फोन नंबर") ||
     q.includes("हेल्पलाइन")
@@ -603,25 +719,42 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     return { intent: "app_admin", params: {}, confidence: 0.98 };
   }
 
-  // 13. Lineup, Performers, Singers & Upcoming Concerts
+  // 13. General Lineup / Performers / Upcoming Concerts (Avoid catching specific unknown names like "Taylor Swift concert")
+  const hasSpecificPersonQuery =
+    /\b(concert|singer|artist)\b/i.test(q) &&
+    !/^(who|what|which|show|list|all|any|upcoming|main|top|festival|mela|maghe|maghey|tell me|kaun|kaunse|koi|kya)\b/i.test(q) &&
+    !q.includes("who is performing") &&
+    !q.includes("who is coming") &&
+    !q.includes("all concert") &&
+    !q.includes("all artist") &&
+    !q.includes("all singer") &&
+    !q.includes("upcoming concert") &&
+    !q.includes("concert list") &&
+    !q.includes("lineup");
+
   if (
-    q.includes("who is performing") ||
-    q.includes("who is coming") ||
-    q.includes("who is singing") ||
-    q.includes("lineup") ||
-    q.includes("artists") ||
-    q.includes("artist") ||
-    q.includes("singers") ||
-    q.includes("singer") ||
-    q.includes("headliners") ||
-    q.includes("headliner") ||
-    q.includes("concerts") ||
-    q.includes("concert") ||
-    q.includes("कलाकार") ||
-    q.includes("गायक") ||
-    q.includes("कन्सर्ट") ||
-    q.includes("कंसर्ट") ||
-    q.includes("कुनै कन्सर्ट छ")
+    !hasSpecificPersonQuery &&
+    (q.includes("who is performing") ||
+      q.includes("who is coming") ||
+      q.includes("who is singing") ||
+      q.includes("kaun aa raha") ||
+      q.includes("kaun kaun aa") ||
+      q.includes("kaun ga raha") ||
+      q.includes("lineup") ||
+      q.includes("headliners") ||
+      q.includes("headliner") ||
+      /\b(artists|singers|concerts)\b/i.test(q) ||
+      /^(concert|singer|artist|कॉन्सर्ट|गायक|कलाकार)$/i.test(q) ||
+      q.includes("all concert") ||
+      q.includes("upcoming concert") ||
+      q.includes("what concert") ||
+      q.includes("koi concert") ||
+      q.includes("kya concert") ||
+      q.includes("कलाकार") ||
+      q.includes("गायक") ||
+      q.includes("कन्सर्ट") ||
+      q.includes("कंसर्ट") ||
+      q.includes("कुनै कन्सर्ट छ"))
   ) {
     return {
       intent: "get_upcoming_events",
@@ -633,6 +766,7 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
   // 14. General Events inquiries
   if (
     q.includes("what events") ||
+    q.includes("which events") ||
     q.includes("show events") ||
     q.includes("list events") ||
     q.includes("any event") ||
@@ -642,13 +776,16 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     q.includes("event list") ||
     q.includes("events list") ||
     q.includes("what is the event") ||
+    q.includes("kaunse event") ||
+    q.includes("kya kya event") ||
+    q.includes("kya program") ||
     q.includes("इवेंट्स") ||
     q.includes("इवेंट बताओ") ||
     q.includes("कोई इवेंट") ||
     q.includes("कार्यक्रमहरू") ||
-    q.includes("कार्यक्रम") ||
     q === "events" ||
-    q === "event"
+    q === "event" ||
+    q === "कार्यक्रम"
   ) {
     return {
       intent: "get_upcoming_events",
@@ -659,9 +796,7 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
 
   // 15. In-App Navigation: Gallery
   if (
-    q.includes("gallery") ||
-    q.includes("photos") ||
-    q.includes("pictures") ||
+    /\b(gallery|photos|pictures)\b/i.test(q) ||
     q.includes("फोटो") ||
     q.includes("तस्बिर") ||
     q.includes("गैलरी") ||
@@ -670,7 +805,7 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     return { intent: "app_gallery", params: {}, confidence: 0.95 };
   }
 
-  // 16. In-App Navigation: About & History
+  // 16. In-App Navigation: About, Festival Overview & History
   if (
     q.includes("history") ||
     q.includes("72 years") ||
@@ -692,6 +827,20 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     q.includes("about this app") ||
     q.includes("who made this app") ||
     q.includes("app info") ||
+    q.includes("what is maghe") ||
+    q.includes("what is maghey") ||
+    q.includes("about maghe") ||
+    q.includes("about maghey") ||
+    q.includes("about the festival") ||
+    q.includes("about mela") ||
+    q.includes("maghey mela kya hai") ||
+    q.includes("maghe mela kya hai") ||
+    q.includes("mele ke bare") ||
+    q.includes("mela kahan lagta hai") ||
+    q.includes("when is maghey") ||
+    q.includes("when is maghe") ||
+    q.includes("when is the mela") ||
+    q.includes("mela kab") ||
     q.includes("यो एप के हो") ||
     q.includes("यो एपको बारेमा") ||
     q.includes("यह ऐप क्या है") ||
@@ -713,48 +862,191 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     return { intent: "app_home", params: {}, confidence: 0.95 };
   }
 
-  // 18. Language Setting
-  if (
-    q.includes("change language") ||
-    q.includes("select language") ||
-    q.includes("switch language") ||
-    q.includes("language setting") ||
-    q.includes("भाषा कैसे बदलें") ||
-    q.includes("भाषा परिवर्तन") ||
-    q.includes("भाषा फेर्नुहोस्") ||
-    q.includes("भाषा बदलो")
-  ) {
-    return { intent: "app_language", params: {}, confidence: 0.98 };
-  }
+  // 18. Directions, Live GPS Location & How to Reach Jorethang / Sikkim
+  const mentionsSpecificStage =
+    q.includes("main stage") ||
+    q.includes("cultural stage") ||
+    q.includes("football stadium") ||
+    q.includes("jorethang stadium") ||
+    q.includes("triveni") ||
+    q.includes("tribeni") ||
+    q.includes("agri pavilion") ||
+    q.includes("food court") ||
+    q.includes("saras") ||
+    q.includes("bangey") ||
+    q.includes("adventure zone");
 
-  // 19. Directions & How to Reach
+  const hasAlienDestination =
+    /\b(moon|mars|paris|france|london|uk|usa|new york|tokyo|dubai|sydney|bitcoin|iphone)\b/i.test(q);
+
+  const hasTravelOrReachIntent =
+    !hasAlienDestination &&
+    (q.includes("how to reach") ||
+      q.includes("from my location") ||
+      q.includes("my location") ||
+      q.includes("current location") ||
+      /\b(reach|directions|route|travel|commute|airport|flight|flights|railway|train|trains|njp|bagdogra|pakyong|taxi|sumo|cab|bus|buses|gps|nh10)\b/i.test(q) ||
+      /\b(distance)\b.*\b(jorethang|mela|maghe|maghey|sikkim|siliguri|gangtok|darjeeling|namchi|kalimpong|bagdogra|pakyong|njp|venue|stage|there)\b/i.test(q) ||
+      /\b(get to|go to|come to|way to|travel to)\s+(jorethang|mela|maghe|maghey|festival|sikkim|venue)\b/i.test(q) ||
+      /^(where is jorethang|where is the mela|where is maghey|where is maghe|jorethang kahan|mela kahan)/i.test(q) ||
+      /\b(kaise|kasari)\s+(pahuche|pahuch|pahunche|pahunch|jaye|jau|jaun|aaye|aau|aaun|pugne)\b/i.test(q) ||
+      q.includes("rasta") ||
+      q.includes("raasta") ||
+      q.includes("कसरी पुग्ने") ||
+      q.includes("पहुंच") ||
+      q.includes("पहुँच") ||
+      q.includes("कैसे जाए") ||
+      q.includes("कैसे आएं") ||
+      q.includes("रास्ता") ||
+      q.includes("बाटो") ||
+      q.includes("एयरपोर्ट") ||
+      q.includes("रेलवे") ||
+      q.includes("ट्रेन") ||
+      q.includes("फ्लाइट"));
+
   if (
-    q.includes("how to reach") ||
-    q.includes("directions") ||
-    q.includes("route") ||
-    q.includes("distance") ||
-    q.includes("transport") ||
-    q.includes("taxi") ||
-    q.includes("bus") ||
-    q.includes("कसरी पुग्ने") ||
-    q.includes("कैसे पहुंचे") ||
-    q.includes("रास्ता") ||
-    q.includes("बाटो")
+    hasTravelOrReachIntent &&
+    (!mentionsSpecificStage || q.includes("from ") || q.includes("reach") || q.includes("direction"))
   ) {
-    let origin = "Siliguri";
-    if (q.includes("kathmandu") || q.includes("काठमाडौं")) origin = "Kathmandu";
-    else if (q.includes("gangtok") || q.includes("गान्तोक")) origin = "Gangtok";
-    else if (q.includes("namchi") || q.includes("नाम्ची")) origin = "Namchi";
-    else if (q.includes("siliguri") || q.includes("सिलीगुडी")) origin = "Siliguri";
+    let origin = "UNSPECIFIED";
+    if (
+      q.includes("my location") ||
+      q.includes("current location") ||
+      q.includes("from here") ||
+      q.includes("meri location") ||
+      q.includes("मेरी लोकेशन") ||
+      q.includes("यहाँ से")
+    ) {
+      origin = "USER_LOCATION";
+    } else if (q.includes("kathmandu") || q.includes("nepal") || q.includes("काठमाडौं")) origin = "Kathmandu";
+    else if (q.includes("bagdogra") || q.includes("ixb") || q.includes("बागडोगरा")) origin = "Bagdogra";
+    else if (q.includes("pakyong") || q.includes("pakeyong") || q.includes("pyg") || q.includes("पाक्योंग")) origin = "Pakyong";
+    else if (q.includes("njp") || q.includes("new jalpaiguri") || q.includes("जलपाईगुड़ी")) origin = "NJP";
+    else if (q.includes("gangtok") || q.includes("गान्तोक") || q.includes("गंगटोक")) origin = "Gangtok";
     else if (q.includes("darjeeling") || q.includes("दार्जिलिंग")) origin = "Darjeeling";
+    else if (q.includes("kalimpong") || q.includes("कालिम्पोंग")) origin = "Kalimpong";
+    else if (q.includes("namchi") || q.includes("नाम्ची")) origin = "Namchi";
+    else if (q.includes("siliguri") || q.includes("सिलीगुडी") || q.includes("सिलीगुड़ी")) origin = "Siliguri";
+
     return {
       intent: "get_directions_information",
-      params: { origin },
-      confidence: 0.95,
+      params: { origin, query: q },
+      confidence: 0.97,
     };
   }
 
-  // 20. Categories
+  // 18.1 Entry Fee, Tickets & VIP Passes
+  if (
+    /\b(ticket|tickets|pass|passes|entry fee|free entry|ticket price|entry price|entry cost|booking required|free hai)\b/i.test(q) ||
+    q.includes("is it free") ||
+    q.includes("is entry free") ||
+    q.includes("paisa lagta") ||
+    q.includes("टिकट") ||
+    q.includes("फ्री") ||
+    q.includes("निःशुल्क") ||
+    q.includes("शुल्क")
+  ) {
+    return { intent: "festival_entry_tickets", params: {}, confidence: 0.96 };
+  }
+
+  // 18.2 Practical Facilities: Parking, ATMs, UPI, Toilets, First Aid & Medical
+  if (
+    /\b(parking|park|restroom|restrooms|toilet|toilets|washroom|washrooms|bathroom|atm|atms|upi|digital payment|first aid|medical|doctor|ambulance|hospital|lifeguard|drinking water|water cooler|emergency|police|helpline)\b/i.test(q) ||
+    q.includes("पार्किंग") ||
+    q.includes("शौचालय") ||
+    q.includes("एटीएम") ||
+    q.includes("मेडिकल") ||
+    q.includes("इमरजेंसी") ||
+    q.includes("पीने का पानी")
+  ) {
+    return { intent: "festival_facilities", params: { query: q }, confidence: 0.96 };
+  }
+
+  // 18.3 Weather, What to Wear, Permits (Indian & Foreign Nationals) & Camping
+  if (
+    /\b(weather|temperature|cold|warm|jacket|woolens|woollen|clothes|wear|pack|packing|permit|permits|pap|foreigner|foreign|visa|passport|camping)\b/i.test(q) ||
+    q.includes("मौसम") ||
+    q.includes("ठंड") ||
+    q.includes("कपड़े") ||
+    q.includes("परमिट")
+  ) {
+    return { intent: "festival_tips_weather_permits", params: { query: q }, confidence: 0.96 };
+  }
+
+  // 18.4 Organizers, Patron, Sacred Rivers & Festival Significance / Dates
+  if (
+    /\b(organizer|organizers|organiser|organisers|committee|patron|chief minister|who organizes|who runs|significance|why celebrated|why is maghey|river|rivers|rangeet|rammam|rangam)\b/i.test(q) ||
+    q.includes("आयोजक") ||
+    q.includes("समिति") ||
+    q.includes("नदी") ||
+    q.includes("क्यों मनाया")
+  ) {
+    return { intent: "festival_organizers_significance", params: { query: q }, confidence: 0.95 };
+  }
+
+  // 18.5 Dates & Daily Opening/Closing Timings
+  if (
+    /\b(opening hours|opening time|closing time|start date|end date|how many days|kitne din|kab se kab)\b/i.test(q) ||
+    q.includes("when does it start") ||
+    q.includes("when does mela start") ||
+    q.includes("when does it end") ||
+    q.includes("when is makar sankranti") ||
+    q.includes("कब से कब") ||
+    q.includes("कितने दिन")
+  ) {
+    return { intent: "festival_dates_timings", params: {}, confidence: 0.95 };
+  }
+
+  // 18.6 Food, Traditional Cuisine & Drinks
+  if (
+    /\b(food|eat|eating|cuisine|dish|dishes|momos|momo|thukpa|sel roti|kinema|gundruk|phagshapa|tea|snacks|khana|khane)\b/i.test(q) ||
+    q.includes("खाना") ||
+    q.includes("व्यंजन") ||
+    q.includes("मोमो")
+  ) {
+    return { intent: "festival_food", params: {}, confidence: 0.95 };
+  }
+
+  // 18.7 Shopping, Handicrafts, Textiles & Local Markets
+  if (
+    /\b(shop|shopping|handicraft|handicrafts|handloom|textiles|souvenir|souvenirs|artisan|kharid)\b/i.test(q) ||
+    q.includes("what can i buy") ||
+    q.includes("what to buy") ||
+    q.includes("organic products") ||
+    q.includes("खरीदारी") ||
+    q.includes("बाजार")
+  ) {
+    return { intent: "festival_shopping", params: {}, confidence: 0.95 };
+  }
+
+  // 18.8 Reviews & Feedback
+  if (/\b(review|reviews|rating|ratings|feedback)\b/i.test(q) || q.includes("समीक्षा")) {
+    return { intent: "app_reviews", params: {}, confidence: 0.94 };
+  }
+
+  // 18.9 Top Attractions, Things to Do, Safety & Family Suitability
+  if (
+    /\b(things to do|what to do|attractions|must see|must visit|special about|what is special|highlights|recommend|suggest|kya dekhein|kya dekhne|family friendly|kids|children|safe|safety)\b/i.test(q) ||
+    q.includes("kya kar sakte") ||
+    q.includes("kya kya dekhne") ||
+    q.includes("क्या खास है") ||
+    q.includes("क्या देखें") ||
+    q.includes("सुरक्षित")
+  ) {
+    return { intent: "festival_highlights_activities", params: { query: q }, confidence: 0.95 };
+  }
+
+  // 18.10 Social Media & Official Website Links
+  if (
+    /\b(instagram|facebook|youtube|social media|official website|website link|insta|fb|yt)\b/i.test(q) ||
+    q.includes("इंस्टाग्राम") ||
+    q.includes("फेसबुक") ||
+    q.includes("यूट्यूब")
+  ) {
+    return { intent: "festival_social_links", params: {}, confidence: 0.96 };
+  }
+
+  // 19. Categories
   if (
     q.includes("category") ||
     q.includes("categories") ||
@@ -768,21 +1060,27 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     };
   }
 
-  // 21. Venues & Grounds
+  // 20. Festival Venues & Grounds (Strict venue keywords only - NO bare "where is")
   if (
-    q.includes("where is") ||
-    q.includes("venue") ||
-    q.includes("ground") ||
-    q.includes("stadium") ||
+    q.includes("main stage") ||
+    q.includes("cultural stage") ||
+    q.includes("football stadium") ||
+    q.includes("jorethang stadium") ||
     q.includes("triveni") ||
-    q.includes("confluence") ||
-    q.includes("स्थान") ||
-    q.includes("ठाउँ")
+    q.includes("tribeni") ||
+    q.includes("river confluence") ||
+    q.includes("agri pavilion") ||
+    q.includes("festival venue") ||
+    q.includes("festival ground") ||
+    q.includes("mela ground") ||
+    q.includes("all venues") ||
+    q.includes("stages") ||
+    /\b(venues|venue)\b/i.test(q)
   ) {
     let venueId = "venue-main-stage";
     if (q.includes("stadium") || q.includes("football") || q.includes("gold cup")) {
       venueId = "venue-football-stadium";
-    } else if (q.includes("triveni") || q.includes("river") || q.includes("aarati") || q.includes("dip")) {
+    } else if (q.includes("triveni") || q.includes("tribeni") || q.includes("river") || q.includes("aarati") || q.includes("dip")) {
       venueId = "venue-river-confluence";
     } else if (q.includes("agri") || q.includes("flower") || q.includes("orchid")) {
       venueId = "venue-agri-pavilion";
@@ -802,16 +1100,15 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     };
   }
 
-  // 22. Schedule & Dates
+  // 21. Festival Schedule & Dates (Strict schedule words - NO bare "when is")
   if (
     q.includes("schedule") ||
     q.includes("timetable") ||
-    q.includes("when is") ||
-    q.includes("dates") ||
-    q.includes("कहिले") ||
-    q.includes("समय") ||
-    q.includes("कब") ||
-    q.includes("तारीख")
+    q.includes("festival dates") ||
+    q.includes("mela dates") ||
+    q.includes("program list") ||
+    q.includes("समय सारणी") ||
+    q.includes("कार्यक्रम सूची")
   ) {
     return {
       intent: "get_event_schedule",
@@ -820,14 +1117,21 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     };
   }
 
-  // 23. Upcoming
+  // 22. Upcoming / Newly Added Events (Strict upcoming/new event words)
   if (
     q.includes("upcoming") ||
     q.includes("next event") ||
-    q.includes("next") ||
-    q.includes("अर्को") ||
-    q.includes("पहिलो") ||
-    q.includes("अगला")
+    q.includes("next show") ||
+    q.includes("whats next") ||
+    q.includes("what's next") ||
+    /\b(new|latest|recent|newly added)\s+(event|events|concert|concerts|show|shows|program|programs|lineup)\b/i.test(q) ||
+    /\b(naya|naye|aane wale)\s+(event|events|concert|program|karyakram)\b/i.test(q) ||
+    q.includes("aane wale event") ||
+    q.includes("अर्को कार्यक्रम") ||
+    q.includes("अगला कार्यक्रम") ||
+    q.includes("नया कार्यक्रम") ||
+    q.includes("नए कार्यक्रम") ||
+    q.includes("नया इवेंट")
   ) {
     return {
       intent: "get_upcoming_events",
@@ -836,13 +1140,17 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     };
   }
 
-  // 24. Identity / Persona / Greeting
+  // 23. Identity / Persona / Greetings (English, Hindi & Hinglish with punctuation tolerance)
   const greetingTokens = [
     "hello",
     "hellow",
     "helo",
+    "hlo",
     "hi",
+    "hii",
+    "hiii",
     "hey",
+    "heyy",
     "namaste",
     "namaskar",
     "pranam",
@@ -851,9 +1159,22 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     "good evening",
     "good afternoon",
     "help",
+    "हेलो",
+    "हैलो",
+    "हाय",
+    "हाए",
+    "नमस्ते",
+    "नमस्कार",
+    "प्रणाम",
   ];
   const isDirectGreeting = greetingTokens.some(
-    (g) => q === g || q.startsWith(g + " ") || q.startsWith(g + "!") || q.startsWith(g + ",")
+    (g) =>
+      q === g ||
+      q.startsWith(g + " ") ||
+      q.startsWith(g + ",") ||
+      q.startsWith(g + "!") ||
+      q.startsWith(g + ".") ||
+      q.startsWith(g + "।")
   );
 
   if (
@@ -864,6 +1185,11 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     q.includes("who made you") ||
     q.includes("what can you do") ||
     q.includes("tell me about yourself") ||
+    q.includes("aap kaun") ||
+    q.includes("tum kaun") ||
+    q.includes("tumhara naam") ||
+    q.includes("aapka naam") ||
+    q.includes("kya kar sakte") ||
     q.includes("आप कौन हैं") ||
     q.includes("तुम्हारा नाम क्या है") ||
     q.includes("तुम कौन हो")
@@ -875,16 +1201,71 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     };
   }
 
-  // Generic Event search fallback if query mentions an event or keyword
+  // 23.5 Natural Human Conversational Chitchat, Compliments, Uncertainty & Backchannel Fillers
   if (
-    q.includes("event") ||
+    /^(ok|okay|k|accha|achha|theek hai|thik hai|haan|han|hanji|ji|yes|yeah|yep|yup|no|nahi|nhi|good|great|nice|cool|awesome|amazing|wonderful|super|fantastic|loved it|helpful|badiya|badhiya|mast|shabash|wow|listen|suno|sunno|sunie|excuse me|sorry|maaf kijiye|hmm+|uh+|um+|ah+|oh+|oye|arey|अच्छा|ठीक है|हाँ|जी|बढ़िया|सही है|सुनो|सुनिए|हम्म+|माफ़ कीजिए|बहुत अच्छा|शाबाश)(\s+(suno|listening|ji|please|yaar|bhai|ai|bot|job|work|सुनो))*$/i.test(qWords) ||
+    q.includes("how are you") ||
+    q.includes("how r u") ||
+    q.includes("how are u") ||
+    q.includes("what's up") ||
+    q.includes("whats up") ||
+    q.includes("kaise ho") ||
+    q.includes("kaisi ho") ||
+    q.includes("kya haal") ||
+    q.includes("can you hear me") ||
+    q.includes("are you there") ||
+    q.includes("you there") ||
+    q.includes("are you listening") ||
+    q.includes("awaz aa rahi") ||
+    q.includes("aawaz aa rahi") ||
+    q.includes("sun rahi ho") ||
+    q.includes("sun rahe ho") ||
+    q.includes("are you real") ||
+    q.includes("are you human") ||
+    q.includes("are you a human") ||
+    q.includes("human or ai") ||
+    q.includes("are you a bot") ||
+    q.includes("are you chatbot") ||
+    q.includes("are you a chatbot") ||
+    q.includes("are you ai") ||
+    q.includes("are you a robot") ||
+    q.includes("kya tum insaan") ||
+    q.includes("क्या तुम इंसान") ||
+    q.includes("you are great") ||
+    q.includes("you are awesome") ||
+    q.includes("good job") ||
+    q.includes("well done") ||
+    q.includes("thank you so much") ||
+    q.includes("i don't know") ||
+    q.includes("i dont know") ||
+    q.includes("not sure") ||
+    q.includes("confused") ||
+    q.includes("guide me") ||
+    q.includes("कैसे हो") ||
+    q.includes("कैसे हैं") ||
+    q.includes("आवाज आ रही") ||
+    q.includes("क्या हाल") ||
+    q.includes("कुछ बताओ") ||
+    q.includes("क्या पूछूं")
+  ) {
+    return {
+      intent: "conversational_chitchat",
+      params: { query: q },
+      confidence: 0.95,
+    };
+  }
+
+  // 24. Specific Event / Concert / Singer search fallback (checks CMS honestly!)
+  if (
+    /\b(event|concert|singer|artist|performer|program|show)\b/i.test(q) ||
     q.includes("इवेंट") ||
-    q.includes("कार्यक्रम")
+    q.includes("कार्यक्रम") ||
+    q.includes("कॉन्सर्ट")
   ) {
     const cleaned = q
-      .replace(/^(is there any|do you have|tell me about|what is the|when is the|show me|about|event of|event with name|event name|event|कार्यक्रम|इवेंट|कन्सर्ट|concert|का|को|के|छ|है|बारेमा|बताओ|जानकारी)\s+/gi, "")
+      .replace(/^(is there any|do you have|tell me about|what is the|when is the|when is|is|show me|about|event of|event with name|event name|concert of|concert|singer|artist|event|कार्यक्रम|इवेंट|कन्सर्ट|का|को|के|छ|है|बारेमा|बताओ|जानकारी)\s+/gi, "")
       .trim();
-    if (cleaned.length >= 3) {
+    if (cleaned.length >= 2) {
       return {
         intent: "search_events",
         params: { query: cleaned },

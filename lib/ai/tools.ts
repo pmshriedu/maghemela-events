@@ -79,8 +79,9 @@ export function mapPrismaEvent(e: any): NormalizedEvent {
   }
 
   const eventDate = e.date instanceof Date ? e.date : new Date(e.date);
-  const now = new Date();
-  const isPast = eventDate.getTime() < now.getTime();
+  const startOfToday = new Date();
+  startOfToday.setHours(0, 0, 0, 0);
+  const isPast = eventDate.getTime() < startOfToday.getTime();
 
   return {
     id: e.id,
@@ -144,6 +145,48 @@ export function mapActivityEvent(act: any): NormalizedEvent {
 
 const festivalActivities: NormalizedEvent[] = (festivalActivitiesRaw as any[]).map(mapActivityEvent);
 
+const COMMON_STOP_WORDS = new Set([
+  "when", "what", "where", "which", "who", "whom", "whose", "how", "why",
+  "is", "are", "was", "were", "be", "been", "being", "do", "does", "did", "have", "has", "had",
+  "can", "could", "will", "would", "should", "may", "might", "must",
+  "the", "a", "an", "and", "or", "but", "if", "in", "on", "at", "to", "for", "of", "with", "from", "by", "about", "into",
+  "this", "that", "these", "those", "here", "there", "now", "then",
+  "you", "your", "i", "me", "my", "we", "our", "they", "them", "he", "she", "it", "its",
+  "want", "need", "like", "know", "tell", "show", "give", "find", "make", "get", "see", "look", "help", "ask",
+  "new", "old", "buy", "sell", "best", "good", "bad", "nice", "high", "low", "big", "small", "much", "more", "most", "many", "some", "all",
+  "day", "days", "year", "years", "week", "month", "prime", "minister", "president", "king", "world", "india", "city", "country",
+  "price", "cost", "free", "open", "close", "work", "real", "talk", "chat", "name", "life", "love", "home",
+  "any", "anyone", "anything", "something", "someone", "everything", "nothing", "whatever", "please", "pls",
+  "event", "events", "concert", "concerts", "live", "show", "shows", "performing", "performance", "perform", "performs",
+  "timing", "timings", "time", "date", "dates", "venue", "venues", "details", "info", "information", "schedule",
+  "artist", "artists", "singer", "singers", "band", "bands", "program", "programme", "programs",
+  "mela", "maghe", "maghey", "sankranti", "jorethang", "sikkim", "nayabazar", "festival", "festivals", "fest",
+  "play", "playing", "come", "coming", "sing", "singing", "today", "tomorrow", "yesterday",
+  // Hinglish conversational stop words
+  "kya", "kab", "kaha", "kahan", "kaun", "kaunsa", "kaunse", "kaunsi", "kaise", "kitna", "kitne", "kyu", "kyun",
+  "hai", "hain", "tha", "thi", "the", "ho", "hoga", "hogi", "honge", "hua", "hui",
+  "aaj", "kal", "parso", "abhi", "batao", "bataiye", "batana", "dikhao", "dikhaiye", "sunao", "bolo", "bolna",
+  "chahiye", "milega", "milta", "milegi", "milenge", "jaana", "jana", "aana", "karna", "kare", "karenge", "karo",
+  "mein", "me", "main", "mai", "hum", "aap", "tum", "mera", "meri", "mere", "tera", "apna",
+  "ke", "ki", "ka", "ko", "se", "pe", "par", "aur", "ya", "bhi", "nahi", "nhi", "mat", "kuch", "koi", "sab",
+  "bhai", "yaar", "dost", "ji", "sir", "madam", "mam", "theek", "accha", "achha", "badhiya", "badiya",
+  // Hindi Devanagari stop words
+  "कब", "क्या", "कहाँ", "कहां", "कौन", "कैसे", "कितना", "कितने", "क्यों",
+  "है", "हैं", "था", "थी", "थे", "हो", "होगा", "होगी", "का", "के", "की", "को", "में", "पर", "से", "और", "या", "भी",
+  "आज", "कल", "परसों", "अभी", "बताओ", "बताइए", "दिखाओ", "दिखाइए", "चाहिए", "मिलेगा", "नहीं", "कुछ", "कोई",
+  "इवेंट", "कार्यक्रम", "कॉन्सर्ट", "मेला", "माघे", "संक्रांति", "जोरथांग", "सिक्किम", "महोत्सव", "नयाबाजार", "प्रदर्शन",
+  // Nepali stop words
+  "कहिले", "कता", "छ", "छन्", "लाइ", "लाई", "मा", "कन्सर्ट"
+]);
+
+function extractSearchKeywords(query: string, extraStopWords: string[] = []): string[] {
+  const qLower = query.toLowerCase().trim();
+  if (!qLower) return [];
+  const words = qLower.match(/[\p{L}\p{N}]+/gu) || [];
+  const extraSet = new Set(extraStopWords);
+  return words.filter((w) => w.length >= 3 && !COMMON_STOP_WORDS.has(w) && !extraSet.has(w));
+}
+
 export const AITools = {
   /**
    * Get events scheduled for today (start of day to end of day)
@@ -173,65 +216,89 @@ export const AITools = {
   },
 
   /**
-   * Get upcoming events (date >= today). If none found in future, returns the latest events from CMS.
+   * Get upcoming events (date >= start of today). Returns genuine future DB events + upcoming seasonal festival activities.
    */
   async getUpcomingEvents(limit: number = 6): Promise<NormalizedEvent[]> {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    let dbEvents: NormalizedEvent[] = [];
+    let futureDbEvents: NormalizedEvent[] = [];
     try {
-      // 1. First look for future events
       const futureEvents = await prisma.event.findMany({
         where: { date: { gte: today } },
         orderBy: { date: "asc" },
         take: limit,
       });
-
-      if (futureEvents.length > 0) {
-        dbEvents = futureEvents.map(mapPrismaEvent);
-      } else {
-        // 2. If no future events exist in DB, fetch all CMS events
-        const allEvents = await prisma.event.findMany({
-          orderBy: { date: "asc" },
-          take: limit,
-        });
-        dbEvents = allEvents.map(mapPrismaEvent);
-      }
+      futureDbEvents = futureEvents.map(mapPrismaEvent);
     } catch (e) {
-      console.warn("DB getUpcomingEvents fallback:", e);
+      console.warn("DB getUpcomingEvents error:", e);
     }
 
-    const combined = [...dbEvents, ...festivalActivities.slice(0, 4)];
+    const upcomingActivities = festivalActivities.filter(
+      (a) => new Date(a.date).getTime() >= today.getTime()
+    );
+    const combined = [...futureDbEvents, ...upcomingActivities];
     return combined.slice(0, limit);
   },
 
   /**
-   * Get past events from CMS (date < today)
+   * Get genuine past events strictly from before today (date < start of today), ordered chronologically.
    */
-  async getPastEvents(limit: number = 10): Promise<NormalizedEvent[]> {
+  async getPastEvents(limit: number = 25): Promise<NormalizedEvent[]> {
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
+    let pastDb: NormalizedEvent[] = [];
     try {
       const past = await prisma.event.findMany({
         where: { date: { lt: today } },
         orderBy: { date: "asc" },
         take: limit,
       });
-      if (past.length > 0) {
-        return past.map(mapPrismaEvent);
-      }
-      // If none match lt today, return all CMS events
-      const all = await prisma.event.findMany({
-        orderBy: { date: "asc" },
-        take: limit,
-      });
-      return all.map(mapPrismaEvent);
+      pastDb = past.map(mapPrismaEvent);
     } catch (e) {
       console.warn("DB getPastEvents error:", e);
-      return [];
     }
+
+    const pastActivities = festivalActivities.filter(
+      (a) => new Date(a.date).getTime() < today.getTime()
+    );
+    return [...pastDb, ...pastActivities].slice(0, limit);
+  },
+
+  /**
+   * Exact live inventory of past vs upcoming vs seasonal festival events (zero guessing).
+   */
+  async getEventInventory(): Promise<{
+    allDbEvents: NormalizedEvent[];
+    pastEvents: NormalizedEvent[];
+    upcomingDbEvents: NormalizedEvent[];
+    activities: NormalizedEvent[];
+  }> {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    let allDbEvents: NormalizedEvent[] = [];
+    try {
+      const rows = await prisma.event.findMany({
+        orderBy: { date: "asc" },
+      });
+      allDbEvents = rows.map(mapPrismaEvent);
+    } catch (e) {
+      console.warn("DB getEventInventory error:", e);
+    }
+
+    const pastDb = allDbEvents.filter((e) => new Date(e.date).getTime() < today.getTime());
+    const upcomingDbEvents = allDbEvents.filter((e) => new Date(e.date).getTime() >= today.getTime());
+    const pastActivities = festivalActivities.filter((a) => new Date(a.date).getTime() < today.getTime());
+    const upcomingActivities = festivalActivities.filter((a) => new Date(a.date).getTime() >= today.getTime());
+
+    return {
+      allDbEvents,
+      pastEvents: [...pastDb, ...pastActivities],
+      upcomingDbEvents,
+      activities: upcomingActivities,
+    };
   },
 
   /**
@@ -246,30 +313,30 @@ export const AITools = {
     const qLower = (query || "").toLowerCase().trim();
 
     let dbEvents: NormalizedEvent[] = [];
-    const stopWords = new Set([
-      "when", "what", "where", "which", "who", "whom", "whose", "how",
-      "is", "are", "was", "were", "be", "been", "being", "do", "does", "did", "have", "has", "had",
-      "the", "a", "an", "and", "or", "in", "on", "at", "to", "for", "of", "with", "from", "by", "about",
-      "event", "events", "concert", "concerts", "live", "show", "shows", "performing", "performance", "timing", "time", "date", "venue", "details",
-      "mela", "maghe", "maghey", "sankranti", "jorethang", "sikkim", "nayabazar", "festival", "festivals", "fest",
-      "play", "playing", "come", "coming", "sing", "singing", "perform", "performs", "there", "any", "anyone", "tell", "show",
-      "कब", "क्या", "कहाँ", "कैसे", "है", "हैं", "था", "थी", "का", "के", "की", "को", "में", "पर", "होगा", "होगी", "इवेंट", "कार्यक्रम", "कॉन्सर्ट",
-      "मेला", "माघे", "संक्रांति", "जोरथांग", "सिक्किम", "महोत्सव", "नयाबाजार", "प्रदर्शन",
-      "कहिले", "कता", "छ", "छन्", "हो", "को", "का", "लाई", "मा", "कन्सर्ट", "कार्यक्रम"
-    ]);
-    const words = qLower.match(/[\p{L}\p{N}]+/gu) || [];
-    const keywords = words.filter((w) => w.length >= 3 && !stopWords.has(w));
+    const keywords = extractSearchKeywords(qLower);
 
-    if (keywords.length === 0 && !date) {
+    // Handle phonetic STT variations (e.g. "shan" -> "shaan", "laure" -> "laurey", "tribeni" -> "triveni")
+    const expandedKeywords = [...keywords];
+    if (expandedKeywords.includes("shan") && !expandedKeywords.includes("shaan")) {
+      expandedKeywords.push("shaan");
+    }
+    if (expandedKeywords.includes("laure") && !expandedKeywords.includes("laurey")) {
+      expandedKeywords.push("laurey");
+    }
+    if (expandedKeywords.includes("tribeni") && !expandedKeywords.includes("triveni")) {
+      expandedKeywords.push("triveni");
+    }
+
+    if (expandedKeywords.length === 0 && !date) {
       return [];
     }
 
     try {
       const whereClause: any = {};
 
-      if (keywords.length > 0) {
+      if (expandedKeywords.length > 0) {
         const orConditions: any[] = [];
-        for (const kw of keywords) {
+        for (const kw of expandedKeywords) {
           orConditions.push({ title: { contains: kw, mode: "insensitive" } });
           orConditions.push({ description: { contains: kw, mode: "insensitive" } });
         }
@@ -301,13 +368,13 @@ export const AITools = {
 
     // Match in festival activities database
     const matchedActivities = festivalActivities.filter((act) => {
-      if (keywords.length === 0 && !qLower) return false;
+      if (expandedKeywords.length === 0 && !qLower) return false;
       const actText = `${act.title} ${act.description} ${act.venueName || ""} ${act.category || ""}`.toLowerCase();
-      if (keywords.some((kw) => actText.includes(kw))) return true;
+      if (expandedKeywords.some((kw) => actText.includes(kw))) return true;
       if (qLower.includes("gold cup") || qLower.includes("football") || qLower.includes("गोल्ड कप") || qLower.includes("फुटबल")) {
         return act.id === "act-4";
       }
-      if (qLower.includes("aarati") || qLower.includes("aarti") || qLower.includes("आरती") || qLower.includes("त्रिवेणी") || qLower.includes("triveni") || qLower.includes("holy dip")) {
+      if (qLower.includes("aarati") || qLower.includes("aarti") || qLower.includes("आरती") || qLower.includes("त्रिवेणी") || qLower.includes("triveni") || qLower.includes("tribeni") || qLower.includes("holy dip")) {
         return act.id === "act-1";
       }
       if (qLower.includes("saras") || qLower.includes("सरस")) {
@@ -319,7 +386,7 @@ export const AITools = {
       if (qLower.includes("flower") || qLower.includes("floriculture") || qLower.includes("agri") || qLower.includes("फूल") || qLower.includes("कृषि")) {
         return act.id === "act-5";
       }
-      if (qLower.includes("food") || qLower.includes("cuisine") || qLower.includes("खाद्य") || qLower.includes("खाना")) {
+      if (qLower.includes("food") || qLower.includes("cuisine") || qLower.includes("खाद्य") || qLower.includes("खाना") || qLower.includes("khana")) {
         return act.id === "act-10";
       }
       if (qLower.includes("adventure") || qLower.includes("rafting") || qLower.includes("र्याफ्टिङ")) {
@@ -384,13 +451,16 @@ export const AITools = {
   },
 
   /**
-   * CMS Blogs: Search blogs by title or content
+   * CMS Blogs: Search blogs by title or content.
+   * Pass empty string "" to list recent blogs; non-empty query with 0 valid keywords returns [].
    */
   async searchBlogs(query: string, limit: number = 4): Promise<CMSBlogItem[]> {
     const q = query.trim().toLowerCase();
-    const stopWords = new Set(["tell", "about", "what", "where", "search", "show", "give", "blog", "blogs", "post", "posts", "article", "articles", "story", "stories", "the", "a", "an", "is", "are", "in", "on", "of", "and", "or", "to", "for", "ब्लॉग", "लेख", "के", "बारे", "में", "बताओ"]);
-    const words = q.match(/[\p{L}\p{N}]+/gu) || [];
-    const keywords = words.filter((w) => w.length >= 3 && !stopWords.has(w));
+    const keywords = extractSearchKeywords(q, ["blog", "blogs", "post", "posts", "article", "articles", "story", "stories", "ब्लॉग", "लेख"]);
+
+    if (q.length > 0 && keywords.length === 0) {
+      return [];
+    }
 
     try {
       let whereClause: any = undefined;
@@ -431,13 +501,16 @@ export const AITools = {
   },
 
   /**
-   * CMS News: Search news announcements by title or content
+   * CMS News: Search news announcements by title or content.
+   * Pass empty string "" to list recent news; non-empty query with 0 valid keywords returns [].
    */
   async searchNews(query: string, limit: number = 4): Promise<CMSNewsItem[]> {
     const q = query.trim().toLowerCase();
-    const stopWords = new Set(["tell", "about", "what", "where", "search", "show", "give", "news", "announcement", "announcements", "notice", "notices", "update", "updates", "the", "a", "an", "is", "are", "in", "on", "of", "and", "or", "to", "for", "समाचार", "सूचना", "खबर", "के", "बारे", "में", "बताओ"]);
-    const words = q.match(/[\p{L}\p{N}]+/gu) || [];
-    const keywords = words.filter((w) => w.length >= 3 && !stopWords.has(w));
+    const keywords = extractSearchKeywords(q, ["news", "announcement", "announcements", "notice", "notices", "update", "updates", "समाचार", "सूचना", "खबर"]);
+
+    if (q.length > 0 && keywords.length === 0) {
+      return [];
+    }
 
     try {
       let whereClause: any = undefined;
@@ -477,18 +550,21 @@ export const AITools = {
   },
 
   /**
-   * Homestays & Stays: Search accommodations by name, address, or amenities
+   * Homestays & Stays: Search accommodations by name, address, or amenities.
+   * Set fallbackToFeatured=false when checking general/unknown queries to avoid false matches!
    */
-  searchHomestays(query: string, limit: number = 4): Homestay[] {
+  searchHomestays(query: string, limit: number = 4, fallbackToFeatured: boolean = true): Homestay[] {
     const q = query.toLowerCase().trim();
-    if (!q) return HOMESTAYS.slice(0, limit);
+    if (!q) return fallbackToFeatured ? HOMESTAYS.slice(0, limit) : [];
 
-    const stopWords = new Set(["where", "can", "stay", "stays", "staying", "any", "homestay", "homestays", "hotel", "hotels", "place", "places", "room", "rooms", "find", "how", "what", "is", "the", "in", "at", "for", "me", "to", "and", "or", "का", "के", "की", "में", "पर", "रुकने", "ठहरने", "कहाँ", "मिलेगा", "होटल", "होमस्टे"]);
-    const words = q.match(/[\p{L}\p{N}]+/gu) || [];
-    const keywords = words.filter((w) => w.length >= 3 && !stopWords.has(w));
+    const keywords = extractSearchKeywords(q, [
+      "stay", "stays", "staying", "homestay", "homestays", "hotel", "hotels",
+      "accommodation", "place", "places", "room", "rooms", "cottage", "cottages",
+      "रुकने", "ठहरने", "होटल", "होमस्टे", "कमरा", "rukna", "rukne", "theharne"
+    ]);
 
     if (keywords.length === 0) {
-      return HOMESTAYS.slice(0, limit);
+      return fallbackToFeatured ? HOMESTAYS.slice(0, limit) : [];
     }
 
     const matches = ALL_ACCOMMODATIONS.filter((item) => {
@@ -496,7 +572,10 @@ export const AITools = {
       return keywords.some((kw) => text.includes(kw));
     });
 
-    return matches.length > 0 ? matches.slice(0, limit) : HOMESTAYS.slice(0, limit);
+    if (matches.length > 0) {
+      return matches.slice(0, limit);
+    }
+    return fallbackToFeatured ? HOMESTAYS.slice(0, limit) : [];
   },
 
   /**
@@ -507,7 +586,7 @@ export const AITools = {
   },
 
   /**
-   * Cross-CMS Unified Search: Checks Events, Blogs, News, Venues, and Homestays
+   * Cross-CMS Unified Search: Strictly checks Events, Blogs, News, Venues, and Homestays without blind fallbacks!
    */
   async searchAllCMS(query: string): Promise<{
     events: NormalizedEvent[];
@@ -523,7 +602,7 @@ export const AITools = {
     ]);
 
     const venues = this.searchVenues(query);
-    const homestays = this.searchHomestays(query, 2);
+    const homestays = this.searchHomestays(query, 2, false);
 
     return {
       events,

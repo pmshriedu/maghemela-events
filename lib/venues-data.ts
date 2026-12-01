@@ -240,21 +240,60 @@ export function getDirectionsPreview(
       { instruction: "Cross Panitanki / Siliguri border, take NH10 toward Melli", distanceKm: 52, durationMin: 75 },
       { instruction: `Turn left at Melli bridge on Nayabazar Rd to ${destinationVenue.name}, Jorethang`, distanceKm: 18, durationMin: 45 },
     ];
-  } else if (lowerOrigin.includes("siliguri") || lowerOrigin.includes("bagdogra") || lowerOrigin.includes("njp")) {
-    distanceKm = 82;
-    estimatedDurationMin = 150;
+  } else if (lowerOrigin.includes("bagdogra") || lowerOrigin.includes("ixb")) {
+    distanceKm = 125;
+    estimatedDurationMin = 225;
     steps = [
-      { instruction: "Start from Siliguri / Sevoke Road onto NH10 toward Sikkim", distanceKm: 42, durationMin: 65 },
-      { instruction: "Arrive at Melli Checkpost and cross Rangeet bridge", distanceKm: 22, durationMin: 40 },
+      { instruction: "Exit Bagdogra Airport (IXB) and join NH10 via Sevoke Road", distanceKm: 55, durationMin: 95 },
+      { instruction: "Continue along the Teesta valley on NH10 to Melli Checkpost", distanceKm: 52, durationMin: 90 },
+      { instruction: `Cross Rangeet bridge at Melli toward Nayabazar to ${destinationVenue.name}`, distanceKm: 18, durationMin: 40 },
+    ];
+  } else if (lowerOrigin.includes("pakyong") || lowerOrigin.includes("pyg")) {
+    distanceKm = 90;
+    estimatedDurationMin = 165;
+    steps = [
+      { instruction: "Depart Pakyong Airport (PYG) toward Ranipool and NH10 via Singtam", distanceKm: 35, durationMin: 65 },
+      { instruction: "Head south/west through Namchi – Melli mountain corridor", distanceKm: 37, durationMin: 65 },
+      { instruction: `Arrive at ${destinationVenue.name} in Jorethang Nayabazar`, distanceKm: 18, durationMin: 35 },
+    ];
+  } else if (lowerOrigin.includes("njp") || lowerOrigin.includes("jalpaiguri")) {
+    distanceKm = 115;
+    estimatedDurationMin = 210;
+    steps = [
+      { instruction: "Exit NJP Railway Station; take Sevoke Road onto NH10 toward Sikkim", distanceKm: 50, durationMin: 90 },
+      { instruction: "Pass Teesta Bazar and arrive at Melli Checkpost", distanceKm: 47, durationMin: 80 },
+      { instruction: `Take the Jorethang–Melli road straight to ${destinationVenue.name}`, distanceKm: 18, durationMin: 40 },
+    ];
+  } else if (lowerOrigin.includes("siliguri")) {
+    distanceKm = 83;
+    estimatedDurationMin = 165;
+    steps = [
+      { instruction: "Start from Siliguri / Sevoke Road onto NH10 toward Sikkim", distanceKm: 43, durationMin: 75 },
+      { instruction: "Arrive at Melli Checkpost and cross Rangeet bridge", distanceKm: 22, durationMin: 45 },
       { instruction: `Follow Jorethang-Melli Road directly to ${destinationVenue.name}`, distanceKm: 18, durationMin: 45 },
     ];
-  } else if (lowerOrigin.includes("gangtok")) {
-    distanceKm = 78;
-    estimatedDurationMin = 150;
+  } else if (lowerOrigin.includes("darjeeling")) {
+    distanceKm = 30;
+    estimatedDurationMin = 90;
     steps = [
-      { instruction: "Depart Gangtok via NH10 south through Singtam", distanceKm: 30, durationMin: 55 },
-      { instruction: "Take Temi Tarku - Damthang road towards Namchi", distanceKm: 28, durationMin: 55 },
-      { instruction: `Descend from Namchi to ${destinationVenue.name}, Jorethang`, distanceKm: 20, durationMin: 40 },
+      { instruction: "Depart Darjeeling via Lebong / Jorethang mountain road", distanceKm: 14, durationMin: 42 },
+      { instruction: "Descend past Nayabazar–Manjitar valley towards Rangeet River", distanceKm: 13, durationMin: 38 },
+      { instruction: `Cross Jorethang bridge directly to ${destinationVenue.name}`, distanceKm: 3, durationMin: 10 },
+    ];
+  } else if (lowerOrigin.includes("kalimpong")) {
+    distanceKm = 35;
+    estimatedDurationMin = 90;
+    steps = [
+      { instruction: "Head down from Kalimpong town toward Teesta / Melli junction", distanceKm: 17, durationMin: 45 },
+      { instruction: `Take the Melli–Jorethang highway directly to ${destinationVenue.name}`, distanceKm: 18, durationMin: 45 },
+    ];
+  } else if (lowerOrigin.includes("gangtok")) {
+    distanceKm = 85;
+    estimatedDurationMin = 180;
+    steps = [
+      { instruction: "Depart Gangtok via NH10 south through Singtam", distanceKm: 32, durationMin: 60 },
+      { instruction: "Take Temi Tarku - Damthang road towards Namchi", distanceKm: 33, durationMin: 75 },
+      { instruction: `Descend from Namchi to ${destinationVenue.name}, Jorethang`, distanceKm: 20, durationMin: 45 },
     ];
   } else if (lowerOrigin.includes("namchi")) {
     distanceKm = 20;
@@ -265,7 +304,7 @@ export function getDirectionsPreview(
       { instruction: `Arrive at ${destinationVenue.name} festival area`, distanceKm: 3, durationMin: 8 },
     ];
   } else {
-    // Default from regional transit hub (Siliguri/Melli junction)
+    // Default from regional transit hub (Melli / Nayabazar gateway)
     distanceKm = 35;
     estimatedDurationMin = 65;
     steps = [

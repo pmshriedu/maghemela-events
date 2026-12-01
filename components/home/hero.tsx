@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, Calendar, MapPin } from "lucide-react";
+import { ArrowRight, AudioLines, Calendar, MapPin, PhoneCall } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -301,7 +301,7 @@ export default function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.9, duration: 0.6 }}
-            className="flex flex-col sm:flex-row justify-center items-center gap-4 pt-2 md:pt-4"
+            className="flex flex-col sm:flex-row flex-wrap justify-center items-center gap-3 sm:gap-4 pt-2 md:pt-4"
           >
             <motion.div
               whileHover={{ scale: 1.05, y: -2 }}
@@ -316,6 +316,30 @@ export default function Hero() {
                   <ArrowRight className="ml-2 h-4 w-4 md:h-5 md:w-5" />
                 </Button>
               </NavigationBlocker>
+            </motion.div>
+
+            <motion.div
+              whileHover={{ scale: 1.05, y: -2 }}
+              whileTap={{ scale: 0.95 }}
+            >
+              <Button
+                type="button"
+                size="lg"
+                onClick={() => {
+                  if (typeof window !== "undefined") {
+                    window.dispatchEvent(new CustomEvent("maghe-ai:start-live-call"));
+                  }
+                }}
+                className="rounded-full px-6 py-3 md:px-7 md:py-4 text-sm md:text-base font-semibold shadow-xl hover:shadow-2xl transition-all duration-300 bg-linear-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white border border-emerald-300/40 gap-2"
+              >
+                <span className="relative flex h-2.5 w-2.5">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-200 opacity-85" />
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-white" />
+                </span>
+                <PhoneCall className="h-4 w-4 md:h-5 md:w-5" />
+                <span>Talk Live with Maghe AI</span>
+                <AudioLines className="h-4 w-4 text-emerald-100 hidden sm:inline" />
+              </Button>
             </motion.div>
 
             <motion.div

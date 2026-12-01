@@ -1,9 +1,11 @@
 import { costMonitor } from "@/lib/monitoring";
 import { getAppSettings } from "@/lib/app-settings";
+import { detectLanguageStyle, DetectedStyle } from "@/lib/ai/intent-router";
 
 export interface STTResult {
   text: string;
   language: "en" | "hi";
+  style?: DetectedStyle;
   status: "success" | "error";
   error?: string;
 }
@@ -14,7 +16,8 @@ export class SarvamSTTService {
   async transcribeAudio(
     audioBuffer: Buffer,
     filename: string = "audio.wav",
-    hintLanguage?: "en" | "hi"
+    hintLanguage?: "en" | "hi",
+    mimeType?: string
   ): Promise<STTResult> {
     const settings = getAppSettings();
     const apiKey =
@@ -34,7 +37,8 @@ export class SarvamSTTService {
     try {
       const formData = new FormData();
       const uint8 = new Uint8Array(audioBuffer);
-      const blob = new Blob([uint8], { type: "audio/wav" });
+      const resolvedMime = (mimeType || "audio/wav").split(";")[0].trim() || "audio/wav";
+      const blob = new Blob([uint8], { type: resolvedMime });
       formData.append("file", blob, filename);
       formData.append("model", "saaras:v4");
 
@@ -68,21 +72,18 @@ export class SarvamSTTService {
       }
 
       const data = await response.json();
-      const rawText = data.transcript || "";
-      const rawLang = data.language_code || "";
+      const rawText = (data.transcript || "").trim();
+      const rawLang = (data.language_code || "").toLowerCase();
 
-      let mappedLang: "en" | "hi" = hintLanguage || "en";
-      if (rawLang.startsWith("hi") || /[\u0900-\u097F]/.test(rawText)) {
-        mappedLang = "hi";
-      } else {
-        mappedLang = "en";
-      }
+      const sttLangHint = rawLang.startsWith("hi") ? "hi" : hintLanguage;
+      const detected = detectLanguageStyle(rawText, sttLangHint);
 
-      costMonitor.recordSTT(4); // approx 4s audio recording
+      costMonitor.recordSTT(3);
 
       return {
-        text: rawText.trim(),
-        language: mappedLang,
+        text: rawText,
+        language: detected.ttsLang,
+        style: detected.style,
         status: "success",
       };
     } catch (err: any) {

@@ -10,6 +10,7 @@ export interface ConversationMessage {
 export interface ConversationState {
   id: string;
   language: "en" | "ne" | "hi";
+  lockedLanguage?: "en" | "hi";
   lastEventId?: string;
   lastVenueId?: string;
   messages: ConversationMessage[];
@@ -93,6 +94,15 @@ class ConversationStore {
     const recent = state.messages.slice(-4);
     summary += recent.map((m) => `${m.role === "user" ? "User" : "Assistant"}: ${m.content}`).join("\n");
     return summary;
+  }
+
+  setLockedLanguage(conversationId: string, lang?: "en" | "hi") {
+    const state = this.getOrCreate(conversationId);
+    state.lockedLanguage = lang;
+    if (lang) {
+      state.language = lang;
+    }
+    state.updatedAt = Date.now();
   }
 
   delete(conversationId: string): boolean {

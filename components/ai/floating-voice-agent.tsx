@@ -1,11 +1,9 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Mic,
   MicOff,
-  Volume2,
-  VolumeX,
   Send,
   X,
   Bot,
@@ -16,16 +14,21 @@ import {
   MapPin,
   ExternalLink,
   Music,
+  AudioLines,
+  PhoneCall,
+  PhoneOff,
+  MessageSquare,
 } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { motion } from "framer-motion";
 import { DynamicFestivalMap } from "@/components/map/dynamic-festival-map";
 
 interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
+  speechText?: string;
+  language?: "en" | "hi";
   timestamp: Date;
   actions?: Array<{
     type: string;
@@ -47,24 +50,20 @@ interface Message {
   venueId?: string;
 }
 
-const QUICK_PROMPTS = {
-  en: [
-    "Today's main concerts & headliners",
-    "How to reach Jorethang Nayabazar?",
-    "Triveni Ghat holy dip & Aarti timings",
-    "SARAS Rural Artisans & food stalls",
-  ],
-  hi: [
-    "आज के मुख्य कॉन्सर्ट और कलाकार",
-    "जोरथांग नयाबाजार कैसे पहुंचे?",
-    "त्रिवेणी संगम स्नान और आरती का समय",
-    "सरस मेला और स्थानीय खानपान स्टॉल",
-  ],
-};
+type LiveCallState = "idle" | "listening" | "hearing" | "thinking" | "speaking" | "muted";
 
-// Helper to format inline bold (**text**) with broken-asterisk resilience
+const QUICK_PROMPTS = [
+  "Past festival concerts",
+  "How many events total?",
+  "When is Shaan performing?",
+  "Where to stay in Jorethang?",
+];
+
+// Tiny silent WAV data URI used to unlock mobile iOS/Android media playback on user gesture
+const SILENT_UNLOCK_WAV =
+  "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
 function formatInlineText(text: string): React.ReactNode {
-  // Normalize broken asterisks like *Word** or **Word* to **Word**
   const clean = text
     .replace(/(^|\s)\*([A-Za-z0-9 &/\-_.,?!'"]+)\*\*(?=\s|$|:)/g, "$1**$2**")
     .replace(/(^|\s)\*\*([A-Za-z0-9 &/\-_.,?!'"]+)\*(?!\*)(?=\s|$|:)/g, "$1**$2**");
@@ -82,7 +81,6 @@ function formatInlineText(text: string): React.ReactNode {
   });
 }
 
-// Clean markdown and structured festival response formatter
 function renderFormattedContent(content: string, isUser: boolean) {
   if (isUser) {
     return <div className="whitespace-pre-wrap">{content}</div>;
@@ -98,7 +96,6 @@ function renderFormattedContent(content: string, isUser: boolean) {
           return <div key={idx} className="h-1" />;
         }
 
-        // Section header lines: e.g. **Greeting**, *Greeting**, **Confirmed Headliner Concerts**, *Confirmed Headliner Concerts**
         const isHeading =
           (trimmed.startsWith("**") && trimmed.endsWith("**")) ||
           (trimmed.startsWith("*") && trimmed.endsWith("**")) ||
@@ -122,7 +119,6 @@ function renderFormattedContent(content: string, isUser: boolean) {
           );
         }
 
-        // Event / Artist Title: e.g. "Artist / Event: CB Gurung" or "• **Artist / Event**: CB Gurung"
         const lower = trimmed.toLowerCase();
         if (
           lower.startsWith("artist / event:") ||
@@ -131,10 +127,7 @@ function renderFormattedContent(content: string, isUser: boolean) {
           lower.startsWith("• artist / event:") ||
           lower.startsWith("• **artist / event**:")
         ) {
-          const titleText = trimmed
-            .replace(/^[•\-*]\s*/, "")
-            .replace(/\*+/g, "");
-
+          const titleText = trimmed.replace(/^[•\-*]\s*/, "").replace(/\*+/g, "");
           return (
             <div
               key={idx}
@@ -146,7 +139,6 @@ function renderFormattedContent(content: string, isUser: boolean) {
           );
         }
 
-        // Structured key-value lines: e.g. "*Date & Time**: 14 January", "*Venue**: Main Stage", "*Highlights**: ..."
         const isDetailField =
           lower.startsWith("*date") ||
           lower.startsWith("**date") ||
@@ -174,7 +166,6 @@ function renderFormattedContent(content: string, isUser: boolean) {
           );
         }
 
-        // Bullet point lines starting with •, -, or *
         if (trimmed.startsWith("•") || trimmed.startsWith("-") || trimmed.startsWith("*")) {
           const bulletText = trimmed.replace(/^[•\-*]\s*/, "");
           return (
@@ -187,7 +178,6 @@ function renderFormattedContent(content: string, isUser: boolean) {
           );
         }
 
-        // Standard paragraph line
         return (
           <p key={idx} className="text-gray-800">
             {formatInlineText(trimmed)}
@@ -200,43 +190,93 @@ function renderFormattedContent(content: string, isUser: boolean) {
 
 export default function FloatingVoiceAgent() {
   const [isOpen, setIsOpen] = useState(false);
-  const [language, setLanguage] = useState<"en" | "hi">("en");
+  const [conversationId, setConversationId] = useState<string | undefined>(undefined);
   const [messages, setMessages] = useState<Message[]>([
     {
       id: "welcome-1",
       role: "assistant",
+      language: "en",
+      speechText:
+        "Namaste! I am Maghe AI, your festival guide for Maghey Sankranti Mela in Jorethang. Ask me in chat or start a Live Call anytime.",
       content:
-        "Namaste! I am Maghe AI, your voice & festival guide for Maghey Sankranti Mela 2027 in Jorethang, Sikkim (14-22 Jan 2027).\n\n• Tap the microphone to speak in English or Hindi\n• Inquire about artist lineups, stage venues, or river Aarti\n• Get instant driving & walking directions",
+        "Namaste! I'm **Maghe AI**, your official concierge for **Maghey Sankranti Mela** in Jorethang, Sikkim.\n\n• Ask me about **concerts, past events, schedules, stage maps, or homestays** in English, हिंदी, or Hinglish.\n• Want hands-free voice? Tap **Live Call** below to speak directly with Sanchita.",
       timestamp: new Date(),
     },
   ]);
-  const [inputText, setInputText] = useState("");
-  const [isRecording, setIsRecording] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
-  const [currentlySpeakingId, setCurrentlySpeakingId] = useState<string | null>(null);
-  const [autoVoiceReply, setAutoVoiceReply] = useState(true);
-  const [recordingSeconds, setRecordingSeconds] = useState(0);
 
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const audioChunksRef = useRef<Blob[]>([]);
-  const currentAudioRef = useRef<HTMLAudioElement | null>(null);
-  const currentBlobUrlRef = useRef<string | null>(null);
+  const [inputText, setInputText] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+
+  // Live Call Mode State (Hands-free Speech-to-Speech via Sarvam AI)
+  const [isLiveCallMode, setIsLiveCallMode] = useState(false);
+  const [liveCallState, setLiveCallState] = useState<LiveCallState>("idle");
+  const [micLevel, setMicLevel] = useState(0);
+  const [liveUserCaption, setLiveUserCaption] = useState("");
+  const [liveAssistantCaption, setLiveAssistantCaption] = useState("");
+  const [liveLatestAssistantMsg, setLiveLatestAssistantMsg] = useState<Message | null>(null);
+
+  // Persistent HTML5 Audio element primed synchronously on user gesture (critical for iOS & Android sound)
+  const persistentAudioRef = useRef<HTMLAudioElement | null>(null);
+  const audioQueueRef = useRef<Array<{ base64: string; format: string; messageId?: string }>>([]);
+  const isQueuePlayingRef = useRef<boolean>(false);
+  const streamCompletedRef = useRef<boolean>(true);
+  const activeBlobUrlRef = useRef<string | null>(null);
+
   const audioCtxRef = useRef<AudioContext | null>(null);
   const currentSourceRef = useRef<AudioBufferSourceNode | null>(null);
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
-  // Auto-scroll chat to latest message
+  // Refs for Live Call VAD & Barge-in
+  const isLiveCallRef = useRef<boolean>(false);
+  const liveCallStateRef = useRef<LiveCallState>("idle");
+  const liveStreamRef = useRef<MediaStream | null>(null);
+  const vadIntervalRef = useRef<NodeJS.Timeout | null>(null);
+  const vadRecorderRef = useRef<MediaRecorder | null>(null);
+  const vadChunksRef = useRef<Blob[]>([]);
+  const isVadSpeakingRef = useRef<boolean>(false);
+  const vadSpeechTicksRef = useRef<number>(0);
+  const vadBargeTicksRef = useRef<number>(0);
+  const vadSilenceMsRef = useRef<number>(0);
+  const vadUtteranceStartRef = useRef<number>(0);
+  const speakingPhaseStartedAtRef = useRef<number>(0);
+  const playGenerationRef = useRef<number>(0);
+  const activeAbortRef = useRef<AbortController | null>(null);
+  const conversationIdRef = useRef<string | undefined>(undefined);
+
+  useEffect(() => {
+    conversationIdRef.current = conversationId;
+  }, [conversationId]);
+
+  const setSyncedLiveCallState = useCallback((next: LiveCallState) => {
+    if (next === "speaking" && liveCallStateRef.current !== "speaking") {
+      speakingPhaseStartedAtRef.current = Date.now();
+    }
+    liveCallStateRef.current = next;
+    setLiveCallState(next);
+  }, []);
+
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isLoading]);
 
-  // Clean up audio and timer on unmount
   useEffect(() => {
+    if (typeof window !== "undefined") {
+      try {
+        const audio = new Audio();
+        audio.preload = "auto";
+        audio.setAttribute("playsinline", "true");
+        audio.setAttribute("webkit-playsinline", "true");
+        persistentAudioRef.current = audio;
+      } catch {}
+    }
+
     return () => {
-      if (timerRef.current) clearInterval(timerRef.current);
-      stopAudio();
+      if (vadIntervalRef.current) clearInterval(vadIntervalRef.current);
+      stopAllAudioAndStreams();
+      if (liveStreamRef.current) {
+        liveStreamRef.current.getTracks().forEach((t) => t.stop());
+        liveStreamRef.current = null;
+      }
       if (audioCtxRef.current) {
         try {
           audioCtxRef.current.close().catch(() => {});
@@ -246,28 +286,10 @@ export default function FloatingVoiceAgent() {
     };
   }, []);
 
-  // Update welcome message when language changes if only welcome is present
-  const handleLanguageChange = (newLang: "en" | "hi") => {
-    setLanguage(newLang);
-    if (messages.length === 1 && messages[0].id === "welcome-1") {
-      setMessages([
-        {
-          id: "welcome-1",
-          role: "assistant",
-          content:
-            newLang === "hi"
-              ? "नमस्ते! मैं माघे एआई हूँ, जोरथांग माघे संक्रांति मेला 2027 का आपका डिजिटल गाइड।\n\n• हिंदी या अंग्रेजी में बोलने के लिए माइक दबाएं\n• कॉन्सर्ट, कलाकार, मंच और त्रिवेणी संगम आरती के बारे में पूछें\n• मेले से जुड़ी किसी भी जानकारी के लिए सीधे बात करें"
-              : "Namaste! I am Maghe AI, your voice & festival guide for Maghey Sankranti Mela 2027 in Jorethang, Sikkim (14-22 Jan 2027).\n\n• Tap the microphone to speak in English or Hindi\n• Inquire about artist lineups, stage venues, or river Aarti\n• Get instant driving & walking directions",
-          timestamp: new Date(),
-        },
-      ]);
-    }
-  };
-
-  // Clean raw markdown text for natural speech synthesis
   const cleanTextForSpeech = (rawText: string) => {
     return rawText
       .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+      .replace(/\(\/[^)]*\)/g, "")
       .replace(/[*#_`]/g, "")
       .replace(/[•\-]/g, " ")
       .replace(/https?:\/\/\S+/g, "")
@@ -275,18 +297,25 @@ export default function FloatingVoiceAgent() {
       .trim();
   };
 
-  // Helper to convert base64 audio to object URL
-  const base64ToBlobUrl = (base64: string): string => {
-    const binary = atob(base64);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i);
+  const getPreferredRecorderMime = () => {
+    if (typeof MediaRecorder === "undefined" || !MediaRecorder.isTypeSupported) {
+      return "";
     }
-    const blob = new Blob([bytes], { type: "audio/wav" });
-    return URL.createObjectURL(blob);
+    const candidates = [
+      "audio/webm;codecs=opus",
+      "audio/webm",
+      "audio/mp4",
+      "audio/ogg;codecs=opus",
+      "audio/wav",
+    ];
+    for (const mime of candidates) {
+      if (MediaRecorder.isTypeSupported(mime)) {
+        return mime;
+      }
+    }
+    return "";
   };
 
-  // Unlock and resume AudioContext on user interaction to guarantee zero autoplay blocks
   const unlockAudioContext = () => {
     try {
       if (typeof window === "undefined") return null;
@@ -304,12 +333,57 @@ export default function FloatingVoiceAgent() {
     }
   };
 
-  const primeAudio = () => {
-    unlockAudioContext();
+  // Synchronously prime BOTH persistent HTML5 Audio and Web Audio API on user gesture
+  const primeAudio = useCallback(() => {
+    if (typeof window === "undefined") return;
+
+    try {
+      if (!persistentAudioRef.current) {
+        const audio = new Audio();
+        audio.preload = "auto";
+        audio.setAttribute("playsinline", "true");
+        audio.setAttribute("webkit-playsinline", "true");
+        persistentAudioRef.current = audio;
+      }
+      const audio = persistentAudioRef.current;
+      if (audio && audio.paused && (!audio.src || audio.src === SILENT_UNLOCK_WAV)) {
+        audio.src = SILENT_UNLOCK_WAV;
+        const p = audio.play();
+        if (p !== undefined) {
+          p.then(() => {
+            audio.pause();
+            audio.currentTime = 0;
+          }).catch(() => {});
+        }
+      }
+    } catch {}
+
+    try {
+      const ctx = unlockAudioContext();
+      if (ctx) {
+        const buf = ctx.createBuffer(1, 1, 22050);
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+        src.connect(ctx.destination);
+        src.start(0);
+      }
+    } catch {}
+  }, []);
+
+  const base64ToBytes = (b64: string) => {
+    const binary = atob(b64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) {
+      bytes[i] = binary.charCodeAt(i);
+    }
+    return bytes;
   };
 
-  // Stop any ongoing audio playback cleanly
-  const stopAudio = () => {
+  const stopAudio = useCallback(() => {
+    playGenerationRef.current += 1;
+    audioQueueRef.current = [];
+    isQueuePlayingRef.current = false;
+
     if (currentSourceRef.current) {
       try {
         currentSourceRef.current.stop();
@@ -317,728 +391,1153 @@ export default function FloatingVoiceAgent() {
       } catch {}
       currentSourceRef.current = null;
     }
-    if (currentAudioRef.current) {
+    if (persistentAudioRef.current) {
       try {
-        currentAudioRef.current.pause();
+        persistentAudioRef.current.onended = null;
+        persistentAudioRef.current.onerror = null;
+        persistentAudioRef.current.pause();
+        persistentAudioRef.current.currentTime = 0;
       } catch {}
-      currentAudioRef.current = null;
     }
-    if (currentBlobUrlRef.current) {
+    if (activeBlobUrlRef.current) {
       try {
-        URL.revokeObjectURL(currentBlobUrlRef.current);
+        URL.revokeObjectURL(activeBlobUrlRef.current);
       } catch {}
-      currentBlobUrlRef.current = null;
+      activeBlobUrlRef.current = null;
     }
-    setIsPlayingAudio(false);
-    setCurrentlySpeakingId(null);
-  };
+  }, []);
 
-  // Play Sarvam Sanchita Audio via Web Audio API (immune to autoplay timeout)
-  const playSarvamAudio = async (base64Wav: string, messageId?: string) => {
+  const stopAllAudioAndStreams = useCallback(() => {
+    if (activeAbortRef.current) {
+      try {
+        activeAbortRef.current.abort();
+      } catch {}
+      activeAbortRef.current = null;
+    }
+    stopAudio();
+  }, [stopAudio]);
+
+  // Play queued Sarvam Sanchita audio clips gaplessly on mobile & desktop
+  const playNextFromQueue = useCallback(async () => {
+    const myGen = playGenerationRef.current;
+
+    if (audioQueueRef.current.length === 0) {
+      isQueuePlayingRef.current = false;
+
+      // In Live Call mode, automatically transition back to listening once Sanchita finishes speaking
+      if (isLiveCallRef.current && streamCompletedRef.current && liveCallStateRef.current === "speaking") {
+        setSyncedLiveCallState("listening");
+      }
+      return;
+    }
+
+    isQueuePlayingRef.current = true;
+    const item = audioQueueRef.current.shift()!;
+    if (isLiveCallRef.current && liveCallStateRef.current !== "muted") {
+      setSyncedLiveCallState("speaking");
+    }
+
     try {
-      stopAudio();
-      setIsPlayingAudio(true);
-      if (messageId) setCurrentlySpeakingId(messageId);
+      const bytes = base64ToBytes(item.base64);
+      const blob = new Blob([bytes], { type: item.format || "audio/mpeg" });
+      const blobUrl = URL.createObjectURL(blob);
+      if (myGen !== playGenerationRef.current) {
+        URL.revokeObjectURL(blobUrl);
+        return;
+      }
+      if (activeBlobUrlRef.current) {
+        try {
+          URL.revokeObjectURL(activeBlobUrlRef.current);
+        } catch {}
+      }
+      activeBlobUrlRef.current = blobUrl;
 
-      const ctx = unlockAudioContext();
+      let audio = persistentAudioRef.current;
+      if (!audio) {
+        audio = new Audio();
+        audio.setAttribute("playsinline", "true");
+        audio.setAttribute("webkit-playsinline", "true");
+        persistentAudioRef.current = audio;
+      }
+
+      audio.src = blobUrl;
+      audio.currentTime = 0;
+      audio.volume = 1.0;
+
+      const onClipFinish = () => {
+        if (activeBlobUrlRef.current === blobUrl) {
+          try {
+            URL.revokeObjectURL(blobUrl);
+          } catch {}
+          activeBlobUrlRef.current = null;
+        }
+        if (myGen !== playGenerationRef.current) return;
+        playNextFromQueue();
+      };
+
+      audio.onended = onClipFinish;
+      audio.onerror = onClipFinish;
+
+      try {
+        const playPromise = audio.play();
+        if (playPromise !== undefined) {
+          await playPromise;
+        }
+        return;
+      } catch (html5Err) {
+        // If cancelled by barge-in/stopAudio, exit immediately without launching Web Audio fallback
+        if (myGen !== playGenerationRef.current) return;
+        console.warn("HTML5 audio clip blocked, attempting Web Audio fallback:", html5Err);
+      }
+
+      if (myGen !== playGenerationRef.current) return;
+
+      // Secondary Web Audio API fallback
+      const ctx = audioCtxRef.current || unlockAudioContext();
       if (ctx) {
         if (ctx.state === "suspended") {
           await ctx.resume().catch(() => {});
         }
-        const binary = atob(base64Wav);
-        const bytes = new Uint8Array(binary.length);
-        for (let i = 0; i < binary.length; i++) {
-          bytes[i] = binary.charCodeAt(i);
-        }
+        if (myGen !== playGenerationRef.current) return;
         const bufferCopy = bytes.buffer.slice(0);
         const audioBuffer = await new Promise<AudioBuffer>((resolve, reject) => {
           ctx.decodeAudioData(bufferCopy, resolve, reject);
         });
-
+        if (myGen !== playGenerationRef.current) return;
         const source = ctx.createBufferSource();
         source.buffer = audioBuffer;
         source.connect(ctx.destination);
         currentSourceRef.current = source;
-
-        source.onended = () => {
-          setIsPlayingAudio(false);
-          setCurrentlySpeakingId(null);
-          currentSourceRef.current = null;
-        };
-
+        source.onended = onClipFinish;
         source.start(0);
         return;
       }
 
-      // Secondary fallback if AudioContext is unsupported: HTML5 Audio
-      const blobUrl = base64ToBlobUrl(base64Wav);
-      currentBlobUrlRef.current = blobUrl;
-      const audio = new Audio();
-      currentAudioRef.current = audio;
-      audio.src = blobUrl;
+      if (myGen === playGenerationRef.current) {
+        onClipFinish();
+      }
+    } catch (err) {
+      if (myGen !== playGenerationRef.current) return;
+      console.error("Audio queue playback error:", err);
+      playNextFromQueue();
+    }
+  }, [setSyncedLiveCallState]);
 
-      audio.onended = () => {
-        setIsPlayingAudio(false);
-        setCurrentlySpeakingId(null);
-        if (currentBlobUrlRef.current) {
+  const enqueueAudioClip = useCallback(
+    (base64: string, format: string = "audio/mpeg", messageId?: string) => {
+      if (!base64) return;
+      audioQueueRef.current.push({ base64, format, messageId });
+      if (!isQueuePlayingRef.current) {
+        playNextFromQueue();
+      }
+    },
+    [playNextFromQueue]
+  );
+
+  // Unified Streaming Turn Executor -> consumes /api/assistant/live-stream (STS audio or pure text chat)
+  const executeStreamingTurn = useCallback(
+    async (opts: {
+      audioBlob?: Blob;
+      mimeType?: string;
+      textMessage?: string;
+      fromLiveCall?: boolean;
+    }) => {
+      const { audioBlob, mimeType = "audio/webm", textMessage, fromLiveCall = false } = opts;
+
+      if (activeAbortRef.current) {
+        try {
+          activeAbortRef.current.abort();
+        } catch {}
+      }
+      const abortCtrl = new AbortController();
+      activeAbortRef.current = abortCtrl;
+
+      stopAudio();
+      streamCompletedRef.current = false;
+      setIsLoading(true);
+      if (fromLiveCall) {
+        setSyncedLiveCallState("thinking");
+        setLiveAssistantCaption("");
+      }
+
+      const userMsgId = `user-${Date.now()}`;
+      const assistantMsgId = `assistant-${Date.now() + 1}`;
+      let streamedText = "";
+      let detectedLang: "en" | "hi" = "en";
+      let msgMeta: Partial<Message> = {};
+      let addedAssistantPlaceholder = false;
+
+      if (textMessage) {
+        setMessages((prev) => [
+          ...prev,
+          {
+            id: userMsgId,
+            role: "user",
+            content: textMessage,
+            timestamp: new Date(),
+          },
+        ]);
+        if (fromLiveCall) setLiveUserCaption(textMessage);
+      }
+
+      try {
+        let fetchRes: Response;
+        if (audioBlob) {
+          const ext = mimeType.includes("mp4")
+            ? "mp4"
+            : mimeType.includes("ogg")
+            ? "ogg"
+            : mimeType.includes("wav")
+            ? "wav"
+            : "webm";
+          const fd = new FormData();
+          fd.append("file", audioBlob, `voice.${ext}`);
+          if (conversationIdRef.current) {
+            fd.append("conversationId", conversationIdRef.current);
+          }
+          fetchRes = await fetch("/api/assistant/live-stream", {
+            method: "POST",
+            body: fd,
+            signal: abortCtrl.signal,
+          });
+        } else {
+          fetchRes = await fetch("/api/assistant/live-stream", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              message: textMessage,
+              conversationId: conversationIdRef.current,
+              includeAudio: false,
+            }),
+            signal: abortCtrl.signal,
+          });
+        }
+
+        if (!fetchRes.ok || !fetchRes.body) {
+          throw new Error(`Stream error HTTP ${fetchRes.status}`);
+        }
+
+        const reader = fetchRes.body.getReader();
+        const decoder = new TextDecoder();
+        let sseBuffer = "";
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          sseBuffer += decoder.decode(value, { stream: true });
+
+          const blocks = sseBuffer.split("\n\n");
+          sseBuffer = blocks.pop() || "";
+
+          for (const block of blocks) {
+            const line = block.trim();
+            if (!line.startsWith("data:")) continue;
+            const jsonStr = line.slice(5).trim();
+            if (!jsonStr) continue;
+
+            let ev: any;
+            try {
+              ev = JSON.parse(jsonStr);
+            } catch {
+              continue;
+            }
+
+            if (ev.type === "transcript") {
+              if (fromLiveCall) setLiveUserCaption(ev.transcript);
+              setMessages((prev) => [
+                ...prev,
+                {
+                  id: userMsgId,
+                  role: "user",
+                  content: ev.transcript,
+                  timestamp: new Date(),
+                },
+              ]);
+            } else if (ev.type === "metadata") {
+              if (ev.conversationId) setConversationId(ev.conversationId);
+              detectedLang = ev.language === "hi" ? "hi" : "en";
+              msgMeta = {
+                language: detectedLang,
+                actions: ev.actions || [],
+                relatedEvents: ev.relatedEvents || [],
+                showMap:
+                  Boolean(ev.showMap) ||
+                  ev.intent === "app_map" ||
+                  ev.intent === "get_directions_information" ||
+                  Boolean(ev.venueId),
+                venueId: ev.venueId,
+              };
+
+              if (!addedAssistantPlaceholder) {
+                addedAssistantPlaceholder = true;
+                setIsLoading(false);
+                const initMsg: Message = {
+                  id: assistantMsgId,
+                  role: "assistant",
+                  content: "",
+                  timestamp: new Date(),
+                  ...msgMeta,
+                };
+                setMessages((prev) => [...prev, initMsg]);
+                if (fromLiveCall) setLiveLatestAssistantMsg(initMsg);
+              }
+            } else if (ev.type === "text_delta" && ev.delta) {
+              streamedText += ev.delta;
+              if (fromLiveCall) setLiveAssistantCaption(streamedText);
+
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantMsgId ? { ...m, content: streamedText } : m
+                )
+              );
+            } else if (ev.type === "audio_chunk" && ev.audioBase64) {
+              if (fromLiveCall) {
+                enqueueAudioClip(ev.audioBase64, ev.format || "audio/mpeg", assistantMsgId);
+              }
+            } else if (ev.type === "done") {
+              const finalText = ev.message || streamedText;
+              const finalMsg: Message = {
+                id: assistantMsgId,
+                role: "assistant",
+                content: finalText,
+                speechText: ev.speechText,
+                timestamp: new Date(),
+                ...msgMeta,
+              };
+
+              setMessages((prev) =>
+                prev.map((m) => (m.id === assistantMsgId ? finalMsg : m))
+              );
+              if (fromLiveCall) {
+                setLiveAssistantCaption(ev.speechText || finalText);
+                setLiveLatestAssistantMsg(finalMsg);
+              }
+            } else if (ev.type === "error") {
+              if (ev.code === "empty_transcript") {
+                if (fromLiveCall && isLiveCallRef.current) {
+                  setSyncedLiveCallState("listening");
+                  return;
+                }
+                throw new Error("Could not understand voice clearly");
+              }
+              throw new Error(ev.error || "Assistant stream failed");
+            }
+          }
+        }
+
+        streamCompletedRef.current = true;
+        // If no audio chunks were produced (e.g. voice muted), return to listening cleanly
+        if (fromLiveCall && isLiveCallRef.current && !isQueuePlayingRef.current && audioQueueRef.current.length === 0) {
+          setSyncedLiveCallState("listening");
+        }
+      } catch (err: any) {
+        if (err?.name === "AbortError") {
+          streamCompletedRef.current = true;
+          return;
+        }
+        streamCompletedRef.current = true;
+        const fallbackMsg = audioBlob
+          ? "I couldn't catch that clearly. Please speak again in English, Hindi, or Hinglish."
+          : "Sorry, I could not connect right now. Please try again.";
+
+        if (!fromLiveCall) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              id: `err-${Date.now()}`,
+              role: "assistant",
+              language: "en",
+              content: fallbackMsg,
+              timestamp: new Date(),
+            },
+          ]);
+        } else if (isLiveCallRef.current) {
+          setLiveAssistantCaption(fallbackMsg);
+          setSyncedLiveCallState("listening");
+        }
+      } finally {
+        if (activeAbortRef.current === abortCtrl) {
+          setIsLoading(false);
+        }
+      }
+    },
+    [enqueueAudioClip, setSyncedLiveCallState, stopAudio]
+  );
+
+  // Send typed text message (pure fast streaming text chat, no TTS)
+  const sendMessage = async (textToSend: string) => {
+    const trimmed = textToSend.trim();
+    if (!trimmed || isLoading) return;
+    setInputText("");
+    await executeStreamingTurn({ textMessage: trimmed, fromLiveCall: false });
+  };
+
+  // ======================== HANDS-FREE LIVE CALL MODE (STS + VAD + BARGE-IN) ========================
+  const stopLiveCall = useCallback(() => {
+    isLiveCallRef.current = false;
+    setIsLiveCallMode(false);
+    setSyncedLiveCallState("idle");
+    setMicLevel(0);
+
+    if (vadIntervalRef.current) {
+      clearInterval(vadIntervalRef.current);
+      vadIntervalRef.current = null;
+    }
+
+    if (vadRecorderRef.current) {
+      try {
+        if (vadRecorderRef.current.state !== "inactive") {
+          vadRecorderRef.current.onstop = null;
+          vadRecorderRef.current.stop();
+        }
+      } catch {}
+      vadRecorderRef.current = null;
+    }
+
+    if (liveStreamRef.current) {
+      liveStreamRef.current.getTracks().forEach((t) => t.stop());
+      liveStreamRef.current = null;
+    }
+
+    isVadSpeakingRef.current = false;
+    stopAllAudioAndStreams();
+  }, [setSyncedLiveCallState, stopAllAudioAndStreams]);
+
+  const interruptAndListen = useCallback(() => {
+    stopAllAudioAndStreams();
+    setIsLoading(false);
+    isVadSpeakingRef.current = false;
+    vadSpeechTicksRef.current = 0;
+    vadBargeTicksRef.current = 0;
+    vadSilenceMsRef.current = 0;
+    if (vadRecorderRef.current && vadRecorderRef.current.state !== "inactive") {
+      try {
+        vadRecorderRef.current.onstop = null;
+        vadRecorderRef.current.stop();
+      } catch {}
+      vadRecorderRef.current = null;
+    }
+    if (isLiveCallRef.current) {
+      setSyncedLiveCallState("listening");
+    }
+  }, [setSyncedLiveCallState, stopAllAudioAndStreams]);
+
+  const startLiveCall = async () => {
+    primeAudio();
+    stopAllAudioAndStreams();
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+        },
+      });
+
+      liveStreamRef.current = stream;
+      isLiveCallRef.current = true;
+      setIsLiveCallMode(true);
+      setLiveUserCaption("");
+      setLiveAssistantCaption("Namaste! I'm listening — speak naturally in English, Hindi, or Hinglish.");
+      setLiveLatestAssistantMsg(null);
+      setSyncedLiveCallState("listening");
+
+      const ctx = unlockAudioContext();
+      if (!ctx) return;
+      if (ctx.state === "suspended") {
+        await ctx.resume().catch(() => {});
+      }
+
+      const sourceNode = ctx.createMediaStreamSource(stream);
+      const analyser = ctx.createAnalyser();
+      analyser.fftSize = 512;
+      sourceNode.connect(analyser);
+
+      const timeData = new Uint8Array(analyser.fftSize);
+      const preferredMime = getPreferredRecorderMime();
+
+      const beginUtteranceCapture = () => {
+        if (!liveStreamRef.current || !isLiveCallRef.current) return;
+        vadChunksRef.current = [];
+        vadUtteranceStartRef.current = Date.now();
+        vadSilenceMsRef.current = 0;
+        isVadSpeakingRef.current = true;
+        setSyncedLiveCallState("hearing");
+
+        const rec = preferredMime
+          ? new MediaRecorder(liveStreamRef.current, { mimeType: preferredMime })
+          : new MediaRecorder(liveStreamRef.current);
+
+        const actualMime = rec.mimeType || preferredMime || "audio/webm";
+        vadRecorderRef.current = rec;
+
+        rec.ondataavailable = (ev) => {
+          if (ev.data.size > 0) {
+            vadChunksRef.current.push(ev.data);
+          }
+        };
+
+        rec.onstop = async () => {
+          isVadSpeakingRef.current = false;
+          if (!isLiveCallRef.current) return;
+          const elapsed = Date.now() - vadUtteranceStartRef.current;
+          const blob = new Blob(vadChunksRef.current, { type: actualMime });
+
+          if (elapsed < 220 || blob.size < 500) {
+            // Too short / background click -> return to listening quietly
+            if (isLiveCallRef.current && liveCallStateRef.current === "hearing") {
+              setSyncedLiveCallState("listening");
+            }
+            return;
+          }
+
+          await executeStreamingTurn({
+            audioBlob: blob,
+            mimeType: actualMime,
+            fromLiveCall: true,
+          });
+        };
+
+        rec.start(100);
+      };
+
+      const finishUtteranceCapture = () => {
+        const rec = vadRecorderRef.current;
+        if (rec && rec.state !== "inactive") {
           try {
-            URL.revokeObjectURL(currentBlobUrlRef.current);
+            rec.stop();
           } catch {}
-          currentBlobUrlRef.current = null;
+        }
+        vadRecorderRef.current = null;
+      };
+
+      const bargeInAndRecord = () => {
+        // Stop audio & in-flight SSE immediately WITHOUT re-playing silent WAV so mobile mic focus stays glitch-free
+        stopAllAudioAndStreams();
+        setIsLoading(false);
+        vadBargeTicksRef.current = 0;
+        vadSpeechTicksRef.current = 0;
+        vadSilenceMsRef.current = 0;
+        setLiveAssistantCaption("Interrupted — listening...");
+        setLiveUserCaption("");
+        if (!isVadSpeakingRef.current) {
+          beginUtteranceCapture();
         }
       };
 
-      await audio.play();
-    } catch (err) {
-      console.error("Sarvam Sanchita audio playback error:", err);
-      setIsPlayingAudio(false);
-      setCurrentlySpeakingId(null);
-    }
-  };
+      if (vadIntervalRef.current) clearInterval(vadIntervalRef.current);
 
-  // Speak text using Sarvam Sanchita Voice TTS endpoint (strict Sarvam Sanchita only)
-  const speakText = async (text: string, lang: "en" | "hi", messageId?: string) => {
-    const speechText = cleanTextForSpeech(text);
-    if (!speechText) return;
+      vadIntervalRef.current = setInterval(() => {
+        if (!isLiveCallRef.current) return;
 
-    if (isPlayingAudio && currentlySpeakingId === messageId) {
-      stopAudio();
-      return;
-    }
+        analyser.getByteTimeDomainData(timeData);
+        let sumSq = 0;
+        for (let i = 0; i < timeData.length; i++) {
+          const centered = (timeData[i] - 128) / 128;
+          sumSq += centered * centered;
+        }
+        const rms = Math.sqrt(sumSq / timeData.length);
+        setMicLevel(Math.min(1, rms * 5));
 
-    stopAudio();
-    setIsPlayingAudio(true);
-    if (messageId) setCurrentlySpeakingId(messageId);
+        const state = liveCallStateRef.current;
+        if (state === "muted") return;
 
-    try {
-      const res = await fetch("/api/assistant/speak", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: speechText, language: lang }),
-      });
-
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.data?.audioBase64) {
-          await playSarvamAudio(data.data.audioBase64, messageId);
+        // Auto-barge-in if user speaks naturally while Sanchita is thinking or speaking
+        if (state === "speaking" || state === "thinking") {
+          const sinceSpeakingStart = Date.now() - speakingPhaseStartedAtRef.current;
+          if ((state === "thinking" || sinceSpeakingStart > 140) && rms > 0.052) {
+            vadBargeTicksRef.current++;
+            if (vadBargeTicksRef.current >= 3) {
+              bargeInAndRecord();
+            }
+          } else {
+            vadBargeTicksRef.current = 0;
+          }
           return;
         }
-      }
-      console.warn("Sarvam Sanchita TTS unavailable or returned empty");
-      setIsPlayingAudio(false);
-      setCurrentlySpeakingId(null);
-    } catch (err) {
-      console.error("speakText failed with Sarvam Sanchita:", err);
-      setIsPlayingAudio(false);
-      setCurrentlySpeakingId(null);
-    }
-  };
 
-  // Send message to Chat completion endpoint
-  const sendMessage = async (textToSend: string, isVoiceTurn: boolean = false) => {
-    const trimmed = textToSend.trim();
-    if (!trimmed || isLoading) return;
+        // Listening for speech onset
+        if (state === "listening" && !isVadSpeakingRef.current) {
+          if (rms > 0.028) {
+            vadSpeechTicksRef.current++;
+            if (vadSpeechTicksRef.current >= 2) {
+              vadSpeechTicksRef.current = 0;
+              beginUtteranceCapture();
+            }
+          } else {
+            vadSpeechTicksRef.current = 0;
+          }
+          return;
+        }
 
-    const userMsg: Message = {
-      id: `user-${Date.now()}`,
-      role: "user",
-      content: trimmed,
-      timestamp: new Date(),
-    };
+        // Recording utterance & waiting for end-of-speech pause
+        if (state === "hearing" && isVadSpeakingRef.current) {
+          const utteranceAge = Date.now() - vadUtteranceStartRef.current;
+          if (rms < 0.02) {
+            vadSilenceMsRef.current += 50;
+          } else {
+            vadSilenceMsRef.current = 0;
+          }
 
-    setMessages((prev) => [...prev, userMsg]);
-    setInputText("");
-    setIsLoading(true);
+          if (vadSilenceMsRef.current >= 550 || utteranceAge >= 14000) {
+            finishUtteranceCapture();
+          }
+        }
+      }, 50);
 
-    try {
-      const res = await fetch("/api/assistant/chat", {
+      // Play a quick, friendly warm live greeting so the user knows Sanchita's audio channel is open!
+      setSyncedLiveCallState("speaking");
+      streamCompletedRef.current = true;
+      fetch("/api/assistant/speak", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          message: trimmed,
-          language,
+          text: "Namaste! I'm listening. Ask me anything about Maghey Mela!",
+          language: "en",
         }),
-      });
-
-      if (!res.ok) {
-        throw new Error("Chat request failed");
-      }
-
-      const resJson = await res.json();
-      const replyData = resJson.data;
-
-      const assistantMsg: Message = {
-        id: `assistant-${Date.now()}`,
-        role: "assistant",
-        content:
-          replyData?.message ||
-          "Maghey Sankranti Mela 2027 is taking place at Jorethang Nayabazar, Sikkim from 14 to 22 January 2027.",
-        timestamp: new Date(),
-        actions: replyData?.actions || [],
-        relatedEvents: replyData?.relatedEvents || [],
-        showMap:
-          Boolean(replyData?.showMap) ||
-          replyData?.intent === "app_map" ||
-          replyData?.intent === "get_directions_information" ||
-          Boolean(replyData?.venueId),
-        venueId: replyData?.venueId,
-      };
-
-      setMessages((prev) => [...prev, assistantMsg]);
-
-      // Automatically synthesize speech if user is in voice mode or autoVoiceReply is on
-      if (assistantMsg.content && (isVoiceTurn || autoVoiceReply)) {
-        speakText(assistantMsg.content, language, assistantMsg.id);
-      }
-    } catch {
-      const errorMsg: Message = {
-        id: `err-${Date.now()}`,
-        role: "assistant",
-        content:
-          language === "hi"
-            ? "क्षमा करें, सर्वर से संपर्क नहीं हो सका। कृपया पुनः प्रयास करें।"
-            : "Sorry, I could not connect right now. Please check your connection and try again.",
-        timestamp: new Date(),
-      };
-      setMessages((prev) => [...prev, errorMsg]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  // Start microphone recording
-  const startRecording = async () => {
-    try {
-      primeAudio();
-      stopAudio();
-      audioChunksRef.current = [];
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-
-      const mediaRecorder = new MediaRecorder(stream);
-      mediaRecorderRef.current = mediaRecorder;
-
-      mediaRecorder.ondataavailable = (event) => {
-        if (event.data.size > 0) {
-          audioChunksRef.current.push(event.data);
-        }
-      };
-
-      mediaRecorder.onstop = async () => {
-        stream.getTracks().forEach((track) => track.stop());
-        const audioBlob = new Blob(audioChunksRef.current, { type: "audio/wav" });
-        await handleAudioUpload(audioBlob);
-      };
-
-      mediaRecorder.start();
-      setIsRecording(true);
-      setRecordingSeconds(0);
-
-      timerRef.current = setInterval(() => {
-        setRecordingSeconds((prev) => {
-          if (prev >= 25) {
-            stopRecording();
-            return 25;
+      })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (isLiveCallRef.current && liveCallStateRef.current === "speaking" && d?.data?.audioBase64) {
+            enqueueAudioClip(d.data.audioBase64, d.data.format || "audio/wav");
+          } else if (isLiveCallRef.current && liveCallStateRef.current === "speaking") {
+            setSyncedLiveCallState("listening");
           }
-          return prev + 1;
+        })
+        .catch(() => {
+          if (isLiveCallRef.current) setSyncedLiveCallState("listening");
         });
-      }, 1000);
     } catch (err) {
-      console.error("Mic access error:", err);
-      setIsRecording(false);
+      console.error("Failed to start Live Call:", err);
+      stopLiveCall();
       setMessages((prev) => [
         ...prev,
         {
-          id: `mic-err-${Date.now()}`,
+          id: `live-err-${Date.now()}`,
           role: "assistant",
+          language: "en",
           content:
-            language === "hi"
-              ? "माइक्रोफ़ोन की अनुमति नहीं मिली। कृपया ब्राउज़र में माइक की अनुमति दें या अपना प्रश्न नीचे लिखें।"
-              : "Microphone access was denied or is unavailable. Please grant microphone permissions in your browser or type your question below.",
+            "Microphone access is needed for Live Call mode. Please allow microphone permission in your browser.",
           timestamp: new Date(),
         },
       ]);
     }
   };
 
-  const stopRecording = () => {
-    primeAudio();
-    if (timerRef.current) clearInterval(timerRef.current);
-    if (mediaRecorderRef.current && isRecording) {
-      mediaRecorderRef.current.stop();
-      setIsRecording(false);
-    }
-  };
+  const startLiveCallRef = useRef(startLiveCall);
+  startLiveCallRef.current = startLiveCall;
 
-  // Upload audio to transcribe endpoint
-  const handleAudioUpload = async (audioBlob: Blob) => {
-    setIsLoading(true);
-    try {
-      const formData = new FormData();
-      formData.append("file", audioBlob, "user_voice.wav");
-      formData.append("language", language);
-
-      const res = await fetch("/api/assistant/transcribe", {
-        method: "POST",
-        body: formData,
-      });
-
-      if (res.ok) {
-        const data = await res.json();
-        const transcript = data.transcript || data.text;
-        if (transcript && transcript.trim()) {
-          primeAudio();
-          sendMessage(transcript.trim(), true);
-          return;
-        }
-      }
-      throw new Error("Empty transcription");
-    } catch {
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `voice-err-${Date.now()}`,
-          role: "assistant",
-          content:
-            language === "hi"
-              ? "आवाज स्पष्ट नहीं सुनाई दी। कृपया पुनः माइक दबाकर बोलें या नीचे लिखें।"
-              : "Could not clearly capture voice audio. Please try speaking again or type your question below.",
-          timestamp: new Date(),
-        },
-      ]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  useEffect(() => {
+    const onExternalLiveCall = () => {
+      primeAudio();
+      setIsOpen(true);
+      startLiveCallRef.current();
+    };
+    window.addEventListener("maghe-ai:start-live-call", onExternalLiveCall);
+    return () => {
+      window.removeEventListener("maghe-ai:start-live-call", onExternalLiveCall);
+    };
+  }, [primeAudio]);
 
   return (
     <>
-      {/* 1. Right Floating Trigger Button: Positioned directly above How to Reach on all screen sizes */}
+      {/* 1. Clean Orange Floating Launcher */}
       {!isOpen && (
-        <div className="fixed bottom-[140px] sm:bottom-[102px] right-4 sm:right-6 z-50 flex items-center justify-center">
-          <Button
-            onClick={() => {
-              primeAudio();
-              setIsOpen(true);
-            }}
-            className="rounded-full w-12 h-12 sm:w-14 sm:h-14 bg-gradient-to-br from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 shadow-xl hover:shadow-2xl transition-all duration-300 relative border-2 border-white/80 group transform hover:scale-110 active:scale-95"
-            size="icon"
-            aria-label="Open Maghe AI"
-          >
-            <Bot className="h-6 w-6 sm:h-7 sm:w-7 text-white" />
-            {/* Small language indicator badge */}
-            <span className="absolute -top-1 -right-1 text-[9px] uppercase font-bold px-1.5 py-0.2 rounded-full bg-slate-900 text-amber-200 border border-amber-300/40 shadow-sm">
-              {language === "hi" ? "HI" : "EN"}
-            </span>
+        <div className="fixed bottom-[140px] sm:bottom-[102px] right-4 sm:right-6 z-50">
+          <div className="relative group">
+            <Button
+              onPointerDown={() => primeAudio()}
+              onClick={() => {
+                primeAudio();
+                setIsOpen(true);
+              }}
+              className="rounded-full w-13 h-13 sm:w-14 sm:h-14 bg-gradient-to-br from-amber-500 via-orange-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 shadow-xl hover:shadow-2xl transition-all duration-300 relative border-2 border-white/90 transform hover:scale-105 active:scale-95 flex items-center justify-center"
+              size="icon"
+              aria-label="Open Maghe AI"
+            >
+              <span className="absolute inset-0 rounded-full bg-amber-400/35 animate-ping pointer-events-none" />
+              <Bot className="h-6 w-6 sm:h-7 sm:w-7 text-white relative z-10" />
+            </Button>
 
-            {/* Tooltip matching How to Reach */}
-            <div className="absolute right-14 sm:right-16 top-1/2 -translate-y-1/2 bg-gray-900 text-white text-xs sm:text-sm px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg shadow-xl pointer-events-none whitespace-nowrap opacity-95">
-              Maghe AI
-              <div className="absolute right-0 top-1/2 translate-x-1 -translate-y-1/2 w-0 h-0 border-l-4 border-l-gray-900 border-t-2 border-t-transparent border-b-2 border-b-transparent"></div>
+            {/* Clean Hover Tooltip (No Sparkles) */}
+            <div className="opacity-0 group-hover:opacity-100 pointer-events-none absolute right-16 top-1/2 -translate-y-1/2 bg-gray-900/95 text-white text-xs px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap flex items-center gap-1.5 border border-amber-400/30 transition-all duration-200">
+              <MessageSquare className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+              <span className="font-semibold">Maghe AI · Chat &amp; Live Call</span>
             </div>
-          </Button>
+          </div>
         </div>
       )}
 
-      {/* 2. Floating AI Voice Companion Drawer / Card: Fully Mobile Responsive & Right Anchored */}
+      {/* 2. Redesigned Maghe AI Concierge Drawer (Mobile Responsive, Orange Theme, Clean Header) */}
       {isOpen && (
-        <div className="fixed bottom-2 sm:bottom-6 right-2 sm:right-6 left-2 sm:left-auto z-50 w-auto sm:w-[420px] h-[560px] max-h-[86vh] bg-white rounded-2xl shadow-2xl border border-amber-200/80 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200">
-          {/* Header */}
+        <div
+          onTouchStart={() => primeAudio()}
+          className="fixed inset-x-2 bottom-2 sm:inset-x-auto sm:bottom-6 sm:right-6 z-50 w-auto sm:w-[420px] h-[min(600px,86dvh)] max-h-[calc(100dvh-16px)] bg-white rounded-2xl shadow-2xl border border-amber-200/90 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200"
+        >
+          {/* Clean Warm Orange Header (No Status Badges) */}
           <div className="px-4 py-3 bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 text-white flex items-center justify-between shrink-0 shadow-sm">
-            <div className="flex items-center gap-2.5">
-              <div className="h-8 w-8 rounded-full bg-white/20 flex items-center justify-center">
-                <Bot className="h-4 w-4 text-white" />
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="relative h-9 w-9 rounded-xl bg-white/20 flex items-center justify-center shadow-xs border border-white/25 shrink-0">
+                <Bot className="h-5 w-5 text-white" />
               </div>
-              <div>
-                <h3 className="text-sm font-bold leading-tight">
-                  Maghe AI Voice Agent
+              <div className="min-w-0">
+                <h3 className="text-sm font-bold tracking-tight leading-tight truncate">
+                  Maghe AI
                 </h3>
-                <p className="text-[11px] text-amber-100">
-                  Festival 2027 · Indic Voice AI
+                <p className="text-[11px] text-amber-100 mt-0.5 truncate">
+                  English · हिंदी · Hinglish
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center gap-1.5">
-              {/* Language Selector: English and Hindi ONLY */}
-              <div className="flex items-center bg-black/25 rounded-full p-0.5 border border-white/20">
-                <button
-                  onClick={() => handleLanguageChange("en")}
-                  className={`px-2 py-0.5 rounded-full text-xs font-medium transition-colors ${
-                    language === "en"
-                      ? "bg-white text-amber-900 shadow-sm font-bold"
-                      : "text-amber-100 hover:text-white"
-                  }`}
-                >
-                  EN
-                </button>
-                <button
-                  onClick={() => handleLanguageChange("hi")}
-                  className={`px-2 py-0.5 rounded-full text-xs font-medium transition-colors ${
-                    language === "hi"
-                      ? "bg-white text-amber-900 shadow-sm font-bold"
-                      : "text-amber-100 hover:text-white"
-                  }`}
-                >
-                  हिंदी
-                </button>
-              </div>
-
-              {/* TTS Voice Audio Toggle */}
-              <button
-                onClick={() => {
-                  if (isPlayingAudio) stopAudio();
-                  setAutoVoiceReply(!autoVoiceReply);
-                }}
-                title={autoVoiceReply ? "Mute automatic voice responses" : "Enable voice read-aloud"}
-                className={`p-1.5 rounded-full transition-colors ${
-                  autoVoiceReply
-                    ? "bg-white/20 text-white hover:bg-white/30"
-                    : "text-white/60 hover:text-white"
-                }`}
-              >
-                {autoVoiceReply ? (
-                  <Volume2 className="h-4 w-4" />
-                ) : (
-                  <VolumeX className="h-4 w-4" />
-                )}
-              </button>
-
-              {/* Close Button */}
-              <button
-                onClick={() => {
-                  stopAudio();
-                  setIsOpen(false);
-                }}
-                className="p-1.5 rounded-full hover:bg-white/20 text-white/80 hover:text-white transition-colors"
-                aria-label="Close"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => {
+                stopLiveCall();
+                setIsOpen(false);
+              }}
+              className="p-2 rounded-lg hover:bg-white/20 text-white/90 hover:text-white transition-colors touch-manipulation shrink-0"
+              aria-label="Close assistant"
+            >
+              <X className="h-4 w-4" />
+            </button>
           </div>
 
-          {/* Quick Voice Bar Indicator when Speaking/Listening */}
-          {(isRecording || isPlayingAudio) && (
-            <div className="bg-amber-50 px-4 py-2 border-b border-amber-200 flex items-center justify-between text-xs text-amber-900 shrink-0">
-              <div className="flex items-center gap-2">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500" />
-                </span>
-                <span className="font-medium">
-                  {isRecording
-                    ? `Listening in ${language === "hi" ? "Hindi" : "English"} (${recordingSeconds}s)...`
-                    : "Speaking response aloud..."}
-                </span>
+          {/* ==================== MODE A: HANDS-FREE LIVE CALL STAGE ==================== */}
+          {isLiveCallMode ? (
+            <div className="flex-1 min-h-0 flex flex-col justify-between bg-gradient-to-b from-slate-950 via-stone-950 to-amber-950/90 text-white p-3.5 sm:p-4">
+              {/* Top Live Status Pill */}
+              <div className="flex justify-center shrink-0">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-amber-100 text-center">
+                  <span
+                    className={`h-2 w-2 rounded-full shrink-0 ${
+                      liveCallState === "hearing"
+                        ? "bg-orange-400 animate-ping"
+                        : liveCallState === "speaking"
+                        ? "bg-amber-400 animate-pulse"
+                        : liveCallState === "thinking"
+                        ? "bg-yellow-300 animate-spin"
+                        : liveCallState === "muted"
+                        ? "bg-gray-400"
+                        : "bg-emerald-400 animate-pulse"
+                    }`}
+                  />
+                  <span>
+                    {liveCallState === "listening" && "Listening... Speak naturally"}
+                    {liveCallState === "hearing" && "Hearing you... Pause when done"}
+                    {liveCallState === "thinking" && "Checking festival info..."}
+                    {liveCallState === "speaking" && "Sanchita speaking · Speak or tap orb to barge in"}
+                    {liveCallState === "muted" && "Mic paused"}
+                  </span>
+                </div>
               </div>
-              {isPlayingAudio && (
-                <button
-                  onClick={stopAudio}
-                  className="text-xs font-semibold text-amber-700 hover:text-amber-900 underline"
-                >
-                  Stop Voice
-                </button>
-              )}
-            </div>
-          )}
 
-          {/* Chat Messages Body */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-gradient-to-b from-amber-50/30 to-white text-sm">
-            {messages.map((m) => {
-              const isUser = m.role === "user";
-              return (
-                <div
-                  key={m.id}
-                  className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
+              {/* Scrollable Middle Orb + Live Captions Area */}
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain flex flex-col items-center justify-center py-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (liveCallState === "speaking" || liveCallState === "thinking") {
+                      interruptAndListen();
+                    } else {
+                      primeAudio();
+                    }
+                  }}
+                  aria-label="Voice Call Orb"
+                  className="relative flex items-center justify-center w-32 h-32 sm:w-36 sm:h-36 rounded-full focus:outline-none group touch-manipulation shrink-0"
                 >
-                  <div
-                    className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 shadow-sm leading-relaxed ${
-                      isUser
-                        ? "bg-amber-600 text-white rounded-br-none"
-                        : "bg-white text-gray-800 border border-amber-200/90 rounded-bl-none"
+                  {/* Dynamic audio/mic reactive outer halo */}
+                  <span
+                    className={`absolute inset-0 rounded-full transition-transform duration-150 ${
+                      liveCallState === "speaking"
+                        ? "bg-amber-500/30 animate-ping"
+                        : liveCallState === "hearing"
+                        ? "bg-orange-500/40"
+                        : liveCallState === "thinking"
+                        ? "bg-amber-400/20 animate-pulse"
+                        : "bg-emerald-500/20"
+                    }`}
+                    style={{
+                      transform:
+                        liveCallState === "hearing" || liveCallState === "listening"
+                          ? `scale(${1 + micLevel * 0.45})`
+                          : undefined,
+                    }}
+                  />
+                  <span
+                    className={`relative z-10 w-24 h-24 sm:w-28 sm:h-28 rounded-full flex items-center justify-center shadow-2xl border-2 transition-all duration-300 ${
+                      liveCallState === "speaking"
+                        ? "bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 border-amber-200 scale-105"
+                        : liveCallState === "hearing"
+                        ? "bg-gradient-to-br from-orange-500 to-red-500 border-orange-200 scale-110"
+                        : liveCallState === "thinking"
+                        ? "bg-gradient-to-br from-amber-600 to-stone-700 border-amber-300/60"
+                        : liveCallState === "muted"
+                        ? "bg-slate-800 border-slate-600"
+                        : "bg-gradient-to-br from-emerald-500 via-teal-600 to-amber-600 border-emerald-200/80"
                     }`}
                   >
-                    {renderFormattedContent(m.content, isUser)}
-
-                    {/* Related Event Badges / Cards with Images & Badges */}
-                    {m.relatedEvents && m.relatedEvents.length > 0 && (
-                      <div className="mt-3 pt-2 border-t border-amber-200/70 space-y-2">
-                        <div className="text-[11px] font-bold text-amber-900 uppercase tracking-wider flex items-center gap-1.5">
-                          <Calendar className="h-3.5 w-3.5 text-amber-600" />
-                          <span>Festival Highlights &amp; Events</span>
-                        </div>
-                        <div className="space-y-2">
-                          {m.relatedEvents.map((evt) => (
-                            <div
-                              key={evt.id}
-                              className="bg-amber-50/70 rounded-xl overflow-hidden border border-amber-200/80 shadow-2xs hover:shadow-xs transition-all text-xs"
-                            >
-                              {evt.image && (
-                                <div className="relative w-full h-28 bg-slate-100 overflow-hidden">
-                                  <img
-                                    src={evt.image}
-                                    alt={evt.title}
-                                    className="w-full h-full object-cover"
-                                    loading="lazy"
-                                    onError={(e) => {
-                                      (e.currentTarget as HTMLElement).style.display = "none";
-                                    }}
-                                  />
-                                  {evt.category && (
-                                    <span className="absolute top-2 left-2 bg-black/60 backdrop-blur-xs text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">
-                                      {evt.category}
-                                    </span>
-                                  )}
-                                </div>
-                              )}
-                              <div className="p-2.5">
-                                <div className="font-bold text-gray-900 text-xs sm:text-sm line-clamp-2">
-                                  {evt.title}
-                                </div>
-                                <div className="text-[11px] text-gray-600 flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
-                                  <span className="inline-flex items-center gap-1 font-medium text-amber-900">
-                                    <Calendar className="h-3 w-3 text-amber-600" />
-                                    {new Date(evt.date).toLocaleDateString("en-US", {
-                                      month: "short",
-                                      day: "numeric",
-                                    })}
-                                  </span>
-                                  {evt.time && (
-                                    <span className="inline-flex items-center gap-1 text-gray-600">
-                                      <Clock className="h-3 w-3 text-gray-400" />
-                                      {evt.time}
-                                    </span>
-                                  )}
-                                  {evt.venueName && (
-                                    <span className="inline-flex items-center gap-1 text-amber-800 font-medium">
-                                      <MapPin className="h-3 w-3 text-amber-600" />
-                                      {evt.venueName}
-                                    </span>
-                                  )}
-                                </div>
-                                <div className="mt-2 pt-1.5 border-t border-amber-200/50 flex items-center justify-between text-[11px]">
-                                  <Link
-                                    href={`/map?venue=${evt.venueId || "venue-main-stage"}`}
-                                    onClick={() => setIsOpen(false)}
-                                    className="font-semibold text-amber-700 hover:text-amber-900 inline-flex items-center gap-1 hover:underline"
-                                  >
-                                    <MapPin className="h-3 w-3" />
-                                    <span>Plot on Map</span>
-                                  </Link>
-                                  <Link
-                                    href={evt.id ? `/events/${evt.id}` : "/events"}
-                                    onClick={() => setIsOpen(false)}
-                                    className="font-semibold text-amber-900 hover:text-amber-700 inline-flex items-center gap-0.5 hover:underline"
-                                  >
-                                    <span>View Details</span>
-                                    <ChevronRight className="h-3 w-3" />
-                                  </Link>
-                                </div>
-                              </div>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
+                    {liveCallState === "thinking" ? (
+                      <Loader2 className="h-9 w-9 sm:h-10 sm:w-10 text-white animate-spin" />
+                    ) : liveCallState === "speaking" ? (
+                      <AudioLines className="h-9 w-9 sm:h-10 sm:w-10 text-white animate-pulse" />
+                    ) : liveCallState === "muted" ? (
+                      <MicOff className="h-8 w-8 sm:h-9 sm:w-9 text-gray-300" />
+                    ) : (
+                      <Mic className="h-9 w-9 sm:h-10 sm:w-10 text-white" />
                     )}
+                  </span>
+                </button>
 
-                    {/* Interactive Leaflet Map Preview in Chat */}
-                    {(m.showMap || m.venueId) && (
-                      <div className="mt-2.5 pt-2 border-t border-amber-200/80 space-y-1.5">
-                        <div className="flex items-center justify-between text-[11px] font-bold text-amber-900">
-                          <span className="flex items-center gap-1">
-                            <MapPin className="h-3 w-3 text-amber-700" />
-                            Jorethang Festival Ground Map
-                          </span>
-                          <Link
-                            href={`/map?venue=${m.venueId || "venue-main-stage"}`}
-                            onClick={() => setIsOpen(false)}
-                            className="text-amber-700 hover:text-amber-900 flex items-center gap-0.5 underline text-[11px]"
-                          >
-                            Full Map <ExternalLink className="h-2.5 w-2.5" />
-                          </Link>
-                        </div>
-                        <div className="h-[200px] w-full rounded-xl overflow-hidden border border-amber-300 shadow-sm relative">
-                          <DynamicFestivalMap
-                            compact={true}
-                            height="200px"
-                            selectedVenueId={m.venueId || "venue-main-stage"}
-                            showControls={true}
-                          />
-                        </div>
-                      </div>
-                    )}
-
-                    {/* In-App Action Buttons */}
-                    {m.actions && m.actions.length > 0 && (
-                      <div className="mt-2.5 pt-2 border-t border-amber-100 flex flex-wrap gap-1.5">
-                        {m.actions.map((act, idx) => {
-                          const isMapAction =
-                            act.type === "view_venue" ||
-                            Boolean(act.venueId) ||
-                            act.label.toLowerCase().includes("map") ||
-                            act.label.includes("नक्शा") ||
-                            act.label.toLowerCase().includes("दिशा");
-
-                          let targetRoute = act.route || "/events";
-                          if (isMapAction) {
-                            if (act.venueId) {
-                              targetRoute = `/map?venue=${act.venueId}`;
-                            } else if (!targetRoute.startsWith("/map")) {
-                              targetRoute = "/map";
-                            }
-                          }
-
-                          return (
-                            <Link
-                              key={idx}
-                              href={targetRoute}
-                              onClick={() => setIsOpen(false)}
-                              className="inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 px-2.5 py-1 rounded-md transition-colors"
-                            >
-                              <span>{act.label}</span>
-                              <ChevronRight className="h-3 w-3" />
-                            </Link>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Audio speak icon on assistant messages */}
-                  {!isUser && (
-                    <div className="flex items-center gap-2 mt-1 ml-1 text-[11px] text-gray-400">
-                      <span>
-                        {m.timestamp.toLocaleTimeString([], {
-                          hour: "2-digit",
-                          minute: "2-digit",
-                        })}
-                      </span>
-                      <button
-                        onClick={() => {
-                          if (isPlayingAudio && currentlySpeakingId === m.id) {
-                            stopAudio();
-                          } else {
-                            primeAudio();
-                            speakText(m.content, language, m.id);
-                          }
-                        }}
-                        className={`flex items-center gap-1 px-1.5 py-0.5 rounded transition-colors ${
-                          isPlayingAudio && currentlySpeakingId === m.id
-                            ? "bg-amber-100 text-amber-900 font-bold"
-                            : "hover:text-amber-700"
-                        }`}
-                        title={
-                          isPlayingAudio && currentlySpeakingId === m.id
-                            ? "Stop playback"
-                            : "Listen to this response aloud"
-                        }
-                      >
-                        {isPlayingAudio && currentlySpeakingId === m.id ? (
-                          <>
-                            <span className="relative flex h-2 w-2">
-                              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-500 opacity-75" />
-                              <span className="relative inline-flex rounded-full h-2 w-2 bg-amber-600" />
-                            </span>
-                            <span className="text-amber-900 font-semibold">Stop</span>
-                          </>
-                        ) : (
-                          <>
-                            <Volume2 className="h-3 w-3" />
-                            <span>Listen</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
+                {/* Live Subtitles / Captions */}
+                <div className="mt-4 w-full space-y-2 text-center px-2">
+                  {liveUserCaption && (
+                    <p className="text-xs text-amber-200/80 italic line-clamp-2">
+                      “{liveUserCaption}”
+                    </p>
+                  )}
+                  {liveAssistantCaption && (
+                    <p className="text-xs sm:text-sm text-white/95 font-medium leading-relaxed line-clamp-4">
+                      {cleanTextForSpeech(liveAssistantCaption)}
+                    </p>
                   )}
                 </div>
-              );
-            })}
 
-            {isLoading && (
-              <div className="flex items-center gap-2 text-xs text-amber-700 bg-amber-50 p-2.5 rounded-lg border border-amber-200 w-fit">
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-amber-600" />
-                <span>
-                  {language === "hi"
-                    ? "माघे एआई उत्तर तैयार कर रहा है..."
-                    : "Consulting festival schedule & AI..."}
-                </span>
-              </div>
-            )}
-            <div ref={messagesEndRef} />
-          </div>
-
-          {/* Quick Prompts Chips */}
-          <div className="px-3 py-2 bg-amber-50/50 border-t border-amber-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
-            {QUICK_PROMPTS[language].map((prompt, i) => (
-              <button
-                key={i}
-                disabled={isLoading}
-                onClick={() => {
-                  primeAudio();
-                  sendMessage(prompt);
-                }}
-                className="whitespace-nowrap shrink-0 text-[11px] font-medium bg-white hover:bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full border border-amber-200 shadow-2xs transition-colors"
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
-
-          {/* Footer Input & Voice Action Dock */}
-          <div className="p-3 bg-white border-t border-amber-200 shrink-0">
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                primeAudio();
-                sendMessage(inputText);
-              }}
-              className="flex items-center gap-2"
-            >
-              <div className="relative flex-1">
-                <input
-                  type="text"
-                  value={inputText}
-                  onChange={(e) => setInputText(e.target.value)}
-                  placeholder={
-                    language === "hi"
-                      ? "हिंदी या अंग्रेजी में पूछें..."
-                      : "Ask about artists, stages, dates..."
-                  }
-                  disabled={isLoading || isRecording}
-                  className="w-full text-xs sm:text-sm pl-3 pr-2 py-2 bg-amber-50/40 border border-amber-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500 text-gray-800 placeholder-gray-400"
-                />
+                {/* Live Contextual Action Pills (Plot on Map / View Event Details) */}
+                {liveLatestAssistantMsg &&
+                  ((liveLatestAssistantMsg.actions && liveLatestAssistantMsg.actions.length > 0) ||
+                    (liveLatestAssistantMsg.relatedEvents &&
+                      liveLatestAssistantMsg.relatedEvents.length > 0)) && (
+                    <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 px-1">
+                      {liveLatestAssistantMsg.actions?.slice(0, 2).map((act, idx) => (
+                        <Link
+                          key={idx}
+                          href={act.route || (act.venueId ? `/map?venue=${act.venueId}` : "/events")}
+                          onClick={() => {
+                            stopLiveCall();
+                            setIsOpen(false);
+                          }}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-500/20 hover:bg-amber-500/35 text-amber-100 border border-amber-400/40 px-2.5 py-1 rounded-full transition-colors"
+                        >
+                          <span>{act.label}</span>
+                          <ChevronRight className="h-3 w-3" />
+                        </Link>
+                      ))}
+                    </div>
+                  )}
               </div>
 
-              {/* Push-to-Talk Mic Button */}
-              <button
-                type="button"
-                onClick={isRecording ? stopRecording : startRecording}
-                disabled={isLoading}
-                title={isRecording ? "Stop recording" : "Speak in English or Hindi"}
-                className={`p-2.5 rounded-xl text-white transition-all transform active:scale-90 ${
-                  isRecording
-                    ? "bg-red-600 animate-pulse shadow-md"
-                    : "bg-amber-600 hover:bg-amber-700 shadow-sm"
-                }`}
-              >
-                {isRecording ? (
-                  <MicOff className="h-4 w-4" />
-                ) : (
-                  <Mic className="h-4 w-4" />
+              {/* Full-Width 3-Column Bottom Call Controls Covering Entire Width */}
+              <div className="grid grid-cols-3 gap-2.5 w-full pt-3 border-t border-white/10 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    primeAudio();
+                    if (liveCallState === "muted") {
+                      setSyncedLiveCallState("listening");
+                    } else {
+                      interruptAndListen();
+                      setSyncedLiveCallState("muted");
+                    }
+                  }}
+                  className={`w-full min-h-[48px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2 py-2.5 rounded-xl text-xs font-semibold transition-colors touch-manipulation ${
+                    liveCallState === "muted"
+                      ? "bg-amber-500 text-slate-950"
+                      : "bg-white/10 hover:bg-white/20 active:bg-white/25 text-white"
+                  }`}
+                >
+                  {liveCallState === "muted" ? (
+                    <Mic className="h-4 w-4 shrink-0" />
+                  ) : (
+                    <MicOff className="h-4 w-4 shrink-0" />
+                  )}
+                  <span>{liveCallState === "muted" ? "Unmute" : "Mute"}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={stopLiveCall}
+                  className="w-full min-h-[48px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 active:bg-red-800 text-white text-xs font-bold shadow-lg transition-colors touch-manipulation"
+                >
+                  <PhoneOff className="h-4 w-4 shrink-0" />
+                  <span>End Call</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={stopLiveCall}
+                  className="w-full min-h-[48px] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 px-2 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:bg-white/25 text-white text-xs font-semibold transition-colors touch-manipulation"
+                >
+                  <MessageSquare className="h-4 w-4 shrink-0" />
+                  <span>Chat</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            /* ==================== MODE B: PURE PROFESSIONAL TEXT CHAT + LIVE CALL AT BOTTOM ==================== */
+            <>
+              {/* Chat Messages Body */}
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 sm:p-4 space-y-4 bg-gradient-to-b from-amber-50/35 to-white text-sm">
+                {messages.map((m) => {
+                  const isUser = m.role === "user";
+                  return (
+                    <div
+                      key={m.id}
+                      className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
+                    >
+                      <div
+                        className={`max-w-[86%] rounded-2xl px-4 py-3 leading-relaxed ${
+                          isUser
+                            ? "bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-tr-sm shadow-sm"
+                            : "bg-white text-gray-800 border border-amber-200/90 rounded-tl-sm shadow-xs"
+                        }`}
+                      >
+                        {m.content ? (
+                          renderFormattedContent(m.content, isUser)
+                        ) : (
+                          <div className="flex items-center gap-1.5 text-xs text-amber-700 py-0.5">
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            <span>Replying...</span>
+                          </div>
+                        )}
+
+                        {/* Related Event Cards */}
+                        {m.relatedEvents && m.relatedEvents.length > 0 && (
+                          <div className="mt-3 pt-2 border-t border-amber-200/70 space-y-2">
+                            <div className="text-[11px] font-bold text-amber-900 uppercase tracking-wider flex items-center gap-1.5">
+                              <Calendar className="h-3.5 w-3.5 text-amber-600" />
+                              <span>Festival Highlights &amp; Events</span>
+                            </div>
+                            <div className="space-y-2">
+                              {m.relatedEvents.map((evt) => (
+                                <div
+                                  key={evt.id}
+                                  className="bg-amber-50/70 rounded-xl overflow-hidden border border-amber-200/80 shadow-2xs hover:shadow-xs transition-all text-xs"
+                                >
+                                  {evt.image && (
+                                    <div className="relative w-full h-28 bg-slate-100 overflow-hidden">
+                                      <img
+                                        src={evt.image}
+                                        alt={evt.title}
+                                        className="w-full h-full object-cover"
+                                        loading="lazy"
+                                        onError={(e) => {
+                                          (e.currentTarget as HTMLElement).style.display = "none";
+                                        }}
+                                      />
+                                      {evt.category && (
+                                        <span className="absolute top-2 left-2 bg-black/60 backdrop-blur-xs text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">
+                                          {evt.category}
+                                        </span>
+                                      )}
+                                    </div>
+                                  )}
+                                  <div className="p-2.5">
+                                    <div className="font-bold text-gray-900 text-xs sm:text-sm line-clamp-2">
+                                      {evt.title}
+                                    </div>
+                                    <div className="text-[11px] text-gray-600 flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
+                                      <span className="inline-flex items-center gap-1 font-medium text-amber-900">
+                                        <Calendar className="h-3 w-3 text-amber-600" />
+                                        {new Date(evt.date).toLocaleDateString("en-US", {
+                                          month: "short",
+                                          day: "numeric",
+                                        })}
+                                      </span>
+                                      {evt.time && (
+                                        <span className="inline-flex items-center gap-1 text-gray-600">
+                                          <Clock className="h-3 w-3 text-gray-400" />
+                                          {evt.time}
+                                        </span>
+                                      )}
+                                      {evt.venueName && (
+                                        <span className="inline-flex items-center gap-1 text-amber-800 font-medium">
+                                          <MapPin className="h-3 w-3 text-amber-600" />
+                                          {evt.venueName}
+                                        </span>
+                                      )}
+                                    </div>
+                                    <div className="mt-2 pt-1.5 border-t border-amber-200/50 flex items-center justify-between text-[11px]">
+                                      <Link
+                                        href={`/map?venue=${evt.venueId || "venue-main-stage"}`}
+                                        onClick={() => setIsOpen(false)}
+                                        className="font-semibold text-amber-700 hover:text-amber-900 inline-flex items-center gap-1 hover:underline"
+                                      >
+                                        <MapPin className="h-3 w-3" />
+                                        <span>Plot on Map</span>
+                                      </Link>
+                                      <Link
+                                        href={evt.id ? `/events/${evt.id}` : "/events"}
+                                        onClick={() => setIsOpen(false)}
+                                        className="font-semibold text-amber-900 hover:text-amber-700 inline-flex items-center gap-0.5 hover:underline"
+                                      >
+                                        <span>View Details</span>
+                                        <ChevronRight className="h-3 w-3" />
+                                      </Link>
+                                    </div>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Interactive Leaflet Map Preview in Chat */}
+                        {(m.showMap || m.venueId) && (
+                          <div className="mt-2.5 pt-2 border-t border-amber-200/80 space-y-1.5">
+                            <div className="flex items-center justify-between text-[11px] font-bold text-amber-900">
+                              <span className="flex items-center gap-1">
+                                <MapPin className="h-3 w-3 text-amber-700" />
+                                Jorethang Festival Ground Map
+                              </span>
+                              <Link
+                                href={`/map?venue=${m.venueId || "venue-main-stage"}`}
+                                onClick={() => setIsOpen(false)}
+                                className="text-amber-700 hover:text-amber-900 flex items-center gap-0.5 underline text-[11px]"
+                              >
+                                Full Map <ExternalLink className="h-2.5 w-2.5" />
+                              </Link>
+                            </div>
+                            <div className="h-[200px] w-full rounded-xl overflow-hidden border border-amber-300 shadow-sm relative">
+                              <DynamicFestivalMap
+                                compact={true}
+                                height="200px"
+                                selectedVenueId={m.venueId || "venue-main-stage"}
+                                showControls={true}
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        {/* In-App Action Buttons */}
+                        {m.actions && m.actions.length > 0 && (
+                          <div className="mt-2.5 pt-2 border-t border-amber-100 flex flex-wrap gap-1.5">
+                            {m.actions.map((act, idx) => {
+                              const isMapAction =
+                                act.type === "view_venue" ||
+                                Boolean(act.venueId) ||
+                                act.label.toLowerCase().includes("map") ||
+                                act.label.includes("नक्शा") ||
+                                act.label.toLowerCase().includes("दिशा");
+
+                              let targetRoute = act.route || "/events";
+                              if (isMapAction) {
+                                if (act.venueId) {
+                                  targetRoute = `/map?venue=${act.venueId}`;
+                                } else if (!targetRoute.startsWith("/map")) {
+                                  targetRoute = "/map";
+                                }
+                              }
+
+                              return (
+                                <Link
+                                  key={idx}
+                                  href={targetRoute}
+                                  onClick={() => setIsOpen(false)}
+                                  className="inline-flex items-center gap-1 text-[11px] font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 px-2.5 py-1 rounded-md transition-colors"
+                                >
+                                  <span>{act.label}</span>
+                                  <ChevronRight className="h-3 w-3" />
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Timestamp on assistant messages (Pure text chat - zero TTS clutter) */}
+                      {!isUser && m.content && (
+                        <div className="mt-1 ml-1 text-[10px] font-medium text-stone-400">
+                          {m.timestamp.toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+
+                {isLoading && (
+                  <div className="flex items-center gap-2 text-xs text-amber-800 bg-amber-50/90 px-3.5 py-2.5 rounded-xl border border-amber-200 shadow-2xs w-fit">
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-orange-600" />
+                    <span>Thinking...</span>
+                  </div>
                 )}
-              </button>
+                <div ref={messagesEndRef} />
+              </div>
 
-              {/* Text Send Button */}
-              <button
-                type="submit"
-                disabled={!inputText.trim() || isLoading || isRecording}
-                className="p-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 text-white disabled:opacity-40 hover:from-amber-700 hover:to-orange-700 shadow-sm transition-all"
-                title="Send message"
-              >
-                <Send className="h-4 w-4" />
-              </button>
-            </form>
-          </div>
+              {/* Quick Prompts Bar */}
+              <div className="px-3 py-2 bg-amber-50/40 border-t border-amber-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+                {QUICK_PROMPTS.map((prompt, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    disabled={isLoading}
+                    onClick={() => sendMessage(prompt)}
+                    className="whitespace-nowrap shrink-0 text-[11px] font-medium bg-white hover:bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full border border-amber-200 shadow-2xs transition-colors"
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+
+              {/* Footer Composer: Pure Text Chat + Bottom Live Call (STS) Trigger (Mobile Touch-Friendly) */}
+              <div className="p-2.5 sm:p-3 bg-white border-t border-amber-200 shrink-0">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    sendMessage(inputText);
+                  }}
+                  className="flex items-center gap-2"
+                >
+                  <div className="relative flex-1 min-w-0">
+                    <input
+                      type="text"
+                      value={inputText}
+                      onChange={(e) => setInputText(e.target.value)}
+                      placeholder="Ask Maghe AI (EN / हिंदी / Hinglish)..."
+                      disabled={isLoading}
+                      className="w-full min-h-[44px] text-base sm:text-sm pl-3.5 pr-3 py-2.5 bg-amber-50/50 border border-amber-200 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500/80 focus:border-orange-500 text-gray-800 placeholder-gray-400 transition-all"
+                    />
+                  </div>
+
+                  {inputText.trim().length > 0 && (
+                    <button
+                      type="submit"
+                      disabled={isLoading}
+                      className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white shadow-xs transition-all touch-manipulation shrink-0"
+                      title="Send message"
+                      aria-label="Send message"
+                    >
+                      <Send className="h-4 w-4" />
+                    </button>
+                  )}
+
+                  {/* Speech-to-Speech Live Call Button Inside Bottom Dock */}
+                  <button
+                    type="button"
+                    onPointerDown={() => primeAudio()}
+                    onClick={() => {
+                      primeAudio();
+                      startLiveCall();
+                    }}
+                    className="min-h-[44px] group relative flex items-center gap-1.5 px-3 sm:px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-xs shadow-sm hover:shadow-md transition-all active:scale-95 touch-manipulation shrink-0"
+                    title="Start hands-free Speech-to-Speech Live Call"
+                    aria-label="Start Live Call"
+                  >
+                    <span className="relative flex h-2 w-2">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-200 opacity-85" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
+                    </span>
+                    <PhoneCall className="h-3.5 w-3.5 shrink-0" />
+                    <span className="whitespace-nowrap">Live Call</span>
+                  </button>
+                </form>
+              </div>
+            </>
+          )}
         </div>
       )}
     </>

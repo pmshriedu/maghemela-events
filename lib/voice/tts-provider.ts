@@ -237,6 +237,231 @@ export class TTSProviderService {
     }
     return null;
   }
+
+  /**
+   * Opens a real-time WebSocket TTS session using Sarvam Bulbul v4-flash (Sanchita voice).
+   * Emits standalone MP3 clips per flushed sentence in ~400-600ms for ChatGPT-Live-like playback.
+   */
+  createStreamingSession(
+    language: "en" | "hi",
+    onClip: (clip: { audioBase64: string; format: "audio/mpeg" | "audio/wav"; speaker: string; index: number }) => void
+  ): SarvamStreamingTTSSession {
+    return new SarvamStreamingTTSSession(language, onClip, this);
+  }
+}
+
+export class SarvamStreamingTTSSession {
+  private ws: WebSocket | null = null;
+  private isOpen = false;
+  private isFailed = false;
+  private isEnded = false;
+  private sentenceQueue: string[] = [];
+  private inFlightFlush = false;
+  private activeBufs: Buffer[] = [];
+  private clipIndex = 0;
+  private resolveDone: (() => void) | null = null;
+  private openPromise: Promise<void>;
+  private restFallbackChain: Promise<void> = Promise.resolve();
+  private speaker: string;
+
+  constructor(
+    private language: "en" | "hi",
+    private onClip: (clip: { audioBase64: string; format: "audio/mpeg" | "audio/wav"; speaker: string; index: number }) => void,
+    private ttsService: TTSProviderService
+  ) {
+    this.speaker = language === "hi" ? "sanchita_hi_assistant" : "sanchita_en_companion";
+    this.openPromise = this.connect();
+  }
+
+  private connect(): Promise<void> {
+    return new Promise((resolve) => {
+      const settings = getAppSettings();
+      const apiKey =
+        settings.sarvamApiKey ||
+        process.env.SARVAM_API_KEY ||
+        "sk_t5iye60h_NycFndvYQAQGNHhfJuwYXQcG";
+
+      if (!apiKey || typeof WebSocket === "undefined") {
+        this.isFailed = true;
+        resolve();
+        return;
+      }
+
+      const timeout = setTimeout(() => {
+        if (!this.isOpen) {
+          this.isFailed = true;
+          try {
+            this.ws?.close();
+          } catch {}
+          resolve();
+        }
+      }, 2500);
+
+      try {
+        const ws = new WebSocket(
+          "wss://api.sarvam.ai/text-to-speech/ws?model=bulbul:v4-flash&send_completion_event=true",
+          [`api-subscription-key.${apiKey}`]
+        );
+        this.ws = ws;
+
+        ws.onopen = () => {
+          clearTimeout(timeout);
+          this.isOpen = true;
+          ws.send(
+            JSON.stringify({
+              type: "config",
+              data: {
+                target_language_code: this.language === "hi" ? "hi-IN" : "en-IN",
+                speaker: this.speaker,
+                output_audio_codec: "mp3",
+                enable_preprocessing: true,
+                min_buffer_size: 30,
+              },
+            })
+          );
+          resolve();
+          this.drainNext();
+        };
+
+        ws.onmessage = (ev) => {
+          try {
+            const msg = JSON.parse(String(ev.data));
+            if (msg.type === "audio" && msg.data?.audio) {
+              this.activeBufs.push(Buffer.from(msg.data.audio, "base64"));
+            } else if (msg.type === "event" && msg.data?.event_type === "final") {
+              if (this.activeBufs.length > 0) {
+                const fullBuf = Buffer.concat(this.activeBufs);
+                this.activeBufs = [];
+                if (fullBuf.length > 0) {
+                  this.onClip({
+                    audioBase64: fullBuf.toString("base64"),
+                    format: "audio/mpeg",
+                    speaker: this.speaker,
+                    index: this.clipIndex++,
+                  });
+                }
+              }
+              this.inFlightFlush = false;
+              this.drainNext();
+              this.checkIfFinished();
+            } else if (msg.type === "error") {
+              costMonitor.recordError("Sarvam WS TTS", JSON.stringify(msg.data || msg));
+              this.activeBufs = [];
+              this.inFlightFlush = false;
+              this.drainNext();
+              this.checkIfFinished();
+            }
+          } catch {
+            // ignore parse errors
+          }
+        };
+
+        ws.onerror = () => {
+          clearTimeout(timeout);
+          if (!this.isOpen) {
+            this.isFailed = true;
+            resolve();
+          } else {
+            this.inFlightFlush = false;
+            this.checkIfFinished(true);
+          }
+        };
+
+        ws.onclose = () => {
+          clearTimeout(timeout);
+          this.inFlightFlush = false;
+          this.checkIfFinished(true);
+        };
+      } catch {
+        clearTimeout(timeout);
+        this.isFailed = true;
+        resolve();
+      }
+    });
+  }
+
+  private drainNext() {
+    if (this.inFlightFlush || this.sentenceQueue.length === 0) return;
+    if (!this.ws || this.ws.readyState !== WebSocket.OPEN) return;
+
+    const nextText = this.sentenceQueue.shift();
+    if (!nextText) return;
+
+    this.inFlightFlush = true;
+    costMonitor.recordTTS(nextText.length);
+    this.ws.send(JSON.stringify({ type: "text", data: { text: nextText } }));
+    this.ws.send(JSON.stringify({ type: "flush" }));
+  }
+
+  async pushSentence(rawSentence: string) {
+    const clean = rawSentence
+      .replace(/[*#_`]/g, "")
+      .replace(/\(\/[^)]*\)/g, "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 480);
+
+    if (!clean || this.isEnded) return;
+
+    await this.openPromise;
+
+    if (this.isFailed || !this.ws || this.ws.readyState !== WebSocket.OPEN) {
+      // Fallback per-sentence to Sanchita REST synthesis
+      this.restFallbackChain = this.restFallbackChain.then(async () => {
+        const res = await this.ttsService.synthesizeSpeech(clean, this.language);
+        if (res?.audioBase64) {
+          this.onClip({
+            audioBase64: res.audioBase64,
+            format: "audio/wav",
+            speaker: this.speaker,
+            index: this.clipIndex++,
+          });
+        }
+      });
+      return;
+    }
+
+    this.sentenceQueue.push(clean);
+    this.drainNext();
+  }
+
+  private checkIfFinished(force = false) {
+    if (!this.resolveDone) return;
+    if (force || (this.isEnded && !this.inFlightFlush && this.sentenceQueue.length === 0)) {
+      const r = this.resolveDone;
+      this.resolveDone = null;
+      r();
+    }
+  }
+
+  async finishAndClose() {
+    this.isEnded = true;
+    await this.openPromise;
+    this.drainNext();
+    await this.restFallbackChain;
+
+    if (!this.isFailed && this.ws && (this.inFlightFlush || this.sentenceQueue.length > 0)) {
+      await new Promise<void>((resolve) => {
+        this.resolveDone = resolve;
+        // Safety timeout so SSE stream never hangs indefinitely
+        setTimeout(() => this.checkIfFinished(true), 6000);
+      });
+    }
+
+    this.close();
+  }
+
+  close() {
+    this.isEnded = true;
+    this.sentenceQueue = [];
+    this.inFlightFlush = false;
+    try {
+      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
+        this.ws.close();
+      }
+    } catch {}
+    this.checkIfFinished(true);
+  }
 }
 
 export const ttsProvider = new TTSProviderService();
