@@ -75,7 +75,7 @@ Identify the user's intent from the following allowed list:
 - get_upcoming_events (user asks for upcoming events, what is next)
 - search_events (user asks about specific performers, bands, singers e.g. Purna Rai, Laurey, Shaan, 1974 AD, War Tonight, Girish, football)
 - get_event_details (user asks for details on a specific event)
-- get_event_schedule (user asks about dates, 14-22 Jan, daily timetable)
+- get_event_schedule (user asks about dates, 15-21 Jan, daily timetable)
 - get_event_categories (user asks about types/categories of activities)
 - get_venue_details (user asks about grounds, stage, stadium, river confluence, food court)
 - search_venues (user searches for a specific pavilion or area)

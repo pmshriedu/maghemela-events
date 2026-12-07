@@ -521,9 +521,6 @@ export default function GalleryPage() {
                   📧 Email: contact@magheymela.in
                 </span>
                 <span className="px-4 py-2 bg-card rounded-full border">
-                  📱 Phone: +91 70012 71507
-                </span>
-                <span className="px-4 py-2 bg-card rounded-full border">
                   📱 Phone: +91 6296 796 429
                 </span>
                 <span className="px-4 py-2 bg-card rounded-full border">

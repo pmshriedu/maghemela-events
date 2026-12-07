@@ -29,7 +29,13 @@ import {
   UserCheck,
 } from "lucide-react";
 
-const navItems = [
+const navItems: Array<{
+  title: string;
+  href: string;
+  icon: typeof Home;
+  description: string;
+  disabled?: boolean;
+}> = [
   {
     title: "Dashboard",
     href: "/admin/dashboard",
@@ -40,7 +46,8 @@ const navItems = [
     title: "Voice & AI Admin",
     href: "/admin/app-admin",
     icon: Smartphone,
-    description: "Maghe AI Voice & Config",
+    description: "Currently disabled",
+    disabled: true,
   },
   {
     title: "Blogs",
@@ -130,7 +137,32 @@ function SidebarContent({ onLinkClick }: { onLinkClick?: () => void }) {
         {navItems.map((item) => {
           const Icon = item.icon;
           const isActive =
-            pathname === item.href || pathname.startsWith(item.href + "/");
+            !item.disabled &&
+            (pathname === item.href || pathname.startsWith(item.href + "/"));
+
+          if (item.disabled) {
+            return (
+              <div
+                key={item.href}
+                aria-disabled="true"
+                title="Voice & AI Admin tab is currently disabled"
+                className="flex items-center gap-3 rounded-lg px-3 py-3 text-sm text-gray-400 opacity-60 cursor-not-allowed select-none"
+              >
+                <Icon className="h-5 w-5 text-gray-400" />
+                <div className="flex-1 min-w-0">
+                  <div className="font-medium text-gray-500 flex items-center gap-2">
+                    <span className="truncate">{item.title}</span>
+                    <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-gray-200 text-gray-600">
+                      Disabled
+                    </span>
+                  </div>
+                  <div className="text-xs text-gray-400 truncate">
+                    {item.description}
+                  </div>
+                </div>
+              </div>
+            );
+          }
 
           return (
             <Link key={item.href} href={item.href} onClick={onLinkClick}>

@@ -18,7 +18,7 @@ import { MobileNav } from "@/components/navigation/mobile-nav";
 export const metadata: Metadata = {
   title: "Home - Welcome to Maghey Sankranti Mela",
   description:
-    "Welcome to the official website of Maghey Sankranti Mela, Sikkim's grandest cultural festival at Jorethang Nayabazar. Experience 72 years of tradition, cultural heritage, adventure activities, and spiritual celebrations from January 14-22.",
+    "Welcome to the official website of Maghey Sankranti Mela, Sikkim's grandest cultural festival at Jorethang Nayabazar. Experience 72 years of tradition, cultural heritage, adventure activities, and spiritual celebrations from January 15-21.",
   keywords: [
     "home page",
     "welcome",

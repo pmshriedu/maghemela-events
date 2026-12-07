@@ -205,6 +205,14 @@ ${prevAssistant.content}`;
   }
 
   // 1. Fast Polite Small Talk & Call Controls
+  if (intentName === "voice_call_coming_soon") {
+    const reply =
+      activeLang === "hi"
+        ? "लाइव वॉइस कॉल फ़ीचर **जल्द आ रहा है (Coming Soon)**! अभी आप मुझसे यहाँ चैट में हिंदी, अंग्रेजी या हिंग्लिश में कोई भी सवाल पूछ सकते हैं।"
+        : "Our **Live Voice Call** feature is **Coming Soon**! For now, feel free to ask me anything right here in fast text chat (in English, Hindi, or Hinglish).";
+    return makeTurn({ directReply: reply, speechText: toSpokenText(reply) });
+  }
+
   if (intentName === "call_control_wait") {
     const reply =
       activeLang === "hi"
@@ -579,8 +587,8 @@ RULES:
 
     const reply =
       activeLang === "hi"
-        ? `**मेला कार्यक्रमों का पूरा विवरण (कुल ${totalCount} कार्यक्रम)**\n\n• **बीते (Past) कॉन्सर्ट्स व इवेंट्स:** ${pastCount}\n• **आगामी दिनांकित इवेंट्स:** ${upcomingCount}\n• **वार्षिक मेला गतिविधियां (14–22 जनवरी):** ${activityCount}\n\nआप नीचे प्रमुख कार्यक्रम देख सकते हैं या सभी इवेंट्स ब्राउज़ कर सकते हैं।`
-        : `**Maghey Mela Event Summary (${totalCount} Total Programs)**\n\n• **Past Events (concluded):** ${pastCount}\n• **Upcoming Dated Concerts:** ${upcomingCount}\n• **Seasonal Mela Activities (14–22 Jan):** ${activityCount}\n\nExplore highlights below or browse the full Events schedule!`;
+        ? `**मेला कार्यक्रमों का पूरा विवरण (कुल ${totalCount} कार्यक्रम)**\n\n• **बीते (Past) कॉन्सर्ट्स व इवेंट्स:** ${pastCount}\n• **आगामी दिनांकित इवेंट्स:** ${upcomingCount}\n• **वार्षिक मेला गतिविधियां (15–21 जनवरी):** ${activityCount}\n\nआप नीचे प्रमुख कार्यक्रम देख सकते हैं या सभी इवेंट्स ब्राउज़ कर सकते हैं।`
+        : `**Maghey Mela Event Summary (${totalCount} Total Programs)**\n\n• **Past Events (concluded):** ${pastCount}\n• **Upcoming Dated Concerts:** ${upcomingCount}\n• **Seasonal Mela Activities (15–21 Jan):** ${activityCount}\n\nExplore highlights below or browse the full Events schedule!`;
 
     const speech =
       activeLang === "hi"
@@ -616,8 +624,8 @@ RULES:
         (hotelsList.length === 0
           ? `\n• **प्रमुख होटल:** Hotel Heritage, Hotel Puspanjali, Captain Hotel, Hotel Rock Home (जोरथांग)`
           : "") +
-        `\n\nताज़ा कमरों के किराए व बुकिंग सहायता के लिए मेला आवास हेल्पलाइन **+91 70012 71507** पर कॉल करें या नीचे सभी विकल्प देखें।`;
-      speech = `ठहरने के लिए चखुंग और जोरथांग में ${displayList.map((h) => h.name).slice(0, 2).join(" और ")} जैसे होमस्टे व होटल उपलब्ध हैं। कमरों के किराए व बुकिंग के लिए आप होमस्टे के नंबर या आवास हेल्पलाइन 70012 71507 पर संपर्क कर सकते हैं।`;
+        `\n\nताज़ा कमरों के किराए व बुकिंग सहायता के लिए सीधे होमस्टे के नंबर या मेला हेल्पलाइन **+91 6296 796 429** पर संपर्क करें या नीचे सभी विकल्प देखें।`;
+      speech = `ठहरने के लिए चखुंग और जोरथांग में ${displayList.map((h) => h.name).slice(0, 2).join(" और ")} जैसे होमस्टे व होटल उपलब्ध हैं। कमरों के किराए व बुकिंग के लिए आप होमस्टे के नंबर या हेल्पलाइन नंबर पर संपर्क कर सकते हैं।`;
     } else {
       reply =
         `**Recommended Homestays & Hotels near Jorethang**\n\n` +
@@ -627,8 +635,8 @@ RULES:
         (hotelsList.length === 0
           ? `\n• **Nearby Hotels:** Hotel Heritage, Hotel Puspanjali, Captain Hotel, Hotel Rock Home (Jorethang)`
           : "") +
-        `\n\nPlease call hosts directly or reach our Accommodation Helpline at **+91 70012 71507** for current nightly rates and advance booking!`;
-      speech = `For stays in Chakhung and Jorethang, options include ${displayList.map((h) => h.name).slice(0, 2).join(", ")}, plus local hotels like Hotel Heritage and Hotel Puspanjali. Check the Homestays page below or call 70012 71507 for room rates.`;
+        `\n\nPlease call hosts directly or reach our Festival Helpline at **+91 6296 796 429** for assistance and advance booking!`;
+      speech = `For stays in Chakhung and Jorethang, options include ${displayList.map((h) => h.name).slice(0, 2).join(", ")}, plus local hotels like Hotel Heritage and Hotel Puspanjali. Check the Homestays page below or contact the festival helpline for assistance.`;
     }
     return makeTurn({
       directReply: reply,
@@ -803,11 +811,11 @@ RULES:
         const pastNoteEn = inv.pastEvents.length > 0 ? ` (Our ${inv.pastEvents.length} past concerts from Jan 2026 have already concluded.)` : "";
         const pastNoteHi = inv.pastEvents.length > 0 ? ` (जनवरी 2026 के ${inv.pastEvents.length} कॉन्सर्ट पूरे हो चुके हैं।)` : "";
         if (activeLang === "hi") {
-          directReply = `आगामी मौसमी मेला गतिविधियों (14–22 जनवरी) में **${names}** और अन्य प्रमुख आकर्षण शामिल हैं।${pastNoteHi} आप बीते कॉन्सर्ट या नीचे दिए गए कार्ड देख सकते हैं।`;
+          directReply = `आगामी मौसमी मेला गतिविधियों (15–21 जनवरी) में **${names}** और अन्य प्रमुख आकर्षण शामिल हैं।${pastNoteHi} आप बीते कॉन्सर्ट या नीचे दिए गए कार्ड देख सकते हैं।`;
           directSpeech = `आगामी मेले की मुख्य गतिविधियों में ${names} शामिल हैं।${pastNoteHi} नीचे उनके विवरण देख सकते हैं।`;
         } else {
-          directReply = `Upcoming seasonal festival activities (14–22 January) feature **${names}** and more!${pastNoteEn} Tap any card below for details or ask me about past concerts too.`;
-          directSpeech = `For upcoming seasonal festival activities, we have ${names}, and more running 14 to 22 January.${pastNoteEn} Check out the cards below!`;
+          directReply = `Upcoming seasonal festival activities (15–21 January) feature **${names}** and more!${pastNoteEn} Tap any card below for details or ask me about past concerts too.`;
+          directSpeech = `For upcoming seasonal festival activities, we have ${names}, and more running 15 to 21 January.${pastNoteEn} Check out the cards below!`;
         }
       } else {
         toolResultText = "NO_DATA_FOUND";
@@ -869,13 +877,19 @@ RULES:
     }
 
     case "get_event_schedule": {
-      const events = await AITools.getEventSchedule();
+      const inv = await AITools.getEventInventory();
+      const events = [...inv.upcomingDbEvents, ...inv.activities, ...inv.pastEvents];
       relatedEvents = events.slice(0, 4);
       if (events.length > 0) {
-        toolResultText = `Official Maghey Sankranti Mela Schedule Highlights:\n${events
-          .slice(0, 6)
-          .map((e) => `${new Date(e.date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}: ${e.title} (${e.time}) at ${e.venueName}`)
-          .join("\n")}`;
+        toolResultText =
+          `Official Maghey Sankranti Mela Dates: 15th January – 21st January (7 days; daily events 6 AM – 10 PM; CM Gold Cup 5–21 Jan).\nSeasonal & Scheduled Highlights:\n` +
+          events
+            .slice(0, 6)
+            .map(
+              (e) =>
+                `${e.isPast ? "[Past 2026 Event] " : ""}${new Date(e.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}: ${e.title} (${e.time}) at ${e.venueName}`
+            )
+            .join("\n");
         referencedEventId = events[0].id;
         referencedVenueId = events[0].venueId;
       } else {
@@ -966,11 +980,11 @@ RULES:
       referencedVenueId = "venue-main-stage";
       showMap = true;
       if (activeLang === "hi") {
-        directReply = `**मेला परिसर की प्रमुख सुविधाएँ व हेल्पलाइन**\n\n• **पार्किंग:** नयाबाजार मल्टी-लेवल व ग्राउंड पार्किंग (500m), रिवरसाइड बे B (300m), स्टेडियम ईस्ट गेट व बाजार गेट पार्किंग (200m)\n• **बैंक व भुगतान:** बंगेय बाजार में ATM बूथ और सभी प्रमुख स्टॉल्स पर UPI/कार्ड डिजिटल पेमेंट\n• **सुरक्षा व चिकित्सा:** फर्स्ट एड व मेडिकल बे, त्रिवेणी घाट पर लाइफगार्ड्स, वॉशरूम्स व पेयजल कूलर\n• **आपातकालीन नंबर:** मेला हेल्पलाइन **+91 70012 71507** | मेला इमरजेंसी **+91 6296 796 429** | पुलिस **100** | एम्बुलेंस **108**`;
-        directSpeech = `मेला परिसर में नयाबाजार व रिवरसाइड पार्किंग, बंगेय बाजार में एटीएम और यूपीआई पेमेंट, फर्स्ट एड मेडिकल बे, शौचालय, पीने के पानी और घाटों पर लाइफगार्ड्स की पूरी व्यवस्था है। आपातकाल में मेला हेल्पलाइन 70012 71507 या 100 और 108 पर कॉल कर सकते हैं।`;
+        directReply = `**मेला परिसर की प्रमुख सुविधाएँ व हेल्पलाइन**\n\n• **पार्किंग:** नयाबाजार मल्टी-लेवल व ग्राउंड पार्किंग (500m), रिवरसाइड बे B (300m), स्टेडियम ईस्ट गेट व बाजार गेट पार्किंग (200m)\n• **बैंक व भुगतान:** बंगेय बाजार में ATM बूथ और सभी प्रमुख स्टॉल्स पर UPI/कार्ड डिजिटल पेमेंट\n• **सुरक्षा व चिकित्सा:** फर्स्ट एड व मेडिकल बे, त्रिवेणी घाट पर लाइफगार्ड्स, वॉशरूम्स व पेयजल कूलर\n• **आपातकालीन नंबर:** मेला हेल्पलाइन व इमरजेंसी **+91 6296 796 429** | पुलिस **100** | एम्बुलेंस **108**`;
+        directSpeech = `मेला परिसर में नयाबाजार व रिवरसाइड पार्किंग, बंगेय बाजार में एटीएम और यूपीआई पेमेंट, फर्स्ट एड मेडिकल बे, शौचालय, पीने के पानी और घाटों पर लाइफगार्ड्स की पूरी व्यवस्था है। आपातकाल में मेला हेल्पलाइन या 100 और 108 पर कॉल कर सकते हैं।`;
       } else {
-        directReply = `**Visitor Facilities, Parking & Helplines**\n\n• **Parking:** Nayabazar Multi-level & Ground Parking (500m), Riverside Bay B (300m), Stadium East Gate, and Bazar Gate Parking (200m)\n• **ATMs & Payments:** ATM booths at Bangey Bazar plus UPI/Card support across major pavilions\n• **Medical & Safety:** First Aid desks, Medical Bay, Lifeguards at Triveni Ghat, Restrooms, and Water Coolers\n• **Helplines:** Festival Helpline **+91 70012 71507** · Emergency **+91 6296 796 429** · Tourist **1363** · Police **100** · Ambulance **108**`;
-        directSpeech = `The festival grounds have dedicated Nayabazar and riverside parking, ATMs at Bangey Bazar, UPI payments, First Aid bays, restrooms, water stations, and lifeguards at Triveni Ghat. For emergencies, call the festival helpline at 70012 71507, Tourist 1363, Police 100, or Ambulance 108.`;
+        directReply = `**Visitor Facilities, Parking & Helplines**\n\n• **Parking:** Nayabazar Multi-level & Ground Parking (500m), Riverside Bay B (300m), Stadium East Gate, and Bazar Gate Parking (200m)\n• **ATMs & Payments:** ATM booths at Bangey Bazar plus UPI/Card support across major pavilions\n• **Medical & Safety:** First Aid desks, Medical Bay, Lifeguards at Triveni Ghat, Restrooms, and Water Coolers\n• **Helplines:** Festival Helpline & Emergency **+91 6296 796 429** · Tourist **1363** · Police **100** · Ambulance **108**`;
+        directSpeech = `The festival grounds have dedicated Nayabazar and riverside parking, ATMs at Bangey Bazar, UPI payments, First Aid bays, restrooms, water stations, and lifeguards at Triveni Ghat. For emergencies, call the festival helpline at +91 6296 796 429, Tourist 1363, Police 100, or Ambulance 108.`;
       }
       break;
     }
@@ -1003,11 +1017,11 @@ RULES:
 
     case "festival_dates_timings": {
       if (activeLang === "hi") {
-        directReply = `**मेला तिथियाँ और दैनिक समय (14–22 जनवरी)**\n\n• **मुख्य महोत्सव अवधि:** प्रतिवर्ष **14 जनवरी से 22 जनवरी** (9 दिवसीय उत्सव; फुटबॉल गोल्ड कप 5–22 जनवरी तक)\n• **दैनिक समय:** मुख्य गतिविधियां सुबह **6:00 AM से रात 10:00 PM** तक\n• **प्रमुख समय:** संध्या आरती **5:00–6:00 PM** · मेन स्टेज कॉन्सर्ट्स **6:00–10:00 PM** · फूड व मार्केट ज़ोन (24/7)`;
-        directSpeech = `माघे संक्रांति मेला प्रतिवर्ष 14 जनवरी से 22 जनवरी तक 9 दिनों के लिए आयोजित होता है। मुख्य कार्यक्रम सुबह 6 बजे से रात 10 बजे तक चलते हैं, संध्या आरती शाम 5 से 6 बजे और कॉन्सर्ट्स शाम 6 से 10 बजे तक होते हैं।`;
+        directReply = `**मेला तिथियाँ और दैनिक समय (15–21 जनवरी)**\n\n• **मुख्य महोत्सव अवधि:** प्रतिवर्ष **15 जनवरी से 21 जनवरी** (7 दिवसीय उत्सव; फुटबॉल गोल्ड कप 5–21 जनवरी तक)\n• **दैनिक समय:** मुख्य गतिविधियां सुबह **6:00 AM से रात 10:00 PM** तक\n• **प्रमुख समय:** संध्या आरती **5:00–6:00 PM** · मेन स्टेज कॉन्सर्ट्स **6:00–10:00 PM** · फूड व मार्केट ज़ोन (24/7)`;
+        directSpeech = `माघे संक्रांति मेला 15 जनवरी से 21 जनवरी तक 7 दिनों के लिए आयोजित होता है। मुख्य कार्यक्रम सुबह 6 बजे से रात 10 बजे तक चलते हैं, संध्या आरती शाम 5 से 6 बजे और कॉन्सर्ट्स शाम 6 से 10 बजे तक होते हैं।`;
       } else {
-        directReply = `**Official Festival Dates & Daily Hours**\n\n• **Festival Dates:** Annually **14th January – 22nd January** (9 days; CM's Gold Cup Football runs **5–22 Jan**)\n• **Daily Hours:** **6:00 AM – 10:00 PM**\n• **Key Timings:** Sandhya Aarati (**5:00–6:00 PM**) · Main Stage Concerts (**6:00–10:00 PM**) · Heritage, SARAS, Bangey Bazar & Food Court open daily (select stalls 24/7)`;
-        directSpeech = `Maghey Sankranti Mela runs annually for nine days from January 14th to 22nd, with daily events from 6 AM to 10 PM, Sandhya Aarati from 5 to 6 PM, and headliner concerts from 6 to 10 PM.`;
+        directReply = `**Official Festival Dates & Daily Hours**\n\n• **Festival Dates:** **15th January – 21st January** (7 days; CM's Gold Cup Football runs **5–21 Jan**)\n• **Daily Hours:** **6:00 AM – 10:00 PM**\n• **Key Timings:** Sandhya Aarati (**5:00–6:00 PM**) · Main Stage Concerts (**6:00–10:00 PM**) · Heritage, SARAS, Bangey Bazar & Food Court open daily (select stalls 24/7)`;
+        directSpeech = `Maghey Sankranti Mela runs for seven days from January 15th to 21st, with daily events from 6 AM to 10 PM, Sandhya Aarati from 5 to 6 PM, and headliner concerts from 6 to 10 PM.`;
       }
       fallbackActions.push({ type: "navigate", route: "/events", label: activeLang === "hi" ? "कार्यक्रम देखें" : "Explore Events" });
       break;

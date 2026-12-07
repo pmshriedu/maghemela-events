@@ -37,8 +37,8 @@ export default function ContactPage() {
       icon: Calendar,
       title: "Festival Dates",
       details: [
-        "14th January – 22nd January",
-        "9 Days of Celebration",
+        "15th January – 21st January",
+        "7 Days of Celebration",
         "Daily Events: 6:00 AM - 10:00 PM",
       ],
       color: "text-accent",
@@ -57,9 +57,8 @@ export default function ContactPage() {
       icon: Phone,
       title: "Phone Contact",
       details: [
-        "Festival Helpline: +91 70012 71507",
+        "Festival Helpline: +91 6296 796 429",
         "Emergency Contact: +91 6296 796 429",
-        "Accommodation: +91 70012 71507",
       ],
       color: "text-secondary",
     },
@@ -320,7 +319,7 @@ export default function ContactPage() {
                 </p>
                 <div className="flex flex-wrap justify-center gap-4">
                   <span className="px-4 py-2 bg-card rounded-full border">
-                    📞 Accommodation Helpline: +91 70012 71507
+                    📞 Helpline: +91 6296 796 429
                   </span>
                   <span className="px-4 py-2 bg-card rounded-full border">
                     📧 contact@magheymela.in

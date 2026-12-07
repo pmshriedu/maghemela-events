@@ -52,6 +52,9 @@ interface Message {
 
 type LiveCallState = "idle" | "listening" | "hearing" | "thinking" | "speaking" | "muted";
 
+// Keep voice pipeline intact in backend/.env while showing "Coming Soon" in chat UI
+const VOICE_CALL_COMING_SOON = true;
+
 const QUICK_PROMPTS = [
   "Past festival concerts",
   "How many events total?",
@@ -197,9 +200,9 @@ export default function FloatingVoiceAgent() {
       role: "assistant",
       language: "en",
       speechText:
-        "Namaste! I am Maghe AI, your festival guide for Maghey Sankranti Mela in Jorethang. Ask me in chat or start a Live Call anytime.",
+        "Namaste! I am Maghe AI, your festival guide for Maghey Sankranti Mela in Jorethang. Ask me anything in chat!",
       content:
-        "Namaste! I'm **Maghe AI**, your official concierge for **Maghey Sankranti Mela** in Jorethang, Sikkim.\n\n• Ask me about **concerts, past events, schedules, stage maps, or homestays** in English, हिंदी, or Hinglish.\n• Want hands-free voice? Tap **Live Call** below to speak directly with Sanchita.",
+        "Namaste! I'm **Maghe AI**, your official concierge for **Maghey Sankranti Mela** in Jorethang, Sikkim.\n\n• Ask me about **concerts, past events, Jan 15–21 schedules, stage maps, or homestays** in English, हिंदी, or Hinglish.\n• Live Voice Call is **Coming Soon** — enjoy fast text chat right here!",
       timestamp: new Date(),
     },
   ]);
@@ -823,6 +826,7 @@ export default function FloatingVoiceAgent() {
   }, [setSyncedLiveCallState, stopAllAudioAndStreams]);
 
   const startLiveCall = async () => {
+    if (VOICE_CALL_COMING_SOON) return;
     primeAudio();
     stopAllAudioAndStreams();
 
@@ -1030,8 +1034,9 @@ export default function FloatingVoiceAgent() {
 
   useEffect(() => {
     const onExternalLiveCall = () => {
-      primeAudio();
       setIsOpen(true);
+      if (VOICE_CALL_COMING_SOON) return;
+      primeAudio();
       startLiveCallRef.current();
     };
     window.addEventListener("maghe-ai:start-live-call", onExternalLiveCall);
@@ -1063,7 +1068,7 @@ export default function FloatingVoiceAgent() {
             {/* Clean Hover Tooltip (No Sparkles) */}
             <div className="opacity-0 group-hover:opacity-100 pointer-events-none absolute right-16 top-1/2 -translate-y-1/2 bg-gray-900/95 text-white text-xs px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap flex items-center gap-1.5 border border-amber-400/30 transition-all duration-200">
               <MessageSquare className="h-3.5 w-3.5 text-amber-400 shrink-0" />
-              <span className="font-semibold">Maghe AI · Chat &amp; Live Call</span>
+              <span className="font-semibold">Maghe AI · Chat</span>
             </div>
           </div>
         </div>
@@ -1515,24 +1520,28 @@ export default function FloatingVoiceAgent() {
                     </button>
                   )}
 
-                  {/* Speech-to-Speech Live Call Button Inside Bottom Dock */}
+                  {/* Disabled Voice Call Pill (Coming Soon — keeps chat-only active without removing backend env) */}
                   <button
                     type="button"
-                    onPointerDown={() => primeAudio()}
+                    disabled={VOICE_CALL_COMING_SOON}
+                    aria-disabled={VOICE_CALL_COMING_SOON}
+                    onPointerDown={() => {
+                      if (!VOICE_CALL_COMING_SOON) primeAudio();
+                    }}
                     onClick={() => {
+                      if (VOICE_CALL_COMING_SOON) return;
                       primeAudio();
                       startLiveCall();
                     }}
-                    className="min-h-[44px] group relative flex items-center gap-1.5 px-3 sm:px-3.5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-xs shadow-sm hover:shadow-md transition-all active:scale-95 touch-manipulation shrink-0"
-                    title="Start hands-free Speech-to-Speech Live Call"
-                    aria-label="Start Live Call"
+                    className="min-h-[44px] flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-stone-100 border border-stone-200 text-stone-500 font-medium text-xs cursor-not-allowed shrink-0 select-none"
+                    title="Live Voice Call — Coming Soon"
+                    aria-label="Live Voice Call Coming Soon"
                   >
-                    <span className="relative flex h-2 w-2">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-200 opacity-85" />
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
+                    <PhoneCall className="h-3.5 w-3.5 text-amber-600/80 shrink-0" />
+                    <span className="whitespace-nowrap hidden xs:inline sm:inline">Voice Call</span>
+                    <span className="text-[10px] font-bold uppercase tracking-tight bg-amber-100 text-amber-800 border border-amber-200 px-1.5 py-0.5 rounded-md whitespace-nowrap">
+                      Soon
                     </span>
-                    <PhoneCall className="h-3.5 w-3.5 shrink-0" />
-                    <span className="whitespace-nowrap">Live Call</span>
                   </button>
                 </form>
               </div>

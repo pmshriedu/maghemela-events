@@ -95,14 +95,14 @@ export default function OfflinePage() {
                 Maghey Mela 2027 Schedule
               </CardTitle>
               <CardDescription className="text-xs">
-                72nd Annual Celebration · 14-22 January 2027
+                72nd Annual Celebration · 15-21 January 2027
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3 text-xs leading-relaxed">
               <div className="p-2.5 rounded-lg bg-amber-50/70 border border-amber-200/60">
                 <div className="font-semibold text-gray-900">Dates & Timings:</div>
                 <div className="text-gray-700 mt-0.5">
-                  14 January 2027 (Makar Sankranti) to 22 January 2027.
+                  15 January 2027 to 21 January 2027.
                 </div>
               </div>
 

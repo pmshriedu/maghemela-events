@@ -245,7 +245,7 @@ export default function Hero() {
             confluence of Rangeet and Rammam rivers. Celebrating 72 years of
             heritage, tradition, and unity from{" "}
             <span className="text-amber-400 font-semibold">
-              January 14-22
+              January 15-21
             </span>{" "}
             at Jorethang Nayabazar, Namchi District.
           </motion.p>
@@ -260,7 +260,7 @@ export default function Hero() {
             <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2">
               <Calendar className="h-5 w-5 text-amber-400" />
               <span className="text-white text-sm font-medium">
-                Jan 14-22
+                Jan 15-21
               </span>
             </div>
             <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-full px-4 py-2">
@@ -325,20 +325,16 @@ export default function Hero() {
               <Button
                 type="button"
                 size="lg"
-                onClick={() => {
-                  if (typeof window !== "undefined") {
-                    window.dispatchEvent(new CustomEvent("maghe-ai:start-live-call"));
-                  }
-                }}
-                className="rounded-full px-6 py-3 md:px-7 md:py-4 text-sm md:text-base font-semibold shadow-xl hover:shadow-2xl transition-all duration-300 bg-linear-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white border border-emerald-300/40 gap-2"
+                disabled
+                aria-disabled="true"
+                title="Voice Call is Coming Soon — please use Maghe AI Chat"
+                className="rounded-full px-6 py-3 md:px-7 md:py-4 text-sm md:text-base font-semibold shadow-lg transition-all duration-300 bg-white/10 text-white/90 border border-white/30 backdrop-blur-xs gap-2 cursor-not-allowed opacity-90"
               >
-                <span className="relative flex h-2.5 w-2.5">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-200 opacity-85" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-white" />
+                <PhoneCall className="h-4 w-4 md:h-5 md:w-5 text-amber-300" />
+                <span>Voice Call</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider bg-amber-500/25 text-amber-200 border border-amber-400/40 px-2 py-0.5 rounded-full">
+                  Coming Soon
                 </span>
-                <PhoneCall className="h-4 w-4 md:h-5 md:w-5" />
-                <span>Talk Live with Maghe AI</span>
-                <AudioLines className="h-4 w-4 text-emerald-100 hidden sm:inline" />
               </Button>
             </motion.div>
 

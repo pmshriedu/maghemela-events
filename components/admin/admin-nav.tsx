@@ -19,7 +19,12 @@ import {
   UserCheck,
 } from "lucide-react";
 
-const navItems = [
+const navItems: Array<{
+  title: string;
+  href: string;
+  icon: typeof Home;
+  disabled?: boolean;
+}> = [
   {
     title: "Dashboard",
     href: "/admin/dashboard",
@@ -29,6 +34,7 @@ const navItems = [
     title: "Voice & AI Admin",
     href: "/admin/app-admin",
     icon: Smartphone,
+    disabled: true,
   },
   {
     title: "Blogs",
@@ -60,7 +66,27 @@ function SidebarContent({ onLinkClick }: { onLinkClick?: () => void }) {
       <nav className="flex-1 space-y-2 px-4">
         {navItems.map((item) => {
           const Icon = item.icon;
-          const isActive = pathname === item.href;
+          const isActive = !item.disabled && pathname === item.href;
+
+          if (item.disabled) {
+            return (
+              <Button
+                key={item.href}
+                variant="ghost"
+                disabled
+                aria-disabled="true"
+                className="w-full justify-between text-gray-400 opacity-60 cursor-not-allowed"
+              >
+                <span className="flex items-center">
+                  <Icon className="mr-2 h-4 w-4 text-gray-400" />
+                  {item.title}
+                </span>
+                <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-gray-200 text-gray-600">
+                  Disabled
+                </span>
+              </Button>
+            );
+          }
 
           return (
             <Link key={item.href} href={item.href} onClick={onLinkClick}>

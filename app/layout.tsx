@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     template: "%s | Maghey Sankranti Mela",
   },
   description:
-    "Experience the 71-year legacy of Maghey Sankranti Mela at Jorethang Nayabazar, Sikkim. Join thousands for cultural performances, adventure activities, holy dips, and festivities celebrating Sikkim's rich heritage from January 14-22.",
+    "Experience the 71-year legacy of Maghey Sankranti Mela at Jorethang Nayabazar, Sikkim. Join thousands for cultural performances, adventure activities, holy dips, and festivities celebrating Sikkim's rich heritage from January 15-21.",
   keywords: [
     "Maghey Sankranti Mela",
     "Jorethang Nayabazar",
@@ -81,7 +81,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Maghey Sankranti Mela - Sikkim's Grandest Cultural Festival",
     description:
-      "Experience 72 years of cultural heritage at Jorethang Nayabazar, Sikkim. Join thousands for cultural performances, adventure activities, and traditional celebrations from January 14-22.",
+      "Experience 72 years of cultural heritage at Jorethang Nayabazar, Sikkim. Join thousands for cultural performances, adventure activities, and traditional celebrations from January 15-21.",
     url: "https://magheymela.com",
     siteName: "Maghey Sankranti Mela",
     locale: "en_US",
@@ -176,8 +176,8 @@ export default function RootLayout({
               name: "Maghey Sankranti Mela 2027",
               description:
                 "Sikkim's grandest cultural festival celebrating 72 years of heritage, tradition, and unity at the sacred confluence of Rangeet and Rammam rivers.",
-              startDate: "2027-01-14",
-              endDate: "2027-01-22",
+              startDate: "2027-01-15",
+              endDate: "2027-01-21",
               eventStatus: "https://schema.org/EventScheduled",
               eventAttendanceMode:
                 "https://schema.org/OfflineEventAttendanceMode",

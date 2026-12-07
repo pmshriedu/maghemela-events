@@ -137,8 +137,8 @@ export const APP_NAVIGATION_RESPONSES: Record<
       hi: "वेबसाइट नेविगेशन गाइड",
     },
     messages: {
-      en: "You can easily navigate this website using the floating navigation dock located at the bottom of the screen (on desktop) or the bottom navigation bar (on mobile). There is no top navigation bar.\n\nHere is what you will find in the bottom navigation dock:\n• Home (/): Today's festival highlights, countdown, video reels, and announcements\n• Events (/events): Complete event calendar, concerts, sports, and category filters with search\n• Map (/map): Interactive festival grounds map with 9 stages, parking zones, and live GPS distance\n• About (/about): 72-year legacy (1955-2027) of Maghey Sankranti Mela at Triveni confluence\n• Homestays (/homestays): Heritage homestays and hotels in Chakhung and Jorethang with direct contacts\n• Gallery (/gallery): High-resolution photos of concerts, cultural dances, and river rituals\n• Blog (/blogs): Cultural stories, traditional arts, and articles on Sikkim heritage\n• News (/news): Official committee announcements, press releases, and safety advisories\n• Contact (/contact): Committee helpline numbers, address, and inquiry form\n\nAdditional Bottom Controls:\n• Bottom-Left: Official Festival Theme Song music player\n• Bottom-Right: Maghe AI assistant button for voice and chat support",
-      hi: "इस वेबसाइट को आप स्क्रीन के निचले हिस्से में मौजूद फ्लोटिंग नेविगेशन डॉक (डेस्कटॉप पर) या बॉटम नेविगेशन बार (मोबाइल पर) से आसानी से इस्तेमाल कर सकते हैं। वेबसाइट पर ऊपर कोई नेविगेशन बार नहीं है।\n\nनिचले नेविगेशन डॉक में उपलब्ध मुख्य अनुभाग:\n• होम (/): आज के मुख्य आकर्षण, काउंटडाउन, वीडियो रील्स और घोषणाएं\n• कार्यक्रम (/events): पूरा मेला शेड्यूल, कॉन्सर्ट्स, खेलकूद, खोज और श्रेणी फ़िल्टर\n• नक्शा (/map): 9 मुख्य मंचों, पार्किंग और लाइव GPS दूरी का इंटरैक्टिव नक्शा\n• परिचय (/about): 1955 से त्रिवेणी संगम पर चले आ रहे 72 वर्षों का समृद्ध इतिहास\n• होमस्टे (/homestays): चखुंग और जोरथांग के पारंपरिक होमस्टे, होटल और बुकिंग संपर्क\n• गैलरी (/gallery): कॉन्सर्ट्स, सांस्कृतिक नृत्य और पवित्र स्नान की खूबसूरत तस्वीरें\n• ब्लॉग (/blogs): सिक्किम की संस्कृति, कला और विरासत से जुड़े लेख\n• समाचार (/news): मेला समिति की आधिकारिक प्रेस विज्ञप्ति और सुरक्षा सूचनाएं\n• संपर्क (/contact): मेला समिति के हेल्पलाइन नंबर, पता और पूछताछ फॉर्म\n\nनिचले हिस्से के अन्य फीचर्स:\n• निचला-बायां कोना: मेला थीम सॉन्ग का फ्लोटिंग म्यूजिक प्लेयर\n• निचला-दायां कोना: माघे एआई वॉइस व चैट असिस्टेंट",
+      en: "You can easily navigate this website using the floating navigation dock located at the bottom of the screen (on desktop) or the bottom navigation bar (on mobile). There is no top navigation bar.\n\nHere is what you will find in the bottom navigation dock:\n• Home (/): Today's festival highlights, countdown, video reels, and announcements\n• Events (/events): Complete event calendar, concerts, sports, and category filters with search\n• Map (/map): Interactive festival grounds map with 9 stages, parking zones, and live GPS distance\n• About (/about): 72-year legacy (1955-2027) of Maghey Sankranti Mela at Triveni confluence\n• Homestays (/homestays): Heritage homestays and hotels in Chakhung and Jorethang with direct contacts\n• Gallery (/gallery): High-resolution photos of concerts, cultural dances, and river rituals\n• Blog (/blogs): Cultural stories, traditional arts, and articles on Sikkim heritage\n• News (/news): Official committee announcements, press releases, and safety advisories\n• Contact (/contact): Committee helpline numbers, address, and inquiry form\n\nAdditional Bottom Controls:\n• Bottom-Left: Official Festival Theme Song music player\n• Bottom-Right: Maghe AI assistant button for chat support (Live Voice Call coming soon)",
+      hi: "इस वेबसाइट को आप स्क्रीन के निचले हिस्से में मौजूद फ्लोटिंग नेविगेशन डॉक (डेस्कटॉप पर) या बॉटम नेविगेशन बार (मोबाइल पर) से आसानी से इस्तेमाल कर सकते हैं। वेबसाइट पर ऊपर कोई नेविगेशन बार नहीं है।\n\nनिचले नेविगेशन डॉक में उपलब्ध मुख्य अनुभाग:\n• होम (/): आज के मुख्य आकर्षण, काउंटडाउन, वीडियो रील्स और घोषणाएं\n• कार्यक्रम (/events): पूरा मेला शेड्यूल, कॉन्सर्ट्स, खेलकूद, खोज और श्रेणी फ़िल्टर\n• नक्शा (/map): 9 मुख्य मंचों, पार्किंग और लाइव GPS दूरी का इंटरैक्टिव नक्शा\n• परिचय (/about): 1955 से त्रिवेणी संगम पर चले आ रहे 72 वर्षों का समृद्ध इतिहास\n• होमस्टे (/homestays): चखुंग और जोरथांग के पारंपरिक होमस्टे, होटल और बुकिंग संपर्क\n• गैलरी (/gallery): कॉन्सर्ट्स, सांस्कृतिक नृत्य और पवित्र स्नान की खूबसूरत तस्वीरें\n• ब्लॉग (/blogs): सिक्किम की संस्कृति, कला और विरासत से जुड़े लेख\n• समाचार (/news): मेला समिति की आधिकारिक प्रेस विज्ञप्ति और सुरक्षा सूचनाएं\n• संपर्क (/contact): मेला समिति के हेल्पलाइन नंबर, पता और पूछताछ फॉर्म\n\nनिचले हिस्से के अन्य फीचर्स:\n• निचला-बायां कोना: मेला थीम सॉन्ग का फ्लोटिंग म्यूजिक प्लेयर\n• निचला-दायां कोना: माघे एआई चैट असिस्टेंट (लाइव वॉइस कॉल जल्द आ रहा है)",
     },
   },
   app_history: {
@@ -203,8 +203,8 @@ export const APP_NAVIGATION_RESPONSES: Record<
       hi: "संपर्क करें",
     },
     messages: {
-      en: "Reach the Maghey Sankranti Mela Celebration Committee (Jorethang Nayabazar, Sikkim) directly:\n• **Festival & Accommodation Helpline:** +91 70012 71507\n• **Emergency Contact:** +91 6296 796 429 (Police: 100 · Ambulance: 108 · Tourist: 1363)\n• **Email:** contact@magheymela.in",
-      hi: "माघे संक्रांति मेला आयोजन समिति, जोरथांग नयाबाजार से सीधे संपर्क करें:\n• **मेला व आवास हेल्पलाइन:** +91 70012 71507\n• **आपातकालीन संपर्क:** +91 6296 796 429 (पुलिस: 100 · एम्बुलेंस: 108 · टूरिस्ट: 1363)\n• **ईमेल:** contact@magheymela.in",
+      en: "Reach the Maghey Sankranti Mela Celebration Committee (Jorethang Nayabazar, Sikkim) directly:\n• **Festival & Emergency Helpline:** +91 6296 796 429 (Police: 100 · Ambulance: 108 · Tourist: 1363)\n• **Email:** contact@magheymela.in",
+      hi: "माघे संक्रांति मेला आयोजन समिति, जोरथांग नयाबाजार से सीधे संपर्क करें:\n• **मेला व आपातकालीन हेल्पलाइन:** +91 6296 796 429 (पुलिस: 100 · एम्बुलेंस: 108 · टूरिस्ट: 1363)\n• **ईमेल:** contact@magheymela.in",
     },
   },
   app_theme_music: {
@@ -259,6 +259,15 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
     /^(stop|stop talking|pause|quiet|be quiet|shut up|chup|bas|bas karo|band karo|mat bolo|ruk jao|रुको मत|चुप|बस|बस करो|बंद करो|मत बोलो)(\s+(please|pls|na|ab|अभी))*$/i.test(qWords)
   ) {
     return { intent: "call_control_stop", params: {}, confidence: 0.99 };
+  }
+
+  if (
+    /\b(voice call|live call|audio call|call feature|call you|voice mode)\b/i.test(qWords) ||
+    q.includes("वॉइस कॉल") ||
+    q.includes("लाइव कॉल") ||
+    q.includes("कॉल क्यों")
+  ) {
+    return { intent: "voice_call_coming_soon", params: {}, confidence: 0.98 };
   }
 
   if (
@@ -986,15 +995,18 @@ export function matchDeterministicIntent(query: string): RoutedIntent | null {
 
   // 18.5 Dates & Daily Opening/Closing Timings
   if (
-    /\b(opening hours|opening time|closing time|start date|end date|how many days|kitne din|kab se kab)\b/i.test(q) ||
+    /\b(opening hours|opening time|closing time|start date|end date|how many days|festival dates|mela dates|kitne din|kab se kab)\b/i.test(q) ||
+    q.includes("what are the dates") ||
+    q.includes("when is the festival") ||
     q.includes("when does it start") ||
     q.includes("when does mela start") ||
     q.includes("when does it end") ||
     q.includes("when is makar sankranti") ||
     q.includes("कब से कब") ||
-    q.includes("कितने दिन")
+    q.includes("कितने दिन") ||
+    q.includes("मेला की तारीख")
   ) {
-    return { intent: "festival_dates_timings", params: {}, confidence: 0.95 };
+    return { intent: "festival_dates_timings", params: {}, confidence: 0.96 };
   }
 
   // 18.6 Food, Traditional Cuisine & Drinks

@@ -131,7 +131,7 @@ export default function HomestaysPage() {
               <div className="flex flex-wrap justify-center gap-4 text-sm">
                 <div className="flex items-center gap-2 px-4 py-2 bg-card rounded-full border">
                   <Calendar className="h-4 w-4 text-primary" />
-                  <span>14-22 January</span>
+                  <span>15-21 January</span>
                 </div>
                 <div className="flex items-center gap-2 px-4 py-2 bg-card rounded-full border">
                   <MapPin className="h-4 w-4 text-secondary" />
@@ -302,7 +302,6 @@ export default function HomestaysPage() {
               </div>
               <div className="mt-6 text-center text-lg font-semibold text-primary">
                 📧 Contact: contact@magheymela.in <br />
-                📞 Phone: +91 70012 71507 <br />
                 📞 Phone: +91 6296 796 429
               </div>
             </motion.div>

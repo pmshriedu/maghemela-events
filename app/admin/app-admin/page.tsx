@@ -46,6 +46,10 @@ import { useEffect, useState } from "react";
 export default function AppAdminPage() {
   const { data: session, status } = useSession();
 
+  useEffect(() => {
+    redirect("/admin/dashboard");
+  }, []);
+
   const [loading, setLoading] = useState(true);
   const [savingSettings, setSavingSettings] = useState(false);
   const [testingVoice, setTestingVoice] = useState(false);
