@@ -11,6 +11,7 @@ import {
   findVenueById,
 } from "@/lib/venues-data";
 import { DynamicFestivalMap } from "@/components/map/dynamic-festival-map";
+import { FestivalLoader } from "@/components/ui/festival-loader";
 import { DesktopDock } from "@/components/navigation/desktop-dock";
 import { MobileNav } from "@/components/navigation/mobile-nav";
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,6 @@ import {
   ChevronRight,
   Calendar,
   Layers,
-  Sparkles,
   Info,
   Clock,
   Car,
@@ -217,11 +217,11 @@ function MapPageContent() {
   return (
     <div
       suppressHydrationWarning
-      className="min-h-screen bg-gradient-to-b from-amber-50/60 via-background to-background flex flex-col pb-24 md:pb-12"
+      className="h-[100dvh] w-full overflow-hidden bg-gradient-to-b from-amber-50/60 via-background to-background flex flex-col"
     >
       {/* Top Header */}
-      <header className="border-b border-amber-200/80 bg-white/90 backdrop-blur-md sticky top-0 z-30 shadow-xs">
-        <div className="container mx-auto px-4 py-2.5 flex flex-col md:flex-row items-center justify-between gap-2.5">
+      <header className="shrink-0 border-b border-amber-200/80 bg-white/95 backdrop-blur-md z-30 shadow-xs w-full">
+        <div className="max-w-7xl mx-auto px-3 sm:px-4 py-2 sm:py-2.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2">
           <div className="flex items-center justify-between w-full md:w-auto gap-2">
             <div className="flex items-center gap-1.5 min-w-0 flex-1">
               <Link href="/events" className="shrink-0" title="Back to Events">
@@ -235,7 +235,7 @@ function MapPageContent() {
                 </Button>
               </Link>
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-1.5 truncate">
+                <div className="flex items-center gap-1.5 min-w-0">
                   <h1 className="text-sm sm:text-lg md:text-xl font-bold text-gray-900 tracking-tight truncate">
                     Festival Map
                   </h1>
@@ -300,14 +300,14 @@ function MapPageContent() {
       {/* Main Content Area */}
       <main
         suppressHydrationWarning
-        className="container mx-auto px-3 sm:px-4 py-3 flex-1 flex flex-col lg:flex-row gap-3"
+        className="w-full max-w-7xl mx-auto px-2.5 sm:px-4 pt-2 pb-[calc(4.5rem+env(safe-area-inset-bottom))] lg:pb-24 flex-1 min-h-0 flex flex-col lg:flex-row gap-2.5 sm:gap-3 overflow-hidden"
       >
         {/* SIDEBAR: Responsive drawer / column */}
         <div
           suppressHydrationWarning
-          className={`w-full lg:w-[380px] shrink-0 flex flex-col bg-white/95 rounded-2xl border border-amber-200/90 shadow-sm overflow-hidden ${
-            mobileView === "list" ? "flex h-[calc(100dvh-175px)]" : "hidden lg:flex"
-          } lg:max-h-[calc(100vh-140px)]`}
+          className={`w-full lg:w-[380px] shrink-0 flex-1 min-h-0 lg:flex-initial flex flex-col bg-white/95 rounded-2xl border border-amber-200/90 shadow-sm overflow-hidden ${
+            mobileView === "list" ? "flex" : "hidden lg:flex"
+          }`}
         >
           {/* Sidebar Top Nav Tabs: [🏛️ Venues] vs [📅 Events] */}
           <div className="p-2.5 border-b border-amber-100 bg-amber-50/60">
@@ -386,7 +386,7 @@ function MapPageContent() {
                           />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-1.5 mb-0.5">
+                          <div className="flex items-center gap-1.5 mb-0.5 flex-wrap">
                             <span className="text-[9px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-1.5 py-0.5 rounded-full">
                               {v.category}
                             </span>
@@ -407,12 +407,12 @@ function MapPageContent() {
 
                       <div
                         suppressHydrationWarning
-                        className="mt-2 pt-1.5 border-t border-amber-100 flex items-center justify-between text-[11px] text-gray-600"
+                        className="mt-2 pt-1.5 border-t border-amber-100 flex items-center justify-between gap-2 text-[11px] text-gray-600"
                       >
-                        <span className="text-amber-900/80 truncate">
+                        <span className="text-amber-900/80 truncate min-w-0 flex-1">
                           🅿️ {v.parkingInfo}
                         </span>
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5 shrink-0">
                           <button
                             type="button"
                             onClick={(e) => {
@@ -449,7 +449,7 @@ function MapPageContent() {
           {sidebarTab === "events" && (
             <div className="flex-1 flex flex-col overflow-hidden">
               {/* Event Sub-Filter Pills */}
-              <div className="p-2 border-b border-amber-100 flex items-center gap-1.5 bg-white">
+              <div className="p-2 border-b border-amber-100 flex items-center gap-1.5 overflow-x-auto scrollbar-none bg-white">
                 <button
                   type="button"
                   onClick={() => setEventStatusFilter("all")}
@@ -513,8 +513,8 @@ function MapPageContent() {
                             : "bg-white border-amber-200/80 hover:border-amber-400 hover:shadow-xs"
                         }`}
                       >
-                        <div className="flex items-start justify-between gap-2 mb-1.5">
-                          <div className="flex items-center gap-1.5">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5 mb-1.5">
+                          <div className="flex flex-wrap items-center gap-1.5 min-w-0">
                             {expired ? (
                               <Badge className="bg-slate-800 text-white text-[10px] px-2 py-0.5 border border-slate-700">
                                 <History className="h-3 w-3 mr-1" />
@@ -546,9 +546,9 @@ function MapPageContent() {
                         </p>
 
                         <div className="pt-2 border-t border-amber-100/80 flex items-center justify-between gap-2">
-                          <span className="text-[11px] font-medium text-amber-900/80 truncate flex items-center gap-1">
+                          <span className="text-[11px] font-medium text-amber-900/80 truncate min-w-0 flex-1 flex items-center gap-1">
                             <MapPin className="h-3 w-3 text-amber-700 shrink-0" />
-                            {evt.venueName || "Main Cultural Stage"}
+                            <span className="truncate">{evt.venueName || "Main Cultural Stage"}</span>
                           </span>
 
                           <button
@@ -578,12 +578,12 @@ function MapPageContent() {
 
         {/* MAP CANVAS: Responsive map container */}
         <div
-          className={`flex-1 flex flex-col gap-2.5 w-full h-[calc(100dvh-175px)] min-h-[460px] lg:h-[calc(100vh-140px)] ${
+          className={`flex-1 min-h-0 min-w-0 flex flex-col gap-2 w-full ${
             mobileView === "map" ? "flex" : "hidden lg:flex"
           }`}
         >
           {/* Map Wrapper */}
-          <div className="flex-1 rounded-2xl overflow-hidden border border-amber-300 shadow-md relative w-full h-full min-h-[420px]">
+          <div className="flex-1 min-h-0 rounded-2xl overflow-hidden border border-amber-300 shadow-md relative w-full">
             <DynamicFestivalMap
               key={mobileView}
               height="100%"
@@ -595,28 +595,28 @@ function MapPageContent() {
                 setSelectedVenueId(venue.id);
                 setSelectedVenue(venue);
               }}
-              className="h-full w-full min-h-[420px]"
+              className="h-full w-full"
             />
 
-            {/* Mobile floating button to open list */}
-            <div className="lg:hidden absolute bottom-3 left-3 z-20">
+            {/* Mobile floating button to open list (top-left, opposite map controls) */}
+            <div className="lg:hidden absolute top-3 left-3 z-20">
               <button
                 type="button"
                 onClick={() => setMobileView("list")}
-                className="bg-white/95 backdrop-blur-md text-amber-950 font-bold text-xs px-3.5 py-2 rounded-xl shadow-lg border border-amber-300 flex items-center gap-1.5 hover:bg-amber-50"
+                className="bg-white/95 backdrop-blur-md text-amber-950 font-bold text-xs px-3 py-2 rounded-xl shadow-md border border-amber-300 flex items-center gap-1.5 hover:bg-amber-50"
               >
                 <ListIcon className="h-3.5 w-3.5 text-amber-700" />
-                <span>Browse Venues &amp; Events</span>
+                <span>Venues &amp; Events</span>
               </button>
             </div>
           </div>
 
           {/* Selected Venue Bottom Card Bar */}
           {selectedVenue && (
-            <div className="bg-white border border-amber-200 rounded-xl p-3 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5">
+            <div className="shrink-0 bg-white border border-amber-200 rounded-xl p-2.5 sm:p-3 shadow-xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-2.5">
               <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2">
-                  <h3 className="font-bold text-gray-900 text-sm sm:text-base truncate">
+                <div className="flex items-center gap-2 min-w-0">
+                  <h3 className="font-bold text-gray-900 text-xs sm:text-base truncate min-w-0">
                     {selectedVenue.name}
                   </h3>
                   <Badge
@@ -626,31 +626,31 @@ function MapPageContent() {
                     {selectedVenue.category}
                   </Badge>
                 </div>
-                <p className="text-xs text-gray-600 line-clamp-1 mt-0.5">
+                <p className="hidden sm:block text-xs text-gray-600 line-clamp-1 mt-0.5">
                   {selectedVenue.description}
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+              <div className="grid grid-cols-2 sm:flex items-center gap-2 shrink-0 w-full sm:w-auto">
                 <Button
                   size="sm"
                   onClick={() => {
                     setRouteTargetVenueId(selectedVenue.id);
                     setMobileView("map");
                   }}
-                  className="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs h-8 shadow-xs flex items-center gap-1.5"
+                  className="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] sm:text-xs h-8 px-2.5 shadow-xs flex items-center justify-center gap-1.5"
                 >
-                  <Navigation className="h-3.5 w-3.5" />
-                  <span>Directions / Road Route</span>
+                  <Navigation className="h-3.5 w-3.5 shrink-0" />
+                  <span className="truncate">Road Route</span>
                 </Button>
-                <Link href="/events" className="w-full sm:w-auto">
+                <Link href="/events" className="w-full sm:w-auto min-w-0">
                   <Button
                     variant="outline"
                     size="sm"
-                    className="w-full sm:w-auto border-amber-300 text-amber-800 hover:bg-amber-50 text-xs h-8"
+                    className="w-full sm:w-auto border-amber-300 text-amber-800 hover:bg-amber-50 text-[11px] sm:text-xs h-8 px-2.5 flex items-center justify-center gap-1"
                   >
-                    <Calendar className="h-3.5 w-3.5 mr-1" />
-                    Festival Lineup
+                    <Calendar className="h-3.5 w-3.5 shrink-0" />
+                    <span className="truncate">Lineup</span>
                   </Button>
                 </Link>
               </div>
@@ -669,11 +669,10 @@ export default function MapPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen flex items-center justify-center bg-amber-50">
-          <div className="text-amber-800 font-semibold text-sm animate-pulse">
-            Loading Maghey Mela Festival Map...
-          </div>
-        </div>
+        <FestivalLoader
+          label="Festival Grounds Map"
+          sublabel="Locating venues · Jorethang"
+        />
       }
     >
       <MapPageContent />

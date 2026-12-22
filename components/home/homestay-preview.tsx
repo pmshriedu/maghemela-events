@@ -1,10 +1,17 @@
 "use client";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { MapPin, Users, TreePine, Mountain } from "lucide-react";
 import Link from "next/link";
+import {
+  ArrowRight,
+  BedDouble,
+  Building2,
+  Home,
+  MapPin,
+  Phone,
+  TreePine,
+} from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 
 interface HomestayCardProps {
   id: number;
@@ -12,160 +19,221 @@ interface HomestayCardProps {
   address: string;
   rooms: string;
   contact: string;
+  contactName?: string;
   type: "homestay" | "hotel";
   remarks?: string;
 }
 
+const ACCOMMODATION_GALLERY = [
+  {
+    src: "/assets/accomodation/rooms.jpg",
+    alt: "Comfortable Guest Rooms",
+    caption: "Cozy Guest Rooms",
+  },
+  {
+    src: "/assets/accomodation/rooms 1.jpg",
+    alt: "Modern Hotel Suites",
+    caption: "Town Hotel Suites",
+  },
+  {
+    src: "/assets/accomodation/Pine-Valley-View-Homestay-20-1200x539.webp",
+    alt: "Pine Valley View Homestay",
+    caption: "Valley View Cottages",
+  },
+  {
+    src: "/assets/accomodation/ddsa.jpeg",
+    alt: "Traditional Sikkimese Homestay",
+    caption: "Heritage Homestays",
+  },
+  {
+    src: "/assets/accomodation/WhatsApp Image 2025-12-21 at 12.58.16 PM.jpeg",
+    alt: "Clean Dining & Stay Space",
+    caption: "Warm Hospitality",
+  },
+  {
+    src: "/assets/accomodation/WhatsApp Image 2025-12-21 at 12.58.43 PM.jpeg",
+    alt: "Modern Interior Room",
+    caption: "Festival Convenience",
+  },
+];
+
 export function HomestayCard({
-  id,
   name,
   address,
   rooms,
   contact,
+  contactName,
   type,
   remarks,
 }: HomestayCardProps) {
+  const isHomestay = type === "homestay";
+  const primaryDigits = contact.split(/[/,]/)[0]?.replace(/\D/g, "");
+  const hasPhone = primaryDigits && primaryDigits.length >= 8;
+
   return (
-    <Card className="h-full hover:shadow-lg transition-shadow duration-300 p-0">
-      <CardHeader className="px-6 pt-4 pb-2">
-        <div className="flex items-center justify-between mb-2">
-          <CardTitle className="text-lg">{name}</CardTitle>
-          <Badge variant={type === "homestay" ? "default" : "secondary"}>
-            {type === "homestay" ? "Homestay" : "Hotel"}
-          </Badge>
+    <Card className="h-full rounded-2xl overflow-hidden bg-card border border-border/80 hover:border-primary/40 hover:shadow-xl transition-all duration-300 p-0 flex flex-col">
+      <div
+        className={`h-1.5 w-full bg-gradient-to-r ${
+          isHomestay
+            ? "from-emerald-500 to-teal-600"
+            : "from-amber-500 to-orange-600"
+        }`}
+      />
+      <div className="p-4 sm:p-5 flex-1 flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2 flex-wrap">
+          <span
+            className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+              isHomestay
+                ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25"
+                : "bg-amber-500/12 text-amber-800 dark:text-amber-300 border border-amber-500/25"
+            }`}
+          >
+            {isHomestay ? (
+              <Home className="h-3 w-3" />
+            ) : (
+              <Building2 className="h-3 w-3" />
+            )}
+            {isHomestay ? "Homestay" : "Hotel / Lodge"}
+          </span>
+          {remarks && (
+            <span className="text-[11px] font-medium px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20">
+              {remarks}
+            </span>
+          )}
         </div>
-        <div className="flex items-center text-sm text-muted-foreground">
-          <MapPin className="h-4 w-4 mr-1" />
-          {address}
-        </div>
-      </CardHeader>
 
-      <CardContent className="px-6 pb-6 pt-0 space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center text-sm">
-            <Users className="h-4 w-4 mr-1" />
-            <span>{rooms} Available</span>
-          </div>
+        <div>
+          <h3 className="text-lg font-bold font-playfair text-foreground leading-snug">
+            {name}
+          </h3>
+          <p className="flex items-center gap-1.5 text-xs sm:text-sm text-muted-foreground mt-1">
+            <MapPin className="h-3.5 w-3.5 text-primary shrink-0" />
+            <span className="truncate">{address}</span>
+          </p>
         </div>
 
-        {remarks && (
-          <Badge variant="outline" className="text-xs">
-            {remarks}
-          </Badge>
-        )}
+        <div className="mt-auto pt-2 flex items-center justify-between gap-2 text-xs text-muted-foreground border-t border-border/60">
+          <span className="inline-flex items-center gap-1.5 font-semibold text-foreground">
+            <BedDouble className="h-3.5 w-3.5 text-primary" />
+            {rooms}
+          </span>
+          {contactName && (
+            <span className="truncate text-right">{contactName}</span>
+          )}
+        </div>
 
-        <Button asChild className="w-full">
-          <Link href="/homestays">View Details</Link>
-        </Button>
-      </CardContent>
+        <div className="flex items-center gap-2 pt-1">
+          {hasPhone && (
+            <a
+              href={`tel:+91${primaryDigits}`}
+              className="inline-flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors shrink-0"
+            >
+              <Phone className="h-3.5 w-3.5" />
+              <span>Call</span>
+            </a>
+          )}
+          <Button
+            asChild
+            variant="outline"
+            className="flex-1 min-h-[40px] rounded-xl text-xs font-semibold"
+          >
+            <Link href="/homestays">View Details</Link>
+          </Button>
+        </div>
+      </div>
     </Card>
   );
 }
 
 export function HomestayPreview() {
-  const featuredHomestays = [
+  const featuredHomestays: HomestayCardProps[] = [
     {
       id: 1,
       name: "Kazi Heritage",
       address: "Chakhung",
       rooms: "3 Cottages",
       contact: "6297066016",
-      type: "homestay" as const,
+      type: "homestay",
     },
     {
-      id: 2,
-      name: "Green Wings Homestay",
-      address: "Chakhung",
-      rooms: "5 Cottages",
-      contact: "9907448830",
-      type: "homestay" as const,
+      id: 9,
+      name: "Anaya Regency (Above SBS)",
+      address: "Above SBS, Jorethang",
+      rooms: "13 Rooms",
+      contactName: "Roshan Agarwal",
+      contact: "9563910051/9242156294",
+      type: "hotel",
     },
     {
-      id: 3,
-      name: "Hotel Heritage",
-      address: "3rd Lane, Jorethang",
-      rooms: "8 Rooms",
-      contact: "8617640188",
-      type: "hotel" as const,
+      id: 32,
+      name: "Simala Retreat",
+      address: "Baiguney",
+      rooms: "50 Rooms",
+      contactName: "Mr. Faruque (Manager)",
+      contact: "8016661272",
+      type: "hotel",
     },
   ];
 
   return (
-    <section className="py-16 bg-amber-50">
-      <div className="container mx-auto px-4">
-        <div className="text-center mb-12">
-          <div className="flex items-center justify-center gap-2 mb-4">
-            <TreePine className="h-8 w-8 text-amber-700" />
-            <h2 className="text-3xl font-bold">Comfortable Stays</h2>
-            <Mountain className="h-8 w-8 text-amber-800" />
+    <section className="py-14 sm:py-18 md:py-22 bg-gradient-to-b from-amber-50/75 via-orange-50/30 to-background dark:from-amber-950/20 dark:via-background dark:to-background">
+      <div className="container mx-auto px-4 max-w-7xl">
+        <div className="text-center mb-10 sm:mb-12">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/12 border border-emerald-500/25 text-emerald-800 dark:text-emerald-300 text-xs font-semibold tracking-wide mb-3">
+            <TreePine className="h-3.5 w-3.5" />
+            <span>35+ Verified Stays · 276 Rooms &amp; Cottages</span>
           </div>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Experience the warmth of Sikkim hospitality at our carefully
-            selected homestays and hotels. Perfect for your Maghey Mela
-            visit.
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 font-playfair tracking-tight text-foreground">
+            Comfortable Stays
+          </h2>
+          <p className="text-sm sm:text-base md:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            Experience warm Sikkimese hospitality across Jorethang hotels,
+            lodges, and scenic West Sikkim homestays.
           </p>
         </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 mb-8">
           {featuredHomestays.map((stay) => (
             <HomestayCard key={stay.id} {...stay} />
           ))}
         </div>
 
-        <div className="text-center">
-          <Button asChild size="lg" className="bg-amber-700 hover:bg-amber-800">
-            <Link href="/homestays">View All Accommodations</Link>
+        <div className="text-center mb-12 sm:mb-16">
+          <Button
+            asChild
+            size="lg"
+            className="rounded-full px-7 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-semibold shadow-md hover:shadow-lg"
+          >
+            <Link href="/homestays">
+              <span>Explore All 35+ Stays &amp; Hotels</span>
+              <ArrowRight className="ml-2 h-4 w-4" />
+            </Link>
           </Button>
         </div>
 
-        {/* Accommodation Gallery */}
-        <div className="mt-16">
-          <h3 className="text-2xl font-bold text-center mb-8 text-amber-900">
-            Accommodation Gallery
+        {/* Balanced 6-Card Accommodation Gallery */}
+        <div>
+          <h3 className="text-xl sm:text-2xl font-bold text-center mb-6 font-playfair text-foreground">
+            Inside Our Hospitality Spaces
           </h3>
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-            <div className="aspect-square relative rounded-lg overflow-hidden bg-amber-100">
-              <img
-                src="/assets/accomodation/rooms.jpg"
-                alt="Comfortable Rooms"
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-            <div className="aspect-square relative rounded-lg overflow-hidden bg-amber-100">
-              <img
-                src="/assets/accomodation/rooms 1.jpg"
-                alt="Luxury Accommodation"
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-            <div className="aspect-square relative rounded-lg overflow-hidden bg-amber-100">
-              <img
-                src="/assets/accomodation/Pine-Valley-View-Homestay-20-1200x539.webp"
-                alt="Pine Valley View Homestay"
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-            <div className="aspect-square relative rounded-lg overflow-hidden bg-amber-100">
-              <img
-                src="/assets/accomodation/ddsa.jpeg"
-                alt="Traditional Homestay"
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-            <div className="aspect-square relative rounded-lg overflow-hidden bg-amber-100">
-              <img
-                src="/assets/accomodation/WhatsApp Image 2025-12-21 at 12.58.16 PM.jpeg"
-                alt="Cozy Accommodation"
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-            <div className="aspect-square relative rounded-lg overflow-hidden bg-amber-100">
-              <img
-                src="/assets/accomodation/WhatsApp Image 2025-12-21 at 12.58.43 PM.jpeg"
-                alt="Modern Hotel Room"
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-300"
-              />
-            </div>
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-3 sm:gap-4">
+            {ACCOMMODATION_GALLERY.map((photo) => (
+              <div
+                key={photo.src}
+                className="group relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden bg-amber-100 border border-border/70 shadow-xs"
+              >
+                <img
+                  src={photo.src}
+                  alt={photo.alt}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-2.5 sm:p-3">
+                  <span className="text-[11px] sm:text-xs font-semibold text-white">
+                    {photo.caption}
+                  </span>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>

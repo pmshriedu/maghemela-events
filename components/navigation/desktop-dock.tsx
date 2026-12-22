@@ -1,87 +1,50 @@
 "use client";
 
-import { useRef, useEffect, useState, useContext } from "react";
-import Link from "next/link";
+import { useContext, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import {
-  Home,
-  Info,
+  BedDouble,
   BookOpen,
-  Newspaper,
   Calendar,
-  Users,
-  MapPin,
   Camera,
   Compass,
+  Home,
+  Info,
+  Newspaper,
+  Phone,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NavigationBlocker } from "@/components/ui/navigation-blocker";
 import { VisitorContext } from "@/components/providers/visitor-provider";
 
-const navItems = [
-  { href: "/", icon: Home, label: "Home" },
-  { href: "/events", icon: Calendar, label: "Events" },
-  { href: "/map", icon: Compass, label: "Map" },
-  { href: "/about", icon: Info, label: "About" },
-  { href: "/homestays", icon: MapPin, label: "Homestays" },
-  { href: "/gallery", icon: Camera, label: "Gallery" },
-  { href: "/blogs", icon: BookOpen, label: "Blog" },
-  { href: "/news", icon: Newspaper, label: "News" },
-  { href: "/contact", icon: Users, label: "Contact" },
+interface NavItem {
+  href: string;
+  icon: typeof Home;
+  label: string;
+  group: "primary" | "explore";
+}
+
+const navItems: NavItem[] = [
+  { href: "/", icon: Home, label: "Home", group: "primary" },
+  { href: "/events", icon: Calendar, label: "Events", group: "primary" },
+  { href: "/map", icon: Compass, label: "Map", group: "primary" },
+  { href: "/homestays", icon: BedDouble, label: "Stays", group: "primary" },
+  { href: "/about", icon: Info, label: "About", group: "explore" },
+  { href: "/gallery", icon: Camera, label: "Gallery", group: "explore" },
+  { href: "/blogs", icon: BookOpen, label: "Blog", group: "explore" },
+  { href: "/news", icon: Newspaper, label: "News", group: "explore" },
+  { href: "/contact", icon: Phone, label: "Contact", group: "explore" },
 ];
 
-function DockIcon({
-  icon: Icon,
-  label,
-  href,
-  mouseX,
-  isActive,
-}: {
-  icon: any;
-  label: string;
-  href: string;
-  mouseX: any;
-  isActive: boolean;
-}) {
-  const ref = useRef<HTMLAnchorElement>(null);
-
-  const distance = useTransform(mouseX, (val) => {
-    const bounds = ref.current?.getBoundingClientRect() ?? { x: 0, width: 0 };
-    return (val as number) - bounds.x - bounds.width / 2;
-  });
-
-  const widthSync = useTransform(distance, [-150, 0, 150], [50, 80, 50]);
-  const width = useSpring(widthSync, {
-    mass: 0.1,
-    stiffness: 150,
-    damping: 12,
-  });
-
-  return (
-    <NavigationBlocker href={href} ref={ref}>
-      <motion.div
-        style={{ width }}
-        className={cn(
-          "aspect-square rounded-full flex items-center justify-center relative group transition-colors",
-          isActive
-            ? "bg-primary text-primary-foreground"
-            : "bg-card text-foreground hover:bg-muted"
-        )}
-      >
-        <Icon className="w-6 h-6" />
-        <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-foreground text-background px-2 py-1 rounded text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-          {label}
-        </div>
-      </motion.div>
-    </NavigationBlocker>
-  );
+function isRouteActive(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 export function DesktopDock() {
-  // ALWAYS call hooks FIRST, before any conditional logic or early returns
+  // Always call hooks first before any derived flags
   const pathname = usePathname();
-  const mouseX = useMotionValue(Number.POSITIVE_INFINITY);
   const [isNearBottom, setIsNearBottom] = useState(false);
   const visitorContext = useContext(VisitorContext);
   const { isPopupVisible, hasCompletedForm } = visitorContext || {
@@ -89,7 +52,6 @@ export function DesktopDock() {
     hasCompletedForm: true,
   };
 
-  // Determine if dock should be hidden - but don't return early
   const shouldHide =
     pathname.startsWith("/admin") || (isPopupVisible && !hasCompletedForm);
 
@@ -98,45 +60,98 @@ export function DesktopDock() {
       const scrollHeight = document.documentElement.scrollHeight;
       const scrollTop = document.documentElement.scrollTop;
       const clientHeight = document.documentElement.clientHeight;
-
-      // Check if user is within 200px of the bottom
       const bottomThreshold = 200;
-      const isAtBottom =
-        scrollHeight - scrollTop - clientHeight < bottomThreshold;
-      setIsNearBottom(isAtBottom);
+      const isScrollable = scrollHeight > clientHeight + 120;
+      setIsNearBottom(
+        isScrollable && scrollHeight - scrollTop - clientHeight < bottomThreshold
+      );
     };
 
-    window.addEventListener("scroll", handleScroll);
-    handleScroll(); // Check initial state
-
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Always render the component, but conditionally show/hide it
+  const primaryItems = navItems.filter((item) => item.group === "primary");
+  const exploreItems = navItems.filter((item) => item.group === "explore");
+
+  const renderNavItem = (item: NavItem) => {
+    const Icon = item.icon;
+    const isActive = isRouteActive(pathname, item.href);
+
+    return (
+      <NavigationBlocker
+        key={item.href}
+        href={item.href}
+        aria-label={item.label}
+        aria-current={isActive ? "page" : undefined}
+        className={cn(
+          "relative group flex items-center gap-2 px-3 py-2 lg:px-3.5 lg:py-2 rounded-full text-xs font-semibold transition-colors duration-200 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500",
+          isActive
+            ? "text-white"
+            : "text-stone-600 dark:text-stone-300 hover:text-amber-900 dark:hover:text-amber-200"
+        )}
+      >
+        {isActive && (
+          <motion.span
+            layoutId="desktopDockActivePill"
+            transition={{ type: "spring", stiffness: 420, damping: 32 }}
+            className="absolute inset-0 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-orange-600 shadow-md shadow-orange-600/25"
+          />
+        )}
+
+        {!isActive && (
+          <span className="absolute inset-0 rounded-full bg-amber-500/0 group-hover:bg-amber-500/10 transition-colors duration-200" />
+        )}
+
+        <Icon
+          className={cn(
+            "relative z-10 h-4 w-4 shrink-0 transition-transform duration-200 group-hover:scale-110",
+            isActive ? "text-white" : "text-stone-600 dark:text-stone-300 group-hover:text-amber-700 dark:group-hover:text-amber-300"
+          )}
+        />
+
+        {/* Labels shown cleanly on lg+ screens, and compact tooltip on md tablets */}
+        <span className="relative z-10 hidden lg:inline whitespace-nowrap">
+          {item.label}
+        </span>
+
+        {/* Tooltip for md viewports where labels are collapsed */}
+        <span className="lg:hidden pointer-events-none opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 -translate-y-1 group-hover:translate-y-0 transition-all duration-150 absolute -top-10 left-1/2 -translate-x-1/2 px-2.5 py-1 rounded-lg bg-stone-900 text-white text-[11px] font-medium whitespace-nowrap shadow-lg border border-white/10">
+          {item.label}
+        </span>
+      </NavigationBlocker>
+    );
+  };
+
   return (
-    <motion.div
-      initial={{ y: 100, opacity: 0 }}
+    <motion.nav
+      aria-label="Primary desktop navigation"
+      initial={{ y: 80, opacity: 0 }}
       animate={{
-        y: isNearBottom || shouldHide ? 100 : 0,
+        y: isNearBottom || shouldHide ? 96 : 0,
         opacity: isNearBottom || shouldHide ? 0 : 1,
       }}
-      transition={{ delay: 0.3, duration: 0.6 }}
-      onMouseMove={(e) => mouseX.set(e.pageX)}
-      onMouseLeave={() => mouseX.set(Number.POSITIVE_INFINITY)}
-      className="hidden md:flex fixed bottom-8 left-1/2 -translate-x-1/2 z-50"
+      transition={{ duration: 0.35, ease: "easeOut" }}
+      className={cn(
+        "hidden md:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-50",
+        (isNearBottom || shouldHide) && "pointer-events-none"
+      )}
     >
-      <div className="flex items-end gap-4 px-6 py-4 rounded-2xl backdrop-blur-lg bg-background/80 border border-border shadow-2xl">
-        {navItems.map((item) => (
-          <DockIcon
-            key={item.href}
-            icon={item.icon}
-            label={item.label}
-            href={item.href}
-            mouseX={mouseX}
-            isActive={pathname === item.href}
-          />
-        ))}
+      <div className="flex items-center gap-1 p-1.5 rounded-full bg-white/90 dark:bg-stone-950/90 backdrop-blur-xl border border-amber-900/12 dark:border-white/12 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.22)] ring-1 ring-black/5 dark:ring-white/5">
+        <div className="flex items-center gap-0.5">
+          {primaryItems.map(renderNavItem)}
+        </div>
+
+        <div
+          aria-hidden="true"
+          className="h-5 w-px bg-stone-200 dark:bg-stone-800 mx-1 shrink-0"
+        />
+
+        <div className="flex items-center gap-0.5">
+          {exploreItems.map(renderNavItem)}
+        </div>
       </div>
-    </motion.div>
+    </motion.nav>
   );
 }

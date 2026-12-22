@@ -1,15 +1,25 @@
 import { Metadata } from "next";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Calendar,
+  CheckCircle2,
+  Compass,
+  Flame,
+  History,
+  MapPin,
+  Sun,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { DesktopDock } from "@/components/navigation/desktop-dock";
 import { MobileNav } from "@/components/navigation/mobile-nav";
 
 export const metadata: Metadata = {
   title: "About - History & Heritage of Maghey Sankranti Mela",
   description:
-    "Discover the rich 71-year history of Maghey Sankranti Mela from its humble beginnings in 1955 to becoming Sikkim's grandest cultural festival. Learn about our mission, heritage, and commitment to preserving Sikkimese culture at Jorethang Nayabazar.",
+    "Discover the rich 72-year history of Maghey Sankranti Mela from its humble beginnings in 1955 to becoming Sikkim's grandest cultural festival at Jorethang Nayabazar.",
   keywords: [
     "about Maghey Sankranti Mela",
     "festival history",
@@ -36,188 +46,279 @@ export const metadata: Metadata = {
   },
 };
 
+const TIMELINE = [
+  {
+    era: "1955",
+    detail: "First agricultural & harvest fair organized at Jorethang confluence",
+  },
+  {
+    era: "1961",
+    detail: "Formal committee organization with local volunteers and community stalls",
+  },
+  {
+    era: "1970s–1980s",
+    detail: "Expansion to include large-scale cultural programs and regional sports",
+  },
+  {
+    era: "1990s–2000s",
+    detail: "Integration of river rafting, adventure activities, and tourism showcases",
+  },
+  {
+    era: "2010s–Present",
+    detail: "Premier state festival attracting visitors and performers nationwide",
+  },
+];
+
+const FESTIVAL_HIGHLIGHTS = [
+  "Traditional and contemporary cultural performances",
+  "Authentic Sikkimese and regional culinary stalls",
+  "Heritage exhibitions and living craft demonstrations",
+  "Artisan showcases, SARAS Mela, and local handlooms",
+  "All India CM Gold Cup football & rural sports competitions",
+  "Family-friendly carnival attractions & spiritual Sandhya Aarati",
+];
+
 export default function AboutPage() {
   return (
     <>
-      <main className="min-h-screen bg-background pb-20 md:pb-0">
-        <div className="container mx-auto px-4 py-12">
-          <Link href="/">
-            <Button variant="ghost" className="mb-8">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to Home
-            </Button>
-          </Link>
+      <main className="min-h-screen bg-gradient-to-b from-background via-muted/15 to-background pb-28 md:pb-16">
+        {/* Hero Banner */}
+        <section className="relative pt-8 pb-8 sm:pt-14 sm:pb-12 px-4 bg-gradient-to-br from-amber-500/12 via-orange-500/6 to-emerald-500/10 border-b border-border/60">
+          <div className="container mx-auto max-w-5xl">
+            <Link href="/" className="inline-block mb-5">
+              <Button
+                variant="ghost"
+                size="sm"
+                className="rounded-full gap-1.5 text-muted-foreground hover:text-foreground"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span>Back to Home</span>
+              </Button>
+            </Link>
 
-          <div className="max-w-4xl mx-auto">
-            <h1 className="text-5xl font-bold mb-6 text-balance">
-              About Maghey Sankranti Mela
-            </h1>
+            <div className="text-center max-w-3xl mx-auto space-y-4">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-card/90 border border-border text-xs font-semibold text-primary">
+                <History className="h-3.5 w-3.5" />
+                <span>Celebrating 72 Years · Since 1955</span>
+              </div>
 
-            <div className="text-center mb-8">
-              <p className="text-xl text-amber-600 font-semibold">
-                Jorethang Nayabazar, Namchi District Sikkim, 737121
+              <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold text-foreground font-playfair tracking-tight">
+                About Maghey Sankranti Mela
+              </h1>
+
+              <p className="text-sm sm:text-base md:text-lg text-muted-foreground leading-relaxed">
+                A Celebration of Culture, Heritage &amp; Unity at the sacred
+                confluence of Rangeet and Rammam rivers.
               </p>
-              <p className="text-lg text-gray-600 mt-2">
-                A Celebration of Culture, Heritage & Unity
-              </p>
+
+              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1 text-xs sm:text-sm">
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-card border border-border">
+                  <Calendar className="h-3.5 w-3.5 text-primary" />
+                  <span>15–21 January</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-card border border-border">
+                  <MapPin className="h-3.5 w-3.5 text-emerald-600" />
+                  <span>Jorethang Nayabazar, Namchi District, 737121</span>
+                </span>
+              </div>
             </div>
+          </div>
+        </section>
 
-            <div className="relative aspect-video rounded-2xl overflow-hidden mb-8">
+        {/* Main Content */}
+        <section className="py-8 sm:py-12 px-4">
+          <div className="container mx-auto max-w-4xl space-y-10 sm:space-y-12">
+            {/* Hero Image */}
+            <div className="relative aspect-video rounded-2xl sm:rounded-3xl overflow-hidden border border-border shadow-xl">
               <Image
                 src="/assets/about/about.JPEG"
                 alt="Maghey Sankranti Mela - Sacred confluence of Rangeet and Rammam rivers"
                 fill
                 className="object-cover"
+                priority
               />
             </div>
 
-            <div className="prose prose-lg max-w-none space-y-8 text-foreground">
-              <div className="bg-linear-to-r from-amber-50 to-orange-50 p-6 rounded-xl border-l-4 border-amber-500">
-                <h2 className="text-2xl font-bold text-amber-800 mb-4">
-                  Welcome to Sikkim's Grandest Cultural Festival
+            {/* Welcome Intro Card */}
+            <div className="rounded-2xl bg-gradient-to-br from-amber-500/10 via-card to-orange-500/8 border border-amber-500/25 p-5 sm:p-8 shadow-xs space-y-3">
+              <h2 className="text-xl sm:text-2xl font-bold font-playfair text-foreground">
+                Welcome to Sikkim&apos;s Grandest Cultural Festival
+              </h2>
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                The Maghey Sankranti Mela is one of Sikkim&apos;s most cherished
+                cultural celebrations, held annually in the picturesque town of
+                Jorethang Nayabazar. Every January, this vibrant festival brings
+                together tradition, spirituality, and modern festivities in a
+                showcase of Sikkimese heritage, attracting thousands of visitors
+                from across India and beyond.
+              </p>
+            </div>
+
+            {/* Historical Origins + Timeline */}
+            <div className="space-y-5">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-primary">
+                  Historical Origins
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-bold font-playfair text-foreground mt-1">
+                  From Humble Beginnings to Grand Celebration
                 </h2>
-                <p className="text-lg leading-relaxed text-gray-700">
-                  The Maghey Sankranti Mela is one of Sikkim's most cherished
-                  cultural celebrations, held annually in the picturesque town
-                  of Jorethang Nayabazar. This vibrant festival brings together
-                  tradition, spirituality, and modern festivities in a
-                  spectacular showcase of Sikkimese heritage, attracting
-                  thousands of visitors from across India and around the globe.
+              </div>
+
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                The Maghey Sankranti Mela traces its roots to{" "}
+                <strong className="text-foreground">1955</strong>, when it began
+                as a modest agricultural fair on the auspicious occasion of
+                Makar Sankranti. Devotees gathered at the sacred confluence of
+                the Rangeet and Rammam rivers to take holy dips in the pristine
+                waters, while local farmers from neighboring hills including
+                Kalimpong, Siliguri, and Darjeeling brought agricultural
+                produce, handicrafts, and handloom textiles.
+              </p>
+
+              <div className="rounded-2xl bg-card border border-border p-5 sm:p-6 space-y-4">
+                <h3 className="text-base sm:text-lg font-bold text-foreground">
+                  Evolution Through the Decades
+                </h3>
+                <div className="space-y-3">
+                  {TIMELINE.map((item) => (
+                    <div
+                      key={item.era}
+                      className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4 pb-3 last:pb-0 border-b last:border-b-0 border-border/60"
+                    >
+                      <span className="text-sm font-bold text-primary shrink-0 sm:w-36">
+                        {item.era}
+                      </span>
+                      <span className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                        {item.detail}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <p className="text-sm sm:text-base text-muted-foreground leading-relaxed">
+                What started as a local riverside gathering has grown into a
+                landmark week-long festival celebrating agricultural heritage,
+                ethnic art, sports, and community harmony while preserving its
+                spiritual essence.
+              </p>
+            </div>
+
+            {/* Astronomical & Spiritual Significance */}
+            <div className="space-y-5">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-primary">
+                  Festival Significance
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-bold font-playfair text-foreground mt-1">
+                  A Festival of Light, Harvest &amp; New Beginnings
+                </h2>
+                <p className="text-sm sm:text-base text-muted-foreground mt-2 leading-relaxed">
+                  Maghey Sankranti, celebrated across India as Makar Sankranti
+                  in mid-January each year, marks a sacred solar transition and
+                  carries deep astronomical and spiritual significance.
                 </p>
               </div>
 
-              <h2 className="text-3xl font-bold mt-12 mb-6">
-                Historical Origins
-              </h2>
-              <h3 className="text-xl font-semibold text-amber-700 mb-4">
-                From Humble Beginnings to Grand Celebration
-              </h3>
-
-              <p className="leading-relaxed mb-6">
-                The Maghey Sankranti Mela traces its roots to{" "}
-                <strong>1955</strong>, when it began as a modest agricultural
-                fair held on the auspicious occasion of Makar Sankranti. The
-                story begins with devotees gathering at the sacred confluence of
-                the Rangeet and Rammam rivers to take holy dips in the pristine
-                waters. Local farmers from neighboring towns including
-                Kalimpong, Siliguri, and Darjeeling would bring their
-                agricultural produce, handicrafts, and handloom products to
-                sell.
-              </p>
-
-              <div className="bg-blue-50 p-6 rounded-xl">
-                <h4 className="text-lg font-semibold mb-4 text-blue-800">
-                  Evolution Through the Decades:
-                </h4>
-                <ul className="space-y-3 text-gray-700">
-                  <li>
-                    <strong>1955:</strong> First agricultural fair organized at
-                    Jorethang
-                  </li>
-                  <li>
-                    <strong>1961:</strong> Formal organization with volunteers
-                    mobilizing local participation
-                  </li>
-                  <li>
-                    <strong>1970s-1980s:</strong> Expansion to include cultural
-                    programs and sports events
-                  </li>
-                  <li>
-                    <strong>1990s-2000s:</strong> Integration of adventure
-                    activities and tourism promotion
-                  </li>
-                  <li>
-                    <strong>2010s-Present:</strong> State-level festival
-                    featuring international participation
-                  </li>
-                </ul>
-              </div>
-
-              <p className="leading-relaxed">
-                What started as a small gathering has evolved into a grand three
-                to eight-day festival that celebrates not only agricultural
-                traditions but also the rich cultural tapestry of Sikkim, while
-                retaining its spiritual essence and old-world charm.
-              </p>
-
-              <h2 className="text-3xl font-bold mt-12 mb-6">
-                The Significance of Maghey Sankranti
-              </h2>
-              <h3 className="text-xl font-semibold text-amber-700 mb-4">
-                A Festival of Light, Harvest & New Beginnings
-              </h3>
-
-              <p className="leading-relaxed mb-6">
-                Maghey Sankranti, known as Makar Sankranti across India, is a
-                Hindu festival celebrated on January 14th (or 15th during leap
-                years) each year. This solar festival marks a significant
-                astronomical event and holds deep spiritual meaning.
-              </p>
-
-              <div className="grid md:grid-cols-2 gap-6">
-                <div className="bg-green-50 p-6 rounded-xl">
-                  <h4 className="text-lg font-semibold mb-3 text-green-800 flex items-center">
-                    <span className="mr-2">🌞</span> Astronomical Significance
-                  </h4>
-                  <ul className="space-y-2 text-gray-700 text-sm">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+                <div className="rounded-2xl bg-emerald-500/8 border border-emerald-500/25 p-5 sm:p-6 space-y-3">
+                  <h3 className="text-base sm:text-lg font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-2">
+                    <Sun className="h-5 w-5 shrink-0" />
+                    <span>Astronomical Significance</span>
+                  </h3>
+                  <ul className="space-y-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
                     <li>
-                      • Marks the Sun's transition from Sagittarius (Dhanu) to
-                      Capricorn (Makara)
+                      • Marks the Sun&apos;s transition from Sagittarius (Dhanu)
+                      to Capricorn (Makara)
                     </li>
                     <li>
-                      • Signals the beginning of Uttarayana – the Sun's
+                      • Signals the beginning of Uttarayana — the Sun&apos;s
                       northward journey
                     </li>
                     <li>
-                      • Represents the end of winter and the onset of longer,
-                      warmer days
+                      • Represents the end of peak winter and longer, warmer
+                      days ahead
                     </li>
                   </ul>
                 </div>
 
-                <div className="bg-purple-50 p-6 rounded-xl">
-                  <h4 className="text-lg font-semibold mb-3 text-purple-800 flex items-center">
-                    <span className="mr-2">🙏</span> Spiritual Importance
-                  </h4>
-                  <ul className="space-y-2 text-gray-700 text-sm">
+                <div className="rounded-2xl bg-amber-500/8 border border-amber-500/25 p-5 sm:p-6 space-y-3">
+                  <h3 className="text-base sm:text-lg font-bold text-amber-800 dark:text-amber-300 flex items-center gap-2">
+                    <Flame className="h-5 w-5 shrink-0" />
+                    <span>Spiritual Importance</span>
+                  </h3>
+                  <ul className="space-y-2 text-xs sm:text-sm text-muted-foreground leading-relaxed">
                     <li>
                       • Dedicated to Surya (the Sun God), symbolizing light,
-                      energy, and life
+                      vitality, and renewal
                     </li>
                     <li>
-                      • Considered an auspicious time marking the end of
-                      inauspicious phases
+                      • Auspicious occasion for holy river dips at Triveni
+                      Sangam
                     </li>
                     <li>
-                      • Symbolizes the triumph of light over darkness and good
-                      over evil
+                      • Symbolizes the triumph of warmth, harmony, and goodwill
                     </li>
                   </ul>
                 </div>
               </div>
-              <ul className="space-y-2 leading-relaxed list-disc list-inside">
-                <li>Traditional and contemporary cultural performances</li>
-                <li>Authentic culinary experiences from master chefs</li>
-                <li>Art exhibitions and craft demonstrations</li>
-                <li>Educational workshops and cultural seminars</li>
-                <li>Sports competitions and traditional games</li>
-                <li>Family-friendly activities and entertainment</li>
-              </ul>
+            </div>
 
-              <div className="bg-primary/10 border border-primary/20 rounded-xl p-8 mt-12">
-                <h2 className="text-2xl font-bold mb-4">Join Us</h2>
-                <p className="leading-relaxed mb-4">
-                  Be part of our continuing legacy. Whether you're interested in
-                  performing, volunteering, or simply attending, we welcome you
-                  to experience the richness of cultural celebration.
+            {/* What Awaits */}
+            <div className="rounded-2xl bg-card border border-border p-5 sm:p-7 space-y-4">
+              <h3 className="text-lg sm:text-xl font-bold font-playfair text-foreground">
+                What Awaits Visitors
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {FESTIVAL_HIGHLIGHTS.map((point) => (
+                  <div
+                    key={point}
+                    className="flex items-start gap-2.5 text-xs sm:text-sm text-muted-foreground"
+                  >
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
+                    <span>{point}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Join Us CTA Card */}
+            <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-br from-amber-500/12 via-card to-emerald-500/10 border border-amber-500/25 p-6 sm:p-8 text-center sm:text-left flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+              <div className="space-y-2 max-w-xl">
+                <h2 className="text-xl sm:text-2xl font-bold font-playfair text-foreground">
+                  Join the Celebration (15–21 January)
+                </h2>
+                <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
+                  Be part of our 72-year continuing legacy at Jorethang
+                  Nayabazar. Explore all programs, stage locations, and travel
+                  routes.
                 </p>
-                <Link href="/news">
-                  <Button size="lg">View Upcoming Events</Button>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2.5 shrink-0">
+                <Link href="/events">
+                  <Button
+                    size="lg"
+                    className="w-full sm:w-auto rounded-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-semibold gap-2"
+                  >
+                    <span>Explore Events</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Link>
+                <Link href="/map">
+                  <Button
+                    size="lg"
+                    variant="outline"
+                    className="w-full sm:w-auto rounded-full gap-2"
+                  >
+                    <Compass className="h-4 w-4 text-primary" />
+                    <span>Festival Map</span>
+                  </Button>
                 </Link>
               </div>
             </div>
           </div>
-        </div>
+        </section>
       </main>
       <DesktopDock />
       <MobileNav />

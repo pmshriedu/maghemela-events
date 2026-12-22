@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +30,7 @@ import {
 import { motion, AnimatePresence } from "framer-motion";
 
 export function HowToReachPopup() {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState("air");
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -202,35 +204,39 @@ export function HowToReachPopup() {
     },
   ];
 
+  if (pathname?.startsWith("/admin")) {
+    return null;
+  }
+
   return (
     <>
-      {/* Floating Button */}
+      {/* Secondary Floating Travel Utility (Clean Glass Pill aligned above AI orb) */}
       <motion.div
-        className="fixed bottom-20 sm:bottom-8 right-4 sm:right-6 z-40"
-        initial={{ scale: 0, opacity: 0 }}
+        className="fixed bottom-[calc(8.4rem+env(safe-area-inset-bottom))] md:bottom-[86px] right-3.5 md:right-[26px] z-40"
+        initial={{ scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
-        transition={{ delay: 2, duration: 0.5, type: "spring" }}
+        transition={{ delay: 0.7, duration: 0.4, type: "spring" }}
       >
-        <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.95 }}>
-          <Button
-            onClick={() => setIsOpen(true)}
-            className="rounded-full w-12 h-12 sm:w-14 sm:h-14 bg-linear-to-br from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 shadow-lg hover:shadow-xl transition-all duration-300"
-            size="icon"
-          >
-            <Navigation className="h-5 w-5 sm:h-6 sm:w-6 text-white" />
-          </Button>
-        </motion.div>
+        <div className="relative group">
+          <motion.div whileHover={{ scale: 1.07 }} whileTap={{ scale: 0.94 }}>
+            <Button
+              type="button"
+              onClick={() => setIsOpen(true)}
+              aria-label="How to Reach Jorethang"
+              title="How to Reach Jorethang"
+              className="rounded-full w-11 h-11 md:w-12 md:h-12 bg-white/95 dark:bg-stone-900/95 hover:bg-amber-50 dark:hover:bg-stone-800 text-amber-700 dark:text-amber-300 border border-amber-500/35 hover:border-amber-500 shadow-[0_8px_24px_-6px_rgba(0,0,0,0.22)] backdrop-blur-xl transition-all duration-300"
+              size="icon"
+            >
+              <Navigation className="h-5 w-5" />
+            </Button>
+          </motion.div>
 
-        {/* Tooltip */}
-        <motion.div
-          className="absolute right-14 sm:right-16 top-1/2 transform -translate-y-1/2 bg-gray-900 text-white text-xs sm:text-sm px-2 sm:px-3 py-1 sm:py-2 rounded-lg shadow-lg pointer-events-none whitespace-nowrap"
-          initial={{ opacity: 0, x: 10 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ delay: 4, duration: 0.3 }}
-        >
-          How to Reach
-          <div className="absolute right-0 top-1/2 transform translate-x-1 -translate-y-1/2 w-0 h-0 border-l-4 border-l-gray-900 border-t-2 border-t-transparent border-b-2 border-b-transparent"></div>
-        </motion.div>
+          {/* Desktop Hover-Only Tooltip (Never crowds mobile screen) */}
+          <div className="hidden md:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute right-14 top-1/2 -translate-y-1/2 bg-stone-900/95 text-white text-xs px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap items-center gap-1.5 border border-white/10 transition-all duration-200">
+            <Navigation className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+            <span className="font-semibold">How to Reach</span>
+          </div>
+        </div>
       </motion.div>
 
       {/* Main Dialog */}

@@ -145,17 +145,19 @@ export default function EventDetailPage() {
   if (loading) {
     return (
       <>
-        <main className="min-h-screen bg-background pb-20 md:pb-0">
+        <main className="min-h-screen bg-[#fffbf2] pb-28 md:pb-16">
           <div className="container mx-auto px-4 py-12">
             <div className="max-w-4xl mx-auto">
               <div className="animate-pulse space-y-6">
-                <div className="h-6 bg-muted rounded w-32"></div>
-                <div className="h-10 bg-muted rounded w-3/4"></div>
-                <div className="h-64 bg-muted rounded-2xl"></div>
+                <div className="h-5 bg-amber-200/60 rounded-full w-32" />
+                <div className="h-10 bg-amber-200/50 rounded-xl w-3/4" />
+                <div className="h-64 bg-gradient-to-br from-amber-100/70 to-orange-100/50 border border-amber-200/60 rounded-2xl flex items-center justify-center">
+                  <span className="h-8 w-8 rounded-full border-2 border-amber-300 border-t-amber-600 animate-spin" />
+                </div>
                 <div className="space-y-3">
-                  <div className="h-4 bg-muted rounded w-full"></div>
-                  <div className="h-4 bg-muted rounded w-5/6"></div>
-                  <div className="h-4 bg-muted rounded w-4/6"></div>
+                  <div className="h-4 bg-amber-100 rounded-full w-full" />
+                  <div className="h-4 bg-amber-100 rounded-full w-5/6" />
+                  <div className="h-4 bg-amber-100 rounded-full w-4/6" />
                 </div>
               </div>
             </div>
@@ -170,7 +172,7 @@ export default function EventDetailPage() {
   if (error || !event) {
     return (
       <>
-        <main className="min-h-screen bg-background pb-20 md:pb-0">
+        <main className="min-h-screen bg-background pb-28 md:pb-16">
           <div className="container mx-auto px-4 py-12">
             <div className="max-w-4xl mx-auto text-center">
               <Link href="/events">
@@ -202,7 +204,7 @@ export default function EventDetailPage() {
 
   return (
     <>
-      <main className="min-h-screen bg-background pb-20 md:pb-0">
+      <main className="min-h-screen bg-background pb-28 md:pb-16">
         <div className="container mx-auto px-4 py-12">
           <div className="max-w-4xl mx-auto">
             {/* Navigation */}

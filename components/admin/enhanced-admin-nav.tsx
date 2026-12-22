@@ -46,8 +46,7 @@ const navItems: Array<{
     title: "Voice & AI Admin",
     href: "/admin/app-admin",
     icon: Smartphone,
-    description: "Currently disabled",
-    disabled: true,
+    description: "Maghe AI Voice & Config",
   },
   {
     title: "Blogs",

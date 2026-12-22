@@ -123,6 +123,10 @@
   * {
     @apply border-border outline-ring/50;
   }
+  html,
+  body {
+    overflow-x: clip;
+  }
   body {
     @apply bg-background text-foreground;
   }
@@ -259,6 +263,19 @@
     100% {
       background-position: 50px 50px, 80px 80px, 60px 60px;
     }
+  }
+
+  @keyframes festival-slide {
+    0% {
+      transform: translateX(-100%);
+    }
+    100% {
+      transform: translateX(260%);
+    }
+  }
+
+  .animate-festival-slide {
+    animation: festival-slide 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   }
 }
 

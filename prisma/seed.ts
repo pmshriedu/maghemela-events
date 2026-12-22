@@ -3,6 +3,7 @@ import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
+import { ALL_ACCOMMODATIONS } from "../lib/homestays-data";
 
 // Initialize Prisma client with adapter for v7
 const connectionString = process.env.DATABASE_URL;
@@ -17,81 +18,128 @@ const prisma = new PrismaClient({ adapter });
 async function main() {
   console.log("🌱 Starting to seed database...");
 
-  // Create admin user
-  const hashedPassword = await bcrypt.hash("admin123", 12);
+  // Seed admin user only if none exists yet
+  const userCount = await prisma.user.count();
+  if (userCount === 0) {
+    const hashedPassword = await bcrypt.hash("admin123", 12);
+    const admin = await prisma.user.upsert({
+      where: { email: "admin@culturalevent.com" },
+      update: {},
+      create: {
+        id: "admin-user",
+        email: "admin@culturalevent.com",
+        password: hashedPassword,
+        role: "ADMIN",
+      },
+    });
+    console.log("👤 Created admin user:", admin.email);
+  } else {
+    console.log(`👤 Preserving existing ${userCount} user(s).`);
+  }
 
-  const admin = await prisma.user.upsert({
-    where: { email: "admin@culturalevent.com" },
-    update: {},
-    create: {
-      id: "admin-user",
-      email: "admin@culturalevent.com",
-      password: hashedPassword,
-      role: "ADMIN",
-    },
-  });
+  // Seed sample blogs only on an empty blogs table so live CMS content stays untouched
+  const blogCount = await prisma.blog.count();
+  if (blogCount === 0) {
+    await prisma.blog.upsert({
+      where: { slug: "welcome-to-our-cultural-center" },
+      update: {},
+      create: {
+        id: "blog-1",
+        title: "Welcome to Our Cultural Center",
+        slug: "welcome-to-our-cultural-center",
+        content:
+          "Welcome to our cultural center! We are excited to share our rich heritage and upcoming events with you. Stay tuned for amazing cultural experiences.",
+        coverImage: "/images/sample-blog-1.jpg",
+        updatedAt: new Date(),
+      },
+    });
 
-  console.log("👤 Created admin user:", admin.email);
+    await prisma.blog.upsert({
+      where: { slug: "traditional-arts-workshop" },
+      update: {},
+      create: {
+        id: "blog-2",
+        title: "Traditional Arts Workshop",
+        slug: "traditional-arts-workshop",
+        content:
+          "Join us for an immersive traditional arts workshop where you can learn ancient techniques and create beautiful crafts. This hands-on experience is perfect for all skill levels.",
+        coverImage: "/images/sample-blog-2.jpg",
+        updatedAt: new Date(),
+      },
+    });
+    console.log("📝 Created initial sample blogs.");
+  } else {
+    console.log(`📝 Preserving existing ${blogCount} blog post(s).`);
+  }
 
-  // Create sample blogs
-  const blog1 = await prisma.blog.upsert({
-    where: { slug: "welcome-to-our-cultural-center" },
-    update: {},
-    create: {
-      id: "blog-1",
-      title: "Welcome to Our Cultural Center",
-      slug: "welcome-to-our-cultural-center",
-      content:
-        "Welcome to our cultural center! We are excited to share our rich heritage and upcoming events with you. Stay tuned for amazing cultural experiences.",
-      coverImage: "/images/sample-blog-1.jpg",
-      updatedAt: new Date(),
-    },
-  });
+  // Seed sample news only on an empty news table so live CMS notices stay untouched
+  const newsCount = await prisma.news.count();
+  if (newsCount === 0) {
+    await prisma.news.upsert({
+      where: { id: "1" },
+      update: {},
+      create: {
+        id: "1",
+        title: "Maghey Sankranti Mela 2027",
+        content:
+          "We are thrilled to announce Maghey Sankranti Mela 2027 from 15–21 January at Jorethang Nayabazar! Join us for cultural programs, concerts, and heritage festivities.",
+        eventDate: new Date("2027-01-15"),
+        updatedAt: new Date(),
+      },
+    });
+    console.log("📰 Created initial sample news.");
+  } else {
+    console.log(`📰 Preserving existing ${newsCount} news item(s).`);
+  }
 
-  const blog2 = await prisma.blog.upsert({
-    where: { slug: "traditional-arts-workshop" },
-    update: {},
-    create: {
-      id: "blog-2",
-      title: "Traditional Arts Workshop",
-      slug: "traditional-arts-workshop",
-      content:
-        "Join us for an immersive traditional arts workshop where you can learn ancient techniques and create beautiful crafts. This hands-on experience is perfect for all skill levels.",
-      coverImage: "/images/sample-blog-2.jpg",
-      updatedAt: new Date(),
-    },
-  });
+  // Seed deduplicated homestays & hotels (idempotent upsert by unique slug)
+  for (let i = 0; i < ALL_ACCOMMODATIONS.length; i++) {
+    const item = ALL_ACCOMMODATIONS[i];
+    await prisma.accommodation.upsert({
+      where: { slug: item.slug },
+      update: {
+        name: item.name,
+        type: item.type,
+        address: item.address,
+        area: item.area ?? null,
+        rooms: item.rooms,
+        roomCount: item.roomCount,
+        contactName: item.contactName ?? null,
+        contact: item.contact,
+        amenities: item.amenities,
+        description: item.description,
+        remarks: item.remarks ?? null,
+        highlights: item.highlights ?? [],
+        stayGuidance: item.stayGuidance ?? null,
+        sortOrder: i + 1,
+      },
+      create: {
+        slug: item.slug,
+        name: item.name,
+        type: item.type,
+        address: item.address,
+        area: item.area ?? null,
+        rooms: item.rooms,
+        roomCount: item.roomCount,
+        contactName: item.contactName ?? null,
+        contact: item.contact,
+        amenities: item.amenities,
+        description: item.description,
+        remarks: item.remarks ?? null,
+        highlights: item.highlights ?? [],
+        stayGuidance: item.stayGuidance ?? null,
+        sortOrder: i + 1,
+      },
+    });
+  }
 
-  console.log("📝 Created sample blogs:", blog1.title, "and", blog2.title);
-
-  // Create sample news
-  const news1 = await prisma.news.upsert({
-    where: { id: "1" },
-    update: {},
-    create: {
-      id: "1",
-      title: "Maghey Sankranti Mela 2025",
-      content:
-        "We are thrilled to announce Maghey Sankranti Mela 2025! This year's festival will feature traditional music, dance performances, art exhibitions, and delicious cultural cuisine. Mark your calendars for an unforgettable celebration of our heritage.",
-      eventDate: new Date("2025-06-15"),
-      updatedAt: new Date(),
-    },
-  });
-
-  const news2 = await prisma.news.upsert({
-    where: { id: "2" },
-    update: {},
-    create: {
-      id: "2",
-      title: "New Art Gallery Opening",
-      content:
-        "Our new contemporary art gallery is now open to the public! Featuring works from local and international artists, this space showcases the evolution of cultural expression through modern art. Visit us during gallery hours to explore these incredible pieces.",
-      eventDate: new Date("2025-03-01"),
-      updatedAt: new Date(),
-    },
-  });
-
-  console.log("📰 Created sample news:", news1.title, "and", news2.title);
+  const totalSeededRooms = ALL_ACCOMMODATIONS.reduce(
+    (sum, a) => sum + a.roomCount,
+    0
+  );
+  console.log(
+    `🏨 Upserted ${ALL_ACCOMMODATIONS.length} accommodations (${totalSeededRooms} total rooms/cottages) with zero duplicates.`
+  );
 
   console.log("✅ Database has been successfully seeded!");
 }

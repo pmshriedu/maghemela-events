@@ -205,11 +205,11 @@ ${prevAssistant.content}`;
   }
 
   // 1. Fast Polite Small Talk & Call Controls
-  if (intentName === "voice_call_coming_soon") {
+  if (intentName === "voice_call_help") {
     const reply =
       activeLang === "hi"
-        ? "लाइव वॉइस कॉल फ़ीचर **जल्द आ रहा है (Coming Soon)**! अभी आप मुझसे यहाँ चैट में हिंदी, अंग्रेजी या हिंग्लिश में कोई भी सवाल पूछ सकते हैं।"
-        : "Our **Live Voice Call** feature is **Coming Soon**! For now, feel free to ask me anything right here in fast text chat (in English, Hindi, or Hinglish).";
+        ? "**लाइव वॉइस कॉल अब सक्रिय है!** आप चैट बॉक्स में नीचे हरे रंग के **Live Call** बटन (या होम पेज पर **Talk Live with Maghe AI**) पर टैप करके संचिता से हिंदी, अंग्रेजी या हिंग्लिश में सीधे बातचीत कर सकते हैं।"
+        : "**Live Voice Call is active now!** Just tap the green **Live Call** button at the bottom of this chat window (or **Talk Live with Maghe AI** on the Home page) to speak hands-free with Sanchita in English, Hindi, or Hinglish.";
     return makeTurn({ directReply: reply, speechText: toSpokenText(reply) });
   }
 
@@ -608,41 +608,43 @@ RULES:
 
   // 7. Homestays & Hotels
   if (intentName === "app_homestays") {
-    const matches = AITools.searchHomestays(message, 4, true);
-    const homestaysList = matches.filter((m) => m.type === "homestay");
+    const matches = await AITools.searchHomestays(message, 5, true);
     const hotelsList = matches.filter((m) => m.type === "hotel");
-    const displayList = (matches.length > 0 ? matches : []).slice(0, 4);
+    const displayList = (matches.length > 0 ? matches : []).slice(0, 5);
+
+    const formatLine = (h: (typeof displayList)[number], hi: boolean) => {
+      const contactPart = h.contactName ? `${h.contactName} (${h.contact})` : h.contact;
+      return hi
+        ? `• **${h.name}** (${h.address}, ${h.rooms}) — संपर्क: **${contactPart}**`
+        : `• **${h.name}** (${h.address}, ${h.rooms}) — Contact: **${contactPart}**`;
+    };
 
     let reply = "";
     let speech = "";
     if (activeLang === "hi") {
       reply =
-        `**जोरथांग और चखुंग में होमस्टे व होटल**\n\n` +
-        displayList
-          .map((h) => `• **${h.name}** (${h.address}, ${h.rooms}) — संपर्क: **${h.contact}**`)
-          .join("\n") +
+        `**जोरथांग और आस-पास के होटल व होमस्टे**\n\n` +
+        displayList.map((h) => formatLine(h, true)).join("\n") +
         (hotelsList.length === 0
-          ? `\n• **प्रमुख होटल:** Hotel Heritage, Hotel Puspanjali, Captain Hotel, Hotel Rock Home (जोरथांग)`
+          ? `\n• **प्रमुख होटल:** Dzongri Hotel (3rd Lane), Hotel Pushpanjali, Anaya Regency, Simala Retreat (Baiguney)`
           : "") +
-        `\n\nताज़ा कमरों के किराए व बुकिंग सहायता के लिए सीधे होमस्टे के नंबर या मेला हेल्पलाइन **+91 6296 796 429** पर संपर्क करें या नीचे सभी विकल्प देखें।`;
-      speech = `ठहरने के लिए चखुंग और जोरथांग में ${displayList.map((h) => h.name).slice(0, 2).join(" और ")} जैसे होमस्टे व होटल उपलब्ध हैं। कमरों के किराए व बुकिंग के लिए आप होमस्टे के नंबर या हेल्पलाइन नंबर पर संपर्क कर सकते हैं।`;
+        `\n\nताज़ा कमरों की उपलब्धता के लिए सीधे दिए गए नंबर पर कॉल करें, मेला हेल्पलाइन **+91 6296 796 429** पर संपर्क करें या सभी 35+ विकल्प देखने के लिए होमस्टे व होटल पेज खोलें।`;
+      speech = `ठहरने के लिए जोरथांग और आस-पास ${displayList.map((h) => h.name).slice(0, 3).join(", ")} जैसे होटल व होमस्टे उपलब्ध हैं। आप दिए गए संपर्क नंबर या हेल्पलाइन पर कॉल करके बुकिंग की जानकारी ले सकते हैं।`;
     } else {
       reply =
-        `**Recommended Homestays & Hotels near Jorethang**\n\n` +
-        displayList
-          .map((h) => `• **${h.name}** (${h.address}, ${h.rooms}) — Contact: **${h.contact}**`)
-          .join("\n") +
+        `**Recommended Hotels & Homestays in & around Jorethang**\n\n` +
+        displayList.map((h) => formatLine(h, false)).join("\n") +
         (hotelsList.length === 0
-          ? `\n• **Nearby Hotels:** Hotel Heritage, Hotel Puspanjali, Captain Hotel, Hotel Rock Home (Jorethang)`
+          ? `\n• **Popular Jorethang Hotels:** Dzongri Hotel, Hotel Pushpanjali, Anaya Regency, Simala Retreat (Baiguney)`
           : "") +
-        `\n\nPlease call hosts directly or reach our Festival Helpline at **+91 6296 796 429** for assistance and advance booking!`;
-      speech = `For stays in Chakhung and Jorethang, options include ${displayList.map((h) => h.name).slice(0, 2).join(", ")}, plus local hotels like Hotel Heritage and Hotel Puspanjali. Check the Homestays page below or contact the festival helpline for assistance.`;
+        `\n\nTap **Explore Stays** below to view all hotels & homestays with full details, or call hosts directly / reach our Festival Helpline at **+91 6296 796 429**.`;
+      speech = `In and around Jorethang, stay options include ${displayList.map((h) => h.name).slice(0, 3).join(", ")}. Tap Explore Stays to view all listed hotels and homestays with direct phone contacts.`;
     }
     return makeTurn({
       directReply: reply,
       speechText: speech,
       actions: [
-        { type: "navigate", route: "/homestays", label: activeLang === "hi" ? "सभी होमस्टे देखें" : "Explore All Homestays" },
+        { type: "navigate", route: "/homestays", label: activeLang === "hi" ? "सभी होटल व होमस्टे देखें" : "Explore All Stays" },
         { type: "navigate", route: "/map", label: activeLang === "hi" ? "मेला नक्शा खोलें" : "View Map" },
       ],
     });

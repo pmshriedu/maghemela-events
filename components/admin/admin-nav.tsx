@@ -34,7 +34,6 @@ const navItems: Array<{
     title: "Voice & AI Admin",
     href: "/admin/app-admin",
     icon: Smartphone,
-    disabled: true,
   },
   {
     title: "Blogs",

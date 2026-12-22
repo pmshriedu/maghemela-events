@@ -15,6 +15,8 @@ import { Footer } from "@/components/home/footer";
 import { DesktopDock } from "@/components/navigation/desktop-dock";
 import { MobileNav } from "@/components/navigation/mobile-nav";
 
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: "Home - Welcome to Maghey Sankranti Mela",
   description:
@@ -48,7 +50,7 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <>
-      <main className="min-h-screen pb-20 md:pb-0">
+      <main className="min-h-screen overflow-x-hidden">
         <Hero />
         <Highlights />
         <Banner />

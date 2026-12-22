@@ -1,34 +1,120 @@
 "use client";
 
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
 import { motion } from "framer-motion";
 import {
-  Calendar,
-  MapPin,
-  Clock,
-  Users,
-  Heart,
-  Palette,
-  Trophy,
-  Leaf,
-  Mountain,
-  Crown,
-  ShoppingCart,
   Briefcase,
+  Calendar,
+  CheckCircle2,
   ChefHat,
-  User,
+  Clock,
+  Compass,
+  Crown,
+  Heart,
   Home,
+  Leaf,
+  Mail,
   Map,
+  MapPin,
+  Mountain,
+  Palette,
+  Phone,
   Shield,
   ShoppingBag,
+  ShoppingCart,
   Target,
+  Trophy,
+  User,
+  Users,
 } from "lucide-react";
 import { DesktopDock } from "@/components/navigation/desktop-dock";
 import { MobileNav } from "@/components/navigation/mobile-nav";
 import { UpcomingEvents } from "@/components/home/upcoming-events";
-import Head from "next/head";
-import Image from "next/image";
+import { Button } from "@/components/ui/button";
+
+const ZONE_LEGEND = [
+  {
+    no: "1",
+    event: "Sports / Cultural / Official Events",
+    venue: "Football Ground",
+  },
+  {
+    no: "2",
+    event: "Parking (General & VIP)",
+    venue: "Khola Bagar / School Ground",
+  },
+  {
+    no: "3",
+    event: "Entertainment Zone (Mega Mela, Tambola, Circus, Mini Goal)",
+    venue: "Nayabazar Bagar, Soreng Stand",
+  },
+  {
+    no: "4",
+    event: "Expo Events / Exhibition",
+    venue: "Van Stand, Truck Stand, Middle Lane",
+  },
+  {
+    no: "5",
+    event: "Traditional Stalls",
+    venue: "Old Truck Stand",
+  },
+  {
+    no: "6",
+    event: "Saras Mela",
+    venue: "S.N.T Complex",
+  },
+  {
+    no: "7",
+    event: "Bangey Bazar",
+    venue: "Volleyball Ground",
+  },
+  {
+    no: "8",
+    event: "Teen Street / Art Exhibition",
+    venue: "Middle Lane",
+  },
+  {
+    no: "9",
+    event: "J.B / Hawkers / Manihaari Shops",
+    venue: "Circular Road, 1st Lane, 3rd Lane",
+  },
+  {
+    no: "10",
+    event: "IPR Exhibition / Departmental Stalls",
+    venue: "Green Park",
+  },
+  {
+    no: "11",
+    event: "Organic Market (Oranges & Local Kiwis)",
+    venue: "Near Forest Check Post, Nayabazar",
+  },
+  {
+    no: "12",
+    event: "Local Hotels / Fast Food",
+    venue: "Soreng Stand, Gangtok Stand & Selective Areas",
+  },
+  {
+    no: "13",
+    event: "Welcome Gates, Information Kiosks, Help Desks",
+    venue: "Nayabazar, Namgyal Hotel, RDD Office",
+  },
+];
+
+const COLOR_ZONES = [
+  { color: "bg-orange-500", label: "1 (Orange) – Main Event / Cultural Zone" },
+  { color: "bg-blue-500", label: "2 (Blue) – General & VIP Parking Areas" },
+  { color: "bg-purple-500", label: "3 (Purple) – Entertainment / Mela Zone" },
+  { color: "bg-green-400", label: "4 (Light Green) – Exhibition & Expo" },
+  { color: "bg-yellow-500", label: "5 (Yellow) – Traditional Sales" },
+  { color: "bg-cyan-500", label: "6 (Cyan) – Saras Mela" },
+  { color: "bg-yellow-600", label: "7 (Dark Yellow) – Bangey Bazar" },
+];
 
 export default function EventsPage() {
+  const [selectedFilter, setSelectedFilter] = useState("All");
+
   const events = [
     {
       title: "Sandhya Aarati",
@@ -36,8 +122,9 @@ export default function EventsPage() {
       time: "5pm-6pm",
       location: "River Confluence",
       description:
-        "Sacred evening prayers at the confluence of Rangeet and Rangam rivers with traditional rituals",
+        "Sacred evening prayers at the confluence of Rangeet and Rammam rivers with traditional rituals",
       category: "Spiritual",
+      group: "Spiritual & Culture",
       color: "from-orange-500 to-red-500",
       icon: Heart,
       image: "/assets/gallery/eve/Sandhya Aarati.jpeg",
@@ -50,6 +137,7 @@ export default function EventsPage() {
       description:
         "Showcase of traditional arts, crafts, music, dance and cultural performances",
       category: "Cultural",
+      group: "Spiritual & Culture",
       color: "from-amber-500 to-yellow-500",
       icon: Palette,
       image: "/assets/gallery/eve/Traditional Culture & Heritage Mela.jpeg",
@@ -62,6 +150,7 @@ export default function EventsPage() {
       description:
         "Competitive showcase of music and dance performances featuring local and regional talent",
       category: "Cultural",
+      group: "Spiritual & Culture",
       color: "from-yellow-500 to-orange-500",
       icon: Palette,
       image: "/assets/gallery/eve/Golden Music & Dance Competition.jpeg",
@@ -74,6 +163,7 @@ export default function EventsPage() {
       description:
         "AIFF-guided football tournament featuring local and regional teams",
       category: "Sports",
+      group: "Sports & Adventure",
       color: "from-green-500 to-emerald-500",
       icon: Trophy,
       image:
@@ -87,6 +177,7 @@ export default function EventsPage() {
       description:
         "Display of local agricultural produce, floriculture innovations and farming techniques",
       category: "Agriculture",
+      group: "Trade & Stalls",
       color: "from-lime-500 to-green-500",
       icon: Leaf,
       image: "/assets/gallery/eve/Agriculture & Floriculture Exhibition.jpeg",
@@ -99,6 +190,7 @@ export default function EventsPage() {
       description:
         "River rafting, camping, trekking, zip-lining and other adventure sports",
       category: "Adventure",
+      group: "Sports & Adventure",
       color: "from-teal-500 to-cyan-500",
       icon: Mountain,
       image: "/assets/gallery/eve/Adventure & River Tourism Activities.jpeg",
@@ -111,6 +203,7 @@ export default function EventsPage() {
       description:
         "National scale women empowerment exhibition featuring SHGs and women entrepreneurs",
       category: "Empowerment",
+      group: "Trade & Stalls",
       color: "from-purple-500 to-pink-500",
       icon: Crown,
       image: "/assets/gallery/eve/Saras Mela.jpeg",
@@ -123,6 +216,7 @@ export default function EventsPage() {
       description:
         "Enhanced organic marketplace showcasing youth entrepreneurship and local products",
       category: "Commerce",
+      group: "Trade & Stalls",
       color: "from-blue-500 to-cyan-500",
       icon: ShoppingCart,
       image: "/assets/gallery/eve/Bangey Bazar 2.0.jpeg",
@@ -135,6 +229,7 @@ export default function EventsPage() {
       description:
         "Networking event for startups, MSMEs, investors and business development",
       category: "Business",
+      group: "Trade & Stalls",
       color: "from-slate-500 to-gray-600",
       icon: Briefcase,
       image: "/assets/gallery/eve/Investors Meet & Business Summit.jpeg",
@@ -147,6 +242,7 @@ export default function EventsPage() {
       description:
         "Traditional and modern cuisine from Sikkim and neighboring regions",
       category: "Culinary",
+      group: "Food & Youth",
       color: "from-red-500 to-orange-500",
       icon: ChefHat,
       image: "/assets/gallery/eve/Food & Cuisine Festival.jpeg",
@@ -159,6 +255,7 @@ export default function EventsPage() {
       description:
         "Dedicated space for teenagers with gaming, music, dance and interactive activities",
       category: "Youth",
+      group: "Food & Youth",
       color: "from-violet-500 to-purple-500",
       icon: User,
       image: "/assets/gallery/eve/Teen's Street.jpeg",
@@ -171,6 +268,7 @@ export default function EventsPage() {
       description:
         "Safe play area with rides, games, educational activities and entertainment for children",
       category: "Family",
+      group: "Food & Youth",
       color: "from-pink-500 to-rose-500",
       icon: Home,
       image: "/assets/gallery/eve/Children's Fun Zone.jpeg",
@@ -183,6 +281,7 @@ export default function EventsPage() {
       description:
         "Showcase of Sikkim's tourist destinations, travel packages and hospitality services",
       category: "Tourism",
+      group: "Trade & Stalls",
       color: "from-sky-500 to-blue-500",
       icon: Map,
       image:
@@ -196,6 +295,7 @@ export default function EventsPage() {
       description:
         "Information and services from various government departments and public schemes",
       category: "Public Service",
+      group: "Trade & Stalls",
       color: "from-indigo-500 to-blue-500",
       icon: Shield,
       image:
@@ -209,6 +309,7 @@ export default function EventsPage() {
       description:
         "Official festival merchandise, local handicrafts and souvenir shopping",
       category: "Shopping",
+      group: "Trade & Stalls",
       color: "from-emerald-500 to-teal-500",
       icon: ShoppingBag,
       image: "/assets/gallery/eve/Merchandise.jpeg",
@@ -221,434 +322,359 @@ export default function EventsPage() {
       description:
         "Traditional rural sports competitions, folk games and cultural sports activities",
       category: "Traditional Sports",
+      group: "Sports & Adventure",
       color: "from-orange-600 to-red-600",
       icon: Target,
       image: "/assets/gallery/eve/Rural Sports & Others.jpeg",
     },
   ];
 
+  const filterGroups = [
+    "All",
+    "Spiritual & Culture",
+    "Sports & Adventure",
+    "Trade & Stalls",
+    "Food & Youth",
+  ];
+
+  const filteredActivities = useMemo(() => {
+    if (selectedFilter === "All") return events;
+    return events.filter((evt) => evt.group === selectedFilter);
+  }, [selectedFilter]);
+
   const newFeatures = [
     "Enhanced Sandhya Aarti ceremony",
     "Upgraded football stadium facilities",
-    "Digital payment integration",
-    "Mobile app for festival navigation",
+    "Digital payment integration across stalls",
+    "Interactive festival grounds map & navigation",
     "Eco-friendly waste management",
-    "International cuisine stalls",
+    "Regional & Himalayan cuisine pavilions",
   ];
 
   return (
     <>
-      <Head>
-        <title>Events & Activities - Maghey Sankranti Mela</title>
-        <meta
-          name="description"
-          content="Explore all events and activities at Maghey Sankranti Mela. From cultural performances to adventure sports, spiritual ceremonies to food festivals. Join us at Jorethang Nayabazar, Sikkim from January 15-21."
-        />
-        <meta
-          name="keywords"
-          content="Maghey Sankranti events, festival activities, cultural performances, adventure sports, food festival, spiritual ceremonies, traditional arts, river rafting, paragliding, Sikkim events"
-        />
-        <meta
-          property="og:title"
-          content="Events & Activities - Maghey Sankranti Mela"
-        />
-        <meta
-          property="og:description"
-          content="Discover exciting events and activities at Sikkim's grandest cultural festival. Cultural performances, adventure sports, spiritual ceremonies and more."
-        />
-        <meta property="og:url" content="/events" />
-        <meta property="og:image" content="/og-events.jpg" />
-        <link rel="canonical" href="/events" />
-      </Head>
-      <main className="min-h-screen bg-linear-to-br from-background to-muted/20 pb-20 md:pb-0">
-        {/* Hero Section */}
-        <section className="relative py-20 px-4 bg-linear-to-r from-primary/10 to-secondary/10">
+      <main className="min-h-screen bg-gradient-to-b from-background via-muted/15 to-background pb-28 md:pb-16">
+        {/* Hero Header */}
+        <section className="relative pt-10 pb-8 sm:py-16 px-4 bg-gradient-to-br from-amber-500/12 via-orange-500/6 to-emerald-500/10 border-b border-border/60">
           <div className="container mx-auto max-w-6xl">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8 }}
-              className="text-center"
+              transition={{ duration: 0.6 }}
+              className="text-center max-w-3xl mx-auto"
             >
-              <h1 className="text-4xl md:text-6xl font-bold text-foreground mb-6 font-playfair">
-                🎪 16 MAJOR ACTIVITIES & ATTRACTIONS
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-card/90 border border-border text-xs font-semibold text-primary mb-4">
+                <Calendar className="h-3.5 w-3.5" />
+                <span>Seven Days · 16 Major Festival Attractions</span>
+              </div>
+              <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold text-foreground mb-4 font-playfair tracking-tight">
+                Events &amp; Activities
               </h1>
-              <p className="text-xl text-muted-foreground max-w-3xl mx-auto mb-8">
-                Experience all 16 featured events & programs - Seven days of
-                spiritual, cultural, and commercial celebrations at Maghey
-                Sankranti Mela
+              <p className="text-sm sm:text-base md:text-lg text-muted-foreground leading-relaxed mb-6">
+                Experience 16 signature festival attractions alongside live
+                stage concerts, sports, spiritual ceremonies, and exhibitions at
+                Maghey Sankranti Mela.
               </p>
 
-              <div className="flex flex-wrap justify-center gap-4 text-sm">
-                <div className="flex items-center gap-2 px-4 py-2 bg-card rounded-full border">
-                  <Calendar className="h-4 w-4 text-primary" />
-                  <span>15-21 January</span>
-                </div>
-                <div className="flex items-center gap-2 px-4 py-2 bg-card rounded-full border">
-                  <MapPin className="h-4 w-4 text-secondary" />
+              <div className="flex flex-wrap justify-center gap-2.5 text-xs sm:text-sm">
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-card rounded-full border border-border">
+                  <Calendar className="h-3.5 w-3.5 text-primary" />
+                  <span>15–21 January</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-card rounded-full border border-border">
+                  <MapPin className="h-3.5 w-3.5 text-emerald-600" />
                   <span>Jorethang, Nayabazar</span>
-                </div>
-                <div className="flex items-center gap-2 px-4 py-2 bg-card rounded-full border">
-                  <Users className="h-4 w-4 text-accent" />
+                </span>
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-card rounded-full border border-border">
+                  <Users className="h-3.5 w-3.5 text-amber-600" />
                   <span>200,000+ Expected Visitors</span>
-                </div>
+                </span>
               </div>
             </motion.div>
           </div>
         </section>
 
-        {/* Upcoming Events Section */}
+        {/* Live Upcoming & Past Events Carousel */}
         <UpcomingEvents />
 
-        {/* Zone Map Banner */}
-        <section className="py-16 px-4 bg-muted/5">
-          <div className="container mx-auto max-w-6xl">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="text-center mb-12"
-            >
-              <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4 font-playfair">
-                PROPOSED ZONE MAPPING
+        {/* Proposed Zone Mapping */}
+        <section className="py-10 sm:py-16 px-4 bg-muted/20 border-y border-border/50">
+          <div className="container mx-auto max-w-6xl space-y-8">
+            <div className="text-center space-y-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/12 border border-amber-500/25 text-amber-800 dark:text-amber-300 text-xs font-semibold">
+                <Compass className="h-3.5 w-3.5" />
+                <span>Ground Layout &amp; Venues</span>
+              </div>
+              <h2 className="text-2xl sm:text-4xl font-bold text-foreground font-playfair">
+                Proposed Zone Mapping · Jorethang–Nayabazar
               </h2>
-              <h3 className="text-xl md:text-2xl font-medium text-muted-foreground">
-                JORETHANG – NAYABAZAR
-                <br />
-                MAGHEY MELA
+              <div className="pt-2">
+                <Link href="/map">
+                  <Button className="rounded-full bg-gradient-to-r from-amber-600 to-orange-600 text-white font-semibold gap-2">
+                    <Compass className="h-4 w-4" />
+                    <span>Open Live Interactive Map</span>
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            <div className="bg-card rounded-2xl border border-border shadow-md overflow-hidden">
+              <img
+                src="/assets/zone-map/ZONEMAPPINGIMAGE.jpg"
+                alt="Zone Mapping for Maghey Mela"
+                className="w-full h-auto object-cover"
+              />
+            </div>
+
+            {/* Major Location Labels */}
+            <div className="bg-card rounded-2xl border border-border p-5 sm:p-6">
+              <h3 className="text-sm sm:text-base font-bold uppercase tracking-wider text-muted-foreground mb-4">
+                Major Location Labels
               </h3>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
-              className="bg-card rounded-2xl border border-border shadow-lg overflow-hidden mb-12"
-            >
-              <div className="relative">
-                <img
-                  src="/assets/zone-map/ZONEMAPPINGIMAGE.jpg"
-                  alt="Zone Mapping for Maghey Mela"
-                  className="w-full h-auto object-cover"
-                />
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs sm:text-sm">
+                {[
+                  "Akar Bridge",
+                  "Jorethang",
+                  "Green Park",
+                  "River Rangeet",
+                  "Sikkim",
+                  "West Bengal",
+                  "General Parking",
+                  "Parking Akaray",
+                ].map((lbl) => (
+                  <span
+                    key={lbl}
+                    className="px-3 py-2 rounded-xl bg-muted/45 border border-border/60 text-foreground font-medium"
+                  >
+                    {lbl}
+                  </span>
+                ))}
               </div>
-            </motion.div>
+            </div>
 
-            {/* Major Location Labels - Full Width */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.6 }}
-              className="bg-card rounded-xl border border-border p-6 mb-8"
-            >
-              <h5 className="text-lg font-semibold text-foreground mb-4">
-                MAJOR LOCATION LABELS (as seen on map)
-              </h5>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-                <span className="text-muted-foreground">• Akar Bridge</span>
-                <span className="text-muted-foreground">• Jorethang</span>
-                <span className="text-muted-foreground">• Green Park</span>
-                <span className="text-muted-foreground">• River Rangeet</span>
-                <span className="text-muted-foreground">• Sikkim</span>
-                <span className="text-muted-foreground">• West Bengal</span>
-                <span className="text-muted-foreground">• General Parking</span>
-                <span className="text-muted-foreground">• Parking Akaray</span>
+            {/* Responsive Legend Cards (Mobile) + Table (sm+) */}
+            <div className="bg-card rounded-2xl border border-border p-5 sm:p-6 space-y-4">
+              <div>
+                <h3 className="text-base sm:text-lg font-bold font-playfair text-foreground">
+                  Zone Legend — Proposed Events &amp; Venues
+                </h3>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Zone numbers correspond directly to the layout map above.
+                </p>
               </div>
-            </motion.div>
 
-            {/* Legend - Full Width */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.8 }}
-              className="bg-card rounded-xl border border-border p-6 mb-8"
-            >
-              <h5 className="text-lg font-semibold text-foreground mb-4">
-                LEGEND
-              </h5>
-              <h6 className="text-md font-medium text-primary mb-3">
-                PROPOSED EVENTS & VENUES
-              </h6>
-              <div className="overflow-x-auto">
+              {/* Mobile card list */}
+              <div className="grid grid-cols-1 gap-2.5 sm:hidden">
+                {ZONE_LEGEND.map((row) => (
+                  <div
+                    key={row.no}
+                    className="rounded-xl border border-border/70 bg-muted/25 p-3 space-y-1"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span className="inline-flex items-center justify-center h-6 w-6 rounded-full bg-primary/15 text-primary text-xs font-bold shrink-0">
+                        {row.no}
+                      </span>
+                      <span className="text-xs font-bold text-foreground">
+                        {row.event}
+                      </span>
+                    </div>
+                    <div className="text-xs text-muted-foreground pl-8">
+                      Venue: {row.venue}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop/Tablet table */}
+              <div className="hidden sm:block overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-border">
-                      <th className="text-left py-2 font-medium">SL. NO</th>
-                      <th className="text-left py-2 font-medium">
-                        PROPOSED EVENTS
+                    <tr className="border-b border-border text-muted-foreground">
+                      <th className="text-left py-2.5 font-semibold w-16">
+                        Sl. No
                       </th>
-                      <th className="text-left py-2 font-medium">VENUE</th>
+                      <th className="text-left py-2.5 font-semibold">
+                        Proposed Events
+                      </th>
+                      <th className="text-left py-2.5 font-semibold">Venue</th>
                     </tr>
                   </thead>
                   <tbody>
-                    <tr className="border-b border-border/50">
-                      <td className="py-2">1</td>
-                      <td className="py-2">
-                        Sports / Cultural / Official Events
-                      </td>
-                      <td className="py-2">Football Ground</td>
-                    </tr>
-                    <tr className="border-b border-border/50">
-                      <td className="py-2">2</td>
-                      <td className="py-2">Parking (General & VIP)</td>
-                      <td className="py-2">Khola Bagar / School Ground</td>
-                    </tr>
-                    <tr className="border-b border-border/50">
-                      <td className="py-2">3</td>
-                      <td className="py-2">
-                        Entertainment Zone (Mega Mela, Tambola, Circus, Mini
-                        Goal etc.)
-                      </td>
-                      <td className="py-2">Nayabazar Bagar, Soreng Stand</td>
-                    </tr>
-                    <tr className="border-b border-border/50">
-                      <td className="py-2">4</td>
-                      <td className="py-2">Expo Events / Exhibition</td>
-                      <td className="py-2">
-                        Van Stand, Truck Stand, Middle Lane
-                      </td>
-                    </tr>
-                    <tr className="border-b border-border/50">
-                      <td className="py-2">5</td>
-                      <td className="py-2">Traditional Stalls</td>
-                      <td className="py-2">Old Truck Stand</td>
-                    </tr>
-                    <tr className="border-b border-border/50">
-                      <td className="py-2">6</td>
-                      <td className="py-2">Saras Mela</td>
-                      <td className="py-2">S.N.T Complex</td>
-                    </tr>
-                    <tr className="border-b border-border/50">
-                      <td className="py-2">7</td>
-                      <td className="py-2">Bangay Bazaar</td>
-                      <td className="py-2">Volley Ball Ground</td>
-                    </tr>
-                    <tr className="border-b border-border/50">
-                      <td className="py-2">8</td>
-                      <td className="py-2">Teen Street / Art Exhibition</td>
-                      <td className="py-2">Middle Lane</td>
-                    </tr>
-                    <tr className="border-b border-border/50">
-                      <td className="py-2">9</td>
-                      <td className="py-2">J.B / Hawkers / Manihaari Shops</td>
-                      <td className="py-2">
-                        Circular Road, 1st Lane, 3rd Lane
-                      </td>
-                    </tr>
-                    <tr className="border-b border-border/50">
-                      <td className="py-2">10</td>
-                      <td className="py-2">
-                        IPR Exhibition / Departmental Stalls
-                      </td>
-                      <td className="py-2">Green Park</td>
-                    </tr>
-                    <tr className="border-b border-border/50">
-                      <td className="py-2">11</td>
-                      <td className="py-2">
-                        Organic Market (Oranges & Local Kiwis)
-                      </td>
-                      <td className="py-2">
-                        Near Forest Check Post, Nayabazar
-                      </td>
-                    </tr>
-                    <tr className="border-b border-border/50">
-                      <td className="py-2">12</td>
-                      <td className="py-2">Local Hotels / Fast Food</td>
-                      <td className="py-2">
-                        Soreng Stand, Gangtok Stand & Selective Areas
-                      </td>
-                    </tr>
-                    <tr>
-                      <td className="py-2">13</td>
-                      <td className="py-2">
-                        Welcome Gates, Information Kiosks, Help Desks
-                      </td>
-                      <td className="py-2">
-                        Nayabazar, Namgyal Hotel, RDD Office
-                      </td>
-                    </tr>
+                    {ZONE_LEGEND.map((row) => (
+                      <tr
+                        key={row.no}
+                        className="border-b last:border-b-0 border-border/50"
+                      >
+                        <td className="py-2.5 font-semibold text-primary">
+                          {row.no}
+                        </td>
+                        <td className="py-2.5 text-foreground">{row.event}</td>
+                        <td className="py-2.5 text-muted-foreground">
+                          {row.venue}
+                        </td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
-            </motion.div>
+            </div>
 
             {/* Color-Coded Zones */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 1.0 }}
-              className="mt-8 bg-card rounded-xl border border-border p-6"
-            >
-              <h5 className="text-lg font-semibold text-foreground mb-4">
-                COLOR-CODED ZONES (as per numbering on map)
-              </h5>
-              <div className="grid md:grid-cols-2 gap-4 text-sm">
-                <div className="flex items-center gap-3">
-                  <div className="w-4 h-4 rounded bg-orange-500"></div>
-                  <span>1 (Orange) – Main Event / Cultural Zone</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-4 h-4 rounded bg-blue-500"></div>
-                  <span>2 (Blue) – General & VIP Parking Areas</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-4 h-4 rounded bg-purple-500"></div>
-                  <span>3 (Purple) – Entertainment / Mela Zone</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-4 h-4 rounded bg-green-300"></div>
-                  <span>4 (Light Green) – Exhibition & Expo</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-4 h-4 rounded bg-yellow-500"></div>
-                  <span>5 (Yellow) – Traditional Sales</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-4 h-4 rounded bg-cyan-500"></div>
-                  <span>6 (Cyan) – Saras Mela</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <div className="w-4 h-4 rounded bg-yellow-600"></div>
-                  <span>7 (Dark Yellow) – Bangay Bazaar</span>
-                </div>
-                <div className="col-span-full text-center mt-4 text-muted-foreground">
-                  8–13 – Supporting activities, stalls, access, help & info
-                  zones
-                </div>
-              </div>
-            </motion.div>
-          </div>
-        </section>
-
-        {/* Events Grid */}
-        <section className="py-16 px-4">
-          <div className="container mx-auto max-w-6xl">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-            >
-              <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-foreground">
-                Featured Events & Programs
-              </h2>
-
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {events.map((event, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.6, delay: 0.1 * index }}
-                    className="group relative overflow-hidden rounded-2xl bg-card border border-border hover:shadow-xl transition-all duration-300"
-                  >
-                    <div
-                      className={`absolute top-0 left-0 right-0 h-1 bg-linear-to-r ${event.color}`}
+            <div className="bg-card rounded-2xl border border-border p-5 sm:p-6">
+              <h3 className="text-sm sm:text-base font-bold uppercase tracking-wider text-muted-foreground mb-4">
+                Color-Coded Zones
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs sm:text-sm">
+                {COLOR_ZONES.map((z) => (
+                  <div key={z.label} className="flex items-center gap-3">
+                    <span
+                      className={`w-4 h-4 rounded-sm shrink-0 ${z.color}`}
                     />
-
-                    <div className="relative aspect-square overflow-hidden">
-                      <Image
-                        src={event.image}
-                        alt={event.title}
-                        fill
-                        className="object-contain"
-                      />
-                    </div>
-
-                    <div className="p-6">
-                      <div className="mb-4">
-                        <span
-                          className={`inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-linear-to-r ${event.color} text-white`}
-                        >
-                          <event.icon className="h-3 w-3" />
-                          {event.category}
-                        </span>
-                      </div>
-
-                      <h3 className="text-xl font-bold mb-3 text-foreground group-hover:text-primary transition-colors">
-                        {event.title}
-                      </h3>
-
-                      <p className="text-muted-foreground mb-4 text-sm leading-relaxed">
-                        {event.description}
-                      </p>
-
-                      <div className="space-y-2 text-sm">
-                        <div className="flex items-center gap-2 text-muted-foreground">
-                          <Calendar className="h-4 w-4" />
-                          <span>{event.date}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-muted-foreground">
-                          <Clock className="h-4 w-4" />
-                          <span>{event.time}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-muted-foreground">
-                          <MapPin className="h-4 w-4" />
-                          <span>{event.location}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </motion.div>
+                    <span className="text-foreground">{z.label}</span>
+                  </div>
                 ))}
               </div>
-            </motion.div>
+              <p className="mt-4 pt-3 border-t border-border/60 text-xs text-muted-foreground">
+                Zones 8–13 cover supporting activities, stalls, access routes,
+                help desks &amp; visitor info kiosks.
+              </p>
+            </div>
           </div>
         </section>
 
-        {/* New Features */}
-        <section className="py-16 px-4 bg-muted/10">
-          <div className="container mx-auto max-w-4xl">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.4 }}
-            >
-              <h2 className="text-3xl md:text-4xl font-bold text-center mb-12 text-foreground">
-                🎉 New Features & Enhancements
+        {/* 16 Featured Attractions Grid with Category Filter */}
+        <section className="py-10 sm:py-16 px-4">
+          <div className="container mx-auto max-w-6xl space-y-6">
+            <div className="text-center space-y-3">
+              <h2 className="text-2xl sm:text-4xl font-bold text-foreground font-playfair">
+                16 Major Attractions &amp; Programs
               </h2>
+              <div className="flex items-center sm:justify-center gap-2 overflow-x-auto no-scrollbar sm:flex-wrap pb-1">
+                {filterGroups.map((group) => {
+                  const active = selectedFilter === group;
+                  return (
+                    <button
+                      key={group}
+                      type="button"
+                      onClick={() => setSelectedFilter(group)}
+                      className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium border whitespace-nowrap shrink-0 transition-colors touch-manipulation ${
+                        active
+                          ? "bg-primary text-primary-foreground border-primary shadow-2xs"
+                          : "bg-card text-muted-foreground border-border hover:text-foreground"
+                      }`}
+                    >
+                      {group}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
 
-              <div className="grid md:grid-cols-2 gap-6">
-                {newFeatures.map((feature, index) => (
-                  <motion.div
-                    key={index}
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ duration: 0.6, delay: 0.1 * index }}
-                    className="flex items-center gap-4 p-4 rounded-xl bg-card border border-border hover:shadow-md transition-all duration-300"
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+              {filteredActivities.map((event) => (
+                <div
+                  key={event.title}
+                  className="group relative overflow-hidden rounded-2xl bg-card border border-border/80 hover:border-amber-500/40 hover:shadow-xl transition-all duration-300 flex flex-col"
+                >
+                  <div
+                    className={`h-1.5 w-full bg-gradient-to-r ${event.color}`}
+                  />
+
+                  <div className="relative aspect-[4/3] overflow-hidden bg-muted/40">
+                    <Image
+                      src={event.image}
+                      alt={event.title}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      className="object-contain p-2 group-hover:scale-105 transition-transform duration-500"
+                    />
+                  </div>
+
+                  <div className="p-5 flex-1 flex flex-col gap-3">
+                    <span
+                      className={`w-fit inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-gradient-to-r ${event.color} text-white`}
+                    >
+                      <event.icon className="h-3 w-3" />
+                      {event.category}
+                    </span>
+
+                    <h3 className="text-lg sm:text-xl font-bold font-playfair text-foreground group-hover:text-primary transition-colors">
+                      {event.title}
+                    </h3>
+
+                    <p className="text-muted-foreground text-xs sm:text-sm leading-relaxed flex-1">
+                      {event.description}
+                    </p>
+
+                    <div className="space-y-1.5 pt-3 border-t border-border/60 text-xs text-muted-foreground">
+                      <div className="flex items-center gap-2">
+                        <Calendar className="h-3.5 w-3.5 text-primary shrink-0" />
+                        <span>{event.date}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Clock className="h-3.5 w-3.5 text-primary shrink-0" />
+                        <span>{event.time}</span>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <MapPin className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                        <span>{event.location}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* New Features & CTA */}
+        <section className="py-8 sm:py-12 px-4">
+          <div className="container mx-auto max-w-4xl space-y-8">
+            <div className="rounded-2xl bg-card border border-border p-5 sm:p-8 space-y-5">
+              <h2 className="text-xl sm:text-3xl font-bold font-playfair text-center text-foreground">
+                Key Enhancements &amp; Visitor Facilities
+              </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                {newFeatures.map((feature) => (
+                  <div
+                    key={feature}
+                    className="flex items-center gap-3 p-3.5 rounded-xl bg-muted/35 border border-border/60"
                   >
-                    <div className="w-2 h-2 rounded-full bg-linear-to-r from-primary to-secondary" />
-                    <span className="text-foreground font-medium">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span className="text-xs sm:text-sm text-foreground font-medium">
                       {feature}
                     </span>
-                  </motion.div>
+                  </div>
                 ))}
               </div>
-            </motion.div>
-          </div>
-        </section>
+            </div>
 
-        {/* Call to Action */}
-        <section className="py-16 px-4">
-          <div className="container mx-auto max-w-3xl text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.6 }}
-              className="p-8 rounded-2xl bg-linear-to-r from-primary/10 via-secondary/10 to-accent/10 border border-border"
-            >
-              <h2 className="text-2xl md:text-3xl font-bold mb-4 text-foreground">
+            <div className="p-6 sm:p-8 rounded-2xl bg-gradient-to-br from-amber-500/10 via-card to-emerald-500/10 border border-border text-center space-y-4">
+              <h2 className="text-xl sm:text-3xl font-bold font-playfair text-foreground">
                 Join the Celebration!
               </h2>
-              <p className="text-muted-foreground mb-6">
-                Experience the grandest cultural confluence of Northeast India.
-                Seven days of tradition, spirituality, and modern celebration
-                await you.
+              <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto leading-relaxed">
+                Experience the grandest cultural confluence of Sikkim. Seven
+                days of tradition, spirituality, music, and adventure await at
+                Jorethang Nayabazar.
               </p>
-              <div className="text-lg font-semibold text-primary">
-                📧 Contact: contact@magheymela.in <br />
-                📞 Phone: +91 6296 796 429 <br />
-                🌐 Website: www.magheymela.com
+              <div className="flex flex-wrap justify-center gap-2.5 text-xs sm:text-sm">
+                <a
+                  href="tel:+916296796429"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary text-primary-foreground font-semibold"
+                >
+                  <Phone className="h-3.5 w-3.5" />
+                  <span>+91 6296 796 429</span>
+                </a>
+                <a
+                  href="mailto:contact@magheymela.in"
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-card border border-border font-medium"
+                >
+                  <Mail className="h-3.5 w-3.5 text-primary" />
+                  <span>contact@magheymela.in</span>
+                </a>
               </div>
-            </motion.div>
+            </div>
           </div>
         </section>
       </main>

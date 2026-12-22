@@ -891,14 +891,14 @@ export default function FestivalMap({
       className={`relative w-full overflow-hidden rounded-xl border border-amber-200/90 shadow-sm bg-amber-50/40 ${className}`}
       style={{
         height,
-        minHeight: height === "100%" ? "450px" : height,
+        minHeight: height === "100%" ? "260px" : height,
       }}
     >
       {/* Map Container */}
       <div
         ref={mapContainerRef}
         className="h-full w-full z-0"
-        style={{ minHeight: height === "100%" ? "450px" : height }}
+        style={{ minHeight: height === "100%" ? "260px" : height }}
       />
 
       {/* Floating Controls Bar */}
@@ -1068,7 +1068,7 @@ export default function FestivalMap({
 
       {/* Geolocation Notice Banner */}
       {locationNotice && (
-        <div className="absolute top-3 left-3 right-14 md:right-auto md:max-w-md z-20 bg-amber-950/90 text-white text-xs px-3 py-2 rounded-xl shadow-lg flex items-center justify-between gap-2 backdrop-blur-md border border-amber-500/40">
+        <div className="absolute top-14 lg:top-3 left-3 right-3 sm:right-28 md:right-auto md:max-w-md z-20 bg-amber-950/90 text-white text-xs px-3 py-2 rounded-xl shadow-lg flex items-center justify-between gap-2 backdrop-blur-md border border-amber-500/40">
           <div className="flex items-center gap-1.5 min-w-0">
             <Info className="h-3.5 w-3.5 text-amber-400 shrink-0" />
             <span className="text-[11px] leading-snug">{locationNotice}</span>
@@ -1085,7 +1085,7 @@ export default function FestivalMap({
 
       {/* Geolocation Error Alert */}
       {locationError && (
-        <div className="absolute top-3 left-3 right-14 md:right-auto md:max-w-sm z-20 bg-red-900/90 text-white text-xs px-3 py-2 rounded-lg shadow-lg flex items-center justify-between gap-2 backdrop-blur-sm">
+        <div className="absolute top-14 lg:top-3 left-3 right-3 sm:right-28 md:right-auto md:max-w-sm z-20 bg-red-900/90 text-white text-xs px-3 py-2 rounded-lg shadow-lg flex items-center justify-between gap-2 backdrop-blur-sm">
           <span>{locationError}</span>
           <button
             type="button"

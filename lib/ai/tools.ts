@@ -1,6 +1,11 @@
 import { prisma } from "@/lib/prisma";
 import { VENUES, findVenueById, searchVenues, getDirectionsPreview, VenueData } from "@/lib/venues-data";
-import { ALL_ACCOMMODATIONS, HOMESTAYS, Homestay } from "@/lib/homestays-data";
+import {
+  ALL_ACCOMMODATIONS,
+  AccommodationArea,
+  HOMESTAYS,
+  Homestay,
+} from "@/lib/homestays-data";
 import festivalActivitiesRaw from "@/lib/festival-activities.json";
 
 export interface NormalizedEvent {
@@ -550,32 +555,95 @@ export const AITools = {
   },
 
   /**
-   * Homestays & Stays: Search accommodations by name, address, or amenities.
+   * Homestays & Stays: Fetch live DB accommodations with fallback to static data.
+   */
+  async getAllAccommodations(): Promise<Homestay[]> {
+    try {
+      const rows = await prisma.accommodation.findMany({
+        orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      });
+      if (rows.length > 0) {
+        return rows.map((r, idx) => ({
+          id: r.sortOrder || idx + 1,
+          slug: r.slug,
+          name: r.name,
+          address: r.address,
+          area: (r.area as AccommodationArea | null) || undefined,
+          rooms: r.rooms,
+          roomCount: r.roomCount,
+          contactName: r.contactName || undefined,
+          contact: r.contact,
+          type: r.type === "homestay" ? "homestay" : "hotel",
+          description: r.description,
+          amenities: r.amenities,
+          remarks: r.remarks || undefined,
+          highlights: r.highlights,
+          stayGuidance: r.stayGuidance || undefined,
+        }));
+      }
+    } catch {
+      // Fallback safely to bundled canonical list
+    }
+    return ALL_ACCOMMODATIONS;
+  },
+
+  /**
+   * Homestays & Stays: Search accommodations by name, address, area, contactName, or amenities.
    * Set fallbackToFeatured=false when checking general/unknown queries to avoid false matches!
    */
-  searchHomestays(query: string, limit: number = 4, fallbackToFeatured: boolean = true): Homestay[] {
+  async searchHomestays(
+    query: string,
+    limit: number = 4,
+    fallbackToFeatured: boolean = true
+  ): Promise<Homestay[]> {
+    const all = await this.getAllAccommodations();
+    const homestaysOnly = all.filter((item) => item.type === "homestay");
     const q = query.toLowerCase().trim();
-    if (!q) return fallbackToFeatured ? HOMESTAYS.slice(0, limit) : [];
-
-    const keywords = extractSearchKeywords(q, [
-      "stay", "stays", "staying", "homestay", "homestays", "hotel", "hotels",
-      "accommodation", "place", "places", "room", "rooms", "cottage", "cottages",
-      "रुकने", "ठहरने", "होटल", "होमस्टे", "कमरा", "rukna", "rukne", "theharne"
-    ]);
-
-    if (keywords.length === 0) {
-      return fallbackToFeatured ? HOMESTAYS.slice(0, limit) : [];
+    if (!q) {
+      return fallbackToFeatured
+        ? (homestaysOnly.length > 0 ? homestaysOnly : HOMESTAYS).slice(0, limit)
+        : [];
     }
 
-    const matches = ALL_ACCOMMODATIONS.filter((item) => {
-      const text = `${item.name} ${item.address} ${item.description} ${item.amenities.join(" ")}`.toLowerCase();
+    const keywords = extractSearchKeywords(q, [
+      "stay", "stays", "staying", "homestay", "homestays", "hotel", "hotels", "lodge", "lodges",
+      "accommodation", "place", "places", "room", "rooms", "cottage", "cottages", "retreat",
+      "रुकने", "ठहरने", "होटल", "होमस्टे", "कमरा", "लॉज", "rukna", "rukne", "theharne"
+    ]);
+
+    const wantsHotel = /\b(hotel|hotels|lodge|lodges|retreat|होटल|लॉज)\b/i.test(q);
+    const wantsHomestay = /\b(homestay|homestays|cottage|cottages|होमस्टे)\b/i.test(q);
+
+    if (keywords.length === 0) {
+      if (!fallbackToFeatured) return [];
+      if (wantsHotel && !wantsHomestay) {
+        return all.filter((item) => item.type === "hotel").slice(0, limit);
+      }
+      return all.slice(0, limit);
+    }
+
+    const matches = all.filter((item) => {
+      const text = `${item.name} ${item.address} ${item.area || ""} ${item.contactName || ""} ${item.description} ${item.amenities.join(" ")}`.toLowerCase();
       return keywords.some((kw) => text.includes(kw));
     });
 
     if (matches.length > 0) {
+      if (wantsHotel && !wantsHomestay) {
+        const hotelMatches = matches.filter((m) => m.type === "hotel");
+        if (hotelMatches.length > 0) return hotelMatches.slice(0, limit);
+      }
+      if (wantsHomestay && !wantsHotel) {
+        const hsMatches = matches.filter((m) => m.type === "homestay");
+        if (hsMatches.length > 0) return hsMatches.slice(0, limit);
+      }
       return matches.slice(0, limit);
     }
-    return fallbackToFeatured ? HOMESTAYS.slice(0, limit) : [];
+
+    if (!fallbackToFeatured) return [];
+    if (wantsHotel && !wantsHomestay) {
+      return all.filter((item) => item.type === "hotel").slice(0, limit);
+    }
+    return all.slice(0, limit);
   },
 
   /**
@@ -595,14 +663,14 @@ export const AITools = {
     venues: VenueData[];
     homestays: Homestay[];
   }> {
-    const [events, blogs, news] = await Promise.all([
+    const [events, blogs, news, homestays] = await Promise.all([
       this.searchEvents({ query }),
       this.searchBlogs(query, 2),
       this.searchNews(query, 2),
+      this.searchHomestays(query, 2, false),
     ]);
 
     const venues = this.searchVenues(query);
-    const homestays = this.searchHomestays(query, 2, false);
 
     return {
       events,

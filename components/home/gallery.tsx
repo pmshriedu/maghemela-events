@@ -3,58 +3,67 @@
 import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { useState, useEffect } from "react";
-import { ChevronLeft, ChevronRight, X, ZoomIn, History, Filter } from "lucide-react";
+import { useState, useEffect, useCallback } from "react";
+import {
+  Camera,
+  ChevronLeft,
+  ChevronRight,
+  Filter,
+  History,
+  X,
+  ZoomIn,
+} from "lucide-react";
 
 export interface GalleryPhoto {
   src: string;
   alt: string;
-  category: "Cultural" | "Community" | "Sports" | "Haat & Stalls" | "Entertainment";
+  category:
+    | "Cultural"
+    | "Community"
+    | "Sports"
+    | "Haat & Stalls"
+    | "Entertainment";
   period: "latest" | "past";
   periodLabel: string;
+  isPoster?: boolean;
 }
 
 const galleryPhotos: GalleryPhoto[] = [
-  // 1. Latest Additions (New Year 2027 Edition)
+  // 1. Latest Additions
+  {
+    src: "/magheimages/2027/1827ba85-d75d-4224-932f-3091a16f2677.JPG",
+    alt: "Maghey Sankranti Mela — Save The Dates Poster (English)",
+    category: "Community",
+    period: "latest",
+    periodLabel: "Latest",
+    isPoster: true,
+  },
+  {
+    src: "/magheimages/2027/e10d9fd0-a349-4b4c-bcc8-4b68e217192f.JPG",
+    alt: "Maghey Sankranti Mela — Official Festival Poster (Nepali)",
+    category: "Cultural",
+    period: "latest",
+    periodLabel: "Latest",
+    isPoster: true,
+  },
   {
     src: "/assets/gallery/banner gallery/bn0gallery1.jpeg",
-    alt: "Maghey Sankranti Mela 2027 Festival Gateway & Welcome Arch",
+    alt: "Maghey Sankranti Mela Festival Gateway & Welcome Arch",
     category: "Community",
     period: "latest",
     periodLabel: "Latest",
   },
   {
     src: "/assets/gallery/logo launching.jpg",
-    alt: "72nd Maghey Sankranti Mela 2027 Official Logo Launch Ceremony",
+    alt: "Maghey Sankranti Mela Official Logo Launch Ceremony",
     category: "Cultural",
-    period: "latest",
-    periodLabel: "Latest",
-  },
-  {
-    src: "/assets/gallery/banner gallery/bn0gallery12.jpeg",
-    alt: "Nayabazar Mela Ground & Rangeet River Confluence Banners",
-    category: "Community",
     period: "latest",
     periodLabel: "Latest",
   },
   {
     src: "/assets/gallery/banner gallery/bn0gallery123.jpeg",
-    alt: "Nayabazar Main Stage & Headliner Concert Production Setup",
+    alt: "Nayabazar Main Stage & Concert Production Setup",
     category: "Entertainment",
-    period: "latest",
-    periodLabel: "Latest",
-  },
-  {
-    src: "/assets/gallery/banner gallery/bn0gallerynew1.jpeg",
-    alt: "Indigenous Heritage Pavilion & Ethnic Exhibition Galleries",
-    category: "Cultural",
-    period: "latest",
-    periodLabel: "Latest",
-  },
-  {
-    src: "/assets/gallery/banner gallery/bn0gallerynew2.jpeg",
-    alt: "SARAS National Rural Artisans & Traditional Crafts Stalls",
-    category: "Haat & Stalls",
     period: "latest",
     periodLabel: "Latest",
   },
@@ -66,76 +75,111 @@ const galleryPhotos: GalleryPhoto[] = [
     periodLabel: "Latest",
   },
 
-  // 2. Past Celebrations Archive (2026 and earlier)
+  // 2. Past Celebrations Archive
   {
-    src: "/assets/gallery/culture.jpg",
-    alt: "Traditional Himalayan Folk Dance Performance",
-    category: "Cultural",
-    period: "past",
-    periodLabel: "Past Celebration",
-  },
-  {
-    src: "/assets/gallery/crowd 1.jpg",
-    alt: "Festival Crowd Gathering at Jorethang Nayabazar",
+    src: "/magheimages/2025/DSC00032.jpg",
+    alt: "Maghey Sankranti Mela — Opening Celebrations at Jorethang",
     category: "Community",
     period: "past",
-    periodLabel: "Past Celebration",
+    periodLabel: "Past",
   },
   {
-    src: "/assets/gallery/gurung dance.jpg",
-    alt: "Indigenous Gurung Community Cultural Dance Showcase",
+    src: "/magheimages/2025/DSC00322.jpg",
+    alt: "Maghey Sankranti Mela — Cultural Gathering & Stage Moments",
     category: "Cultural",
     period: "past",
-    periodLabel: "Past Celebration",
+    periodLabel: "Past",
+  },
+  {
+    src: "/magheimages/2025/DSC03477.jpg",
+    alt: "Maghey Sankranti Mela — Traditional Stage Showcase",
+    category: "Cultural",
+    period: "past",
+    periodLabel: "Past",
+  },
+  {
+    src: "/magheimages/2025/DSC03478.jpg",
+    alt: "Maghey Sankranti Mela — Folk Ensemble & Festivities",
+    category: "Cultural",
+    period: "past",
+    periodLabel: "Past",
+  },
+  {
+    src: "/magheimages/2025/DSC04604.jpg",
+    alt: "Maghey Sankranti Mela — Visitor Crowd & Bazaar Vibe",
+    category: "Community",
+    period: "past",
+    periodLabel: "Past",
+  },
+  {
+    src: "/magheimages/2025/DSC04627.jpg",
+    alt: "Maghey Sankranti Mela — Artisan Pavilions & Local Stalls",
+    category: "Haat & Stalls",
+    period: "past",
+    periodLabel: "Past",
+  },
+  {
+    src: "/magheimages/2025/DSC04637.jpg",
+    alt: "Maghey Sankranti Mela — Cultural Dance & Heritage Costumes",
+    category: "Cultural",
+    period: "past",
+    periodLabel: "Past",
+  },
+  {
+    src: "/magheimages/2025/DSC04677.jpg",
+    alt: "Maghey Sankranti Mela — Fairground & Community Celebration",
+    category: "Entertainment",
+    period: "past",
+    periodLabel: "Past",
+  },
+  {
+    src: "/magheimages/2025/DSC04692.jpg",
+    alt: "Maghey Sankranti Mela — Exhibition Stalls & Local Produce",
+    category: "Haat & Stalls",
+    period: "past",
+    periodLabel: "Past",
+  },
+  {
+    src: "/magheimages/2025/DSC04776.jpg",
+    alt: "Maghey Sankranti Mela — Cultural Performances & Crowd Joy",
+    category: "Entertainment",
+    period: "past",
+    periodLabel: "Past",
+  },
+  {
+    src: "/magheimages/2025/DSC04781.jpg",
+    alt: "Maghey Sankranti Mela — Evening Stage & Riverfront Gatherings",
+    category: "Community",
+    period: "past",
+    periodLabel: "Past",
+  },
+  {
+    src: "/magheimages/2025/DSC04792.jpg",
+    alt: "Maghey Sankranti Mela — Grand Festival Finale Moments",
+    category: "Cultural",
+    period: "past",
+    periodLabel: "Past",
   },
   {
     src: "/assets/gallery/sports.jpg",
     alt: "11th All India Chief Minister's Gold Cup Football Match",
     category: "Sports",
     period: "past",
-    periodLabel: "Past Celebration",
-  },
-  {
-    src: "/assets/gallery/giant wheel.jpg",
-    alt: "Carnival Giant Wheel Attraction & Fairground",
-    category: "Entertainment",
-    period: "past",
-    periodLabel: "Past Celebration",
+    periodLabel: "Past",
   },
   {
     src: "/assets/gallery/handicrafts.jpg",
     alt: "Traditional Sikkim Cane, Bamboo & Handloom Crafts",
     category: "Haat & Stalls",
     period: "past",
-    periodLabel: "Past Celebration",
-  },
-  {
-    src: "/assets/gallery/book stall.jpg",
-    alt: "Regional Literature Exhibition & Book Fair Stalls",
-    category: "Haat & Stalls",
-    period: "past",
-    periodLabel: "Past Celebration",
-  },
-  {
-    src: "/assets/gallery/Damphu.jpg",
-    alt: "Traditional Damphu Folk Music & Cultural Instruments",
-    category: "Cultural",
-    period: "past",
-    periodLabel: "Past Celebration",
-  },
-  {
-    src: "/assets/gallery/crowd 2.jpg",
-    alt: "Community Gathering & Riverbank Celebrations",
-    category: "Community",
-    period: "past",
-    periodLabel: "Past Celebration",
+    periodLabel: "Past",
   },
 ];
 
 const FILTERS = [
   { id: "all", label: "All Photos", icon: Filter },
   { id: "latest", label: "Latest" },
-  { id: "past", label: "Past Celebrations", icon: History },
+  { id: "past", label: "Past", icon: History },
   { id: "cultural", label: "Cultural & Heritage" },
   { id: "sports", label: "Sports & CM Gold Cup" },
   { id: "haat", label: "Haat, SARAS & Stalls" },
@@ -145,7 +189,9 @@ type FilterId = (typeof FILTERS)[number]["id"];
 
 export function Gallery() {
   const [activeFilter, setActiveFilter] = useState<FilterId>("all");
-  const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
+  const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(
+    null
+  );
 
   const filteredPhotos = galleryPhotos.filter((photo) => {
     if (activeFilter === "all") return true;
@@ -161,21 +207,24 @@ export function Gallery() {
     setSelectedPhotoIndex(index);
   };
 
-  const closeModal = () => {
+  const closeModal = useCallback(() => {
     setSelectedPhotoIndex(null);
-  };
+  }, []);
 
-  const nextImage = () => {
-    if (selectedPhotoIndex === null) return;
-    setSelectedPhotoIndex((selectedPhotoIndex + 1) % filteredPhotos.length);
-  };
+  const nextImage = useCallback(() => {
+    setSelectedPhotoIndex((prev) =>
+      prev === null ? null : (prev + 1) % filteredPhotos.length
+    );
+  }, [filteredPhotos.length]);
 
-  const prevImage = () => {
-    if (selectedPhotoIndex === null) return;
-    setSelectedPhotoIndex((selectedPhotoIndex - 1 + filteredPhotos.length) % filteredPhotos.length);
-  };
+  const prevImage = useCallback(() => {
+    setSelectedPhotoIndex((prev) =>
+      prev === null
+        ? null
+        : (prev - 1 + filteredPhotos.length) % filteredPhotos.length
+    );
+  }, [filteredPhotos.length]);
 
-  // Keyboard navigation for lightbox
   useEffect(() => {
     if (selectedPhotoIndex === null) return;
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -185,39 +234,42 @@ export function Gallery() {
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedPhotoIndex, filteredPhotos.length]);
+  }, [selectedPhotoIndex, closeModal, nextImage, prevImage]);
 
   return (
     <>
-      <section className="py-20 bg-background" id="gallery">
+      <section
+        className="py-14 sm:py-18 md:py-22 bg-gradient-to-b from-background via-muted/20 to-background"
+        id="gallery"
+      >
         <div className="container mx-auto px-4 max-w-7xl">
           {/* Section Heading */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+            transition={{ duration: 0.55 }}
             viewport={{ once: true }}
-            className="text-center mb-10"
+            className="text-center mb-8 sm:mb-10"
           >
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-200 mb-3">
-              <History className="w-3.5 h-3.5 text-amber-600" />
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold bg-amber-500/12 text-amber-800 dark:text-amber-300 border border-amber-500/25 mb-3">
+              <Camera className="w-3.5 h-3.5 text-amber-600" />
               <span>Visual Archive &amp; Memories</span>
             </div>
-            <h2 className="text-4xl md:text-5xl font-bold mb-4 text-balance text-foreground">
-              Gallery
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 text-balance font-playfair tracking-tight text-foreground">
+              Festival Gallery
             </h2>
-            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto text-balance leading-relaxed">
-              Moments captured from past celebrations
+            <p className="text-sm sm:text-base md:text-lg text-muted-foreground max-w-2xl mx-auto text-balance leading-relaxed">
+              Moments captured from recent editions and past celebrations
             </p>
           </motion.div>
 
-          {/* Filter Bar */}
+          {/* Horizontal Scrollable Mobile Filter Bar */}
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
+            initial={{ opacity: 0, y: 12 }}
             whileInView={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
+            transition={{ duration: 0.45, delay: 0.08 }}
             viewport={{ once: true }}
-            className="flex items-center justify-center gap-2 flex-wrap mb-10"
+            className="flex items-center sm:justify-center gap-2 overflow-x-auto no-scrollbar sm:flex-wrap pb-2 mb-6 sm:mb-8"
           >
             {FILTERS.map((filter) => {
               const isActive = activeFilter === filter.id;
@@ -225,17 +277,24 @@ export function Gallery() {
               return (
                 <button
                   key={filter.id}
+                  type="button"
                   onClick={() => {
                     setActiveFilter(filter.id);
                     setSelectedPhotoIndex(null);
                   }}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer border ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer border whitespace-nowrap shrink-0 touch-manipulation ${
                     isActive
-                      ? "bg-amber-600 text-white border-amber-600 shadow-md transform scale-105"
-                      : "bg-card text-foreground border-border hover:bg-amber-50 hover:text-amber-900 hover:border-amber-300"
+                      ? "bg-gradient-to-r from-amber-600 to-orange-600 text-white border-amber-600 shadow-md"
+                      : "bg-card text-foreground border-border hover:bg-amber-500/10 hover:text-amber-800 dark:hover:text-amber-200 hover:border-amber-500/30"
                   }`}
                 >
-                  {Icon && <Icon className={`w-3.5 h-3.5 ${isActive ? "text-white" : "text-amber-600"}`} />}
+                  {Icon && (
+                    <Icon
+                      className={`w-3.5 h-3.5 ${
+                        isActive ? "text-white" : "text-amber-600"
+                      }`}
+                    />
+                  )}
                   <span>{filter.label}</span>
                 </button>
               );
@@ -245,13 +304,15 @@ export function Gallery() {
           {/* Active Filter Counter */}
           <div className="flex items-center justify-between text-xs text-muted-foreground mb-4 px-1">
             <span>
-              Showing <strong className="text-foreground">{filteredPhotos.length}</strong> photo
-              {filteredPhotos.length === 1 ? "" : "s"}
+              Showing{" "}
+              <strong className="text-foreground">{filteredPhotos.length}</strong>{" "}
+              photo{filteredPhotos.length === 1 ? "" : "s"}
             </span>
             {activeFilter !== "all" && (
               <button
+                type="button"
                 onClick={() => setActiveFilter("all")}
-                className="text-amber-600 hover:underline font-medium"
+                className="text-primary hover:underline font-semibold"
               >
                 Reset to all photos
               </button>
@@ -259,55 +320,65 @@ export function Gallery() {
           </div>
 
           {/* Gallery Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 md:gap-6">
+          <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
             {filteredPhotos.map((photo, index) => (
               <motion.div
                 key={`${photo.src}-${index}`}
-                initial={{ opacity: 0, scale: 0.95 }}
+                initial={{ opacity: 0, scale: 0.96 }}
                 whileInView={{ opacity: 1, scale: 1 }}
-                transition={{ delay: (index % 8) * 0.05, duration: 0.4 }}
+                transition={{ delay: (index % 8) * 0.04, duration: 0.35 }}
                 viewport={{ once: true }}
-                className="relative aspect-[4/3] rounded-2xl overflow-hidden group cursor-pointer border border-border/80 bg-muted/40 shadow-sm hover:shadow-xl transition-all duration-300"
+                className={`relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden group cursor-pointer border border-border/80 shadow-sm hover:shadow-xl transition-all duration-300 ${
+                  photo.isPoster ? "bg-stone-950" : "bg-muted/40"
+                }`}
                 onClick={() => openModal(index)}
               >
-                {/* Photo Element */}
+                {photo.isPoster && (
+                  <Image
+                    src={photo.src}
+                    alt=""
+                    fill
+                    aria-hidden="true"
+                    sizes="(max-width: 640px) 50vw, 25vw"
+                    className="object-cover scale-110 blur-xl opacity-45 pointer-events-none"
+                  />
+                )}
                 <Image
                   src={photo.src || "/placeholder.svg"}
                   alt={photo.alt}
                   fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                  className="object-cover group-hover:scale-108 transition-transform duration-500"
+                  sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                  className={`${
+                    photo.isPoster ? "object-contain p-1.5" : "object-cover"
+                  } group-hover:scale-105 transition-transform duration-500`}
                 />
 
-                {/* Status Badge (Latest vs Past) */}
-                <div className="absolute top-3 right-3 z-10 pointer-events-none">
+                {/* Status Badge (Latest 2027 vs Past 2025) */}
+                <div className="absolute top-2.5 right-2.5 z-10 pointer-events-none">
                   {photo.period === "latest" ? (
-                    <span className="inline-flex items-center bg-gradient-to-r from-amber-500 to-orange-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow-md border border-white/30 backdrop-blur-xs">
+                    <span className="inline-flex items-center bg-gradient-to-r from-amber-500 to-orange-600 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-md border border-white/30">
                       Latest
                     </span>
                   ) : (
-                    <span className="inline-flex items-center bg-black/60 text-white/90 text-[10px] font-medium px-2 py-0.5 rounded-full backdrop-blur-xs border border-white/20">
-                      Past Celebration
+                    <span className="inline-flex items-center bg-black/65 text-white/95 text-[10px] font-medium px-2 py-0.5 rounded-full backdrop-blur-xs border border-white/20">
+                      Past
                     </span>
                   )}
                 </div>
 
-                {/* Dark Hover Overlay */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-4 z-10">
-                  <div className="flex justify-end">
+                {/* Readable Mobile + Desktop Bottom Gradient Caption */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-2.5 sm:p-4 z-10">
+                  <div className="hidden sm:flex justify-end">
                     <div className="w-8 h-8 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white">
                       <ZoomIn className="w-4 h-4" />
                     </div>
                   </div>
-                  <div>
-                    <span className="text-[10px] uppercase font-bold tracking-wider text-amber-300">
-                      {photo.category}
+                  <div className="mt-auto">
+                    <span className="text-[9px] sm:text-[10px] uppercase font-bold tracking-wider text-amber-300 block">
+                      {photo.category} · {photo.periodLabel}
                     </span>
-                    <p className="text-white text-sm font-semibold line-clamp-2 mt-0.5 drop-shadow">
+                    <p className="text-white text-[11px] sm:text-sm font-semibold line-clamp-2 mt-0.5 drop-shadow leading-snug">
                       {photo.alt}
-                    </p>
-                    <p className="text-gray-300 text-[11px] mt-1">
-                      {photo.periodLabel}
                     </p>
                   </div>
                 </div>
@@ -317,15 +388,15 @@ export function Gallery() {
 
           {/* View Full Gallery Link Button */}
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, duration: 0.6 }}
+            transition={{ delay: 0.2, duration: 0.5 }}
             viewport={{ once: true }}
-            className="text-center mt-12"
+            className="text-center mt-8 sm:mt-12"
           >
             <Link
               href="/gallery"
-              className="inline-flex items-center gap-2 px-8 py-3.5 bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-full font-semibold text-base hover:from-amber-700 hover:to-orange-700 transition-all duration-300 shadow-md hover:shadow-xl transform hover:-translate-y-0.5"
+              className="inline-flex items-center gap-2 px-6 py-3 sm:px-8 sm:py-3.5 bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-full font-semibold text-sm sm:text-base hover:from-amber-700 hover:to-orange-700 transition-all duration-300 shadow-md hover:shadow-xl transform hover:-translate-y-0.5"
             >
               <span>Explore Complete Photo Archive</span>
               <ChevronRight className="w-4 h-4" />
@@ -345,23 +416,22 @@ export function Gallery() {
             onClick={closeModal}
           >
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
+              initial={{ scale: 0.92, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.9, opacity: 0 }}
+              exit={{ scale: 0.92, opacity: 0 }}
               className="relative max-w-5xl max-h-[92vh] w-full flex flex-col items-center"
               onClick={(e) => e.stopPropagation()}
             >
-              {/* Close Button */}
               <button
+                type="button"
                 onClick={closeModal}
-                className="absolute -top-11 right-0 text-white/80 hover:text-white p-2 rounded-full hover:bg-white/10 transition-colors"
+                className="absolute -top-11 right-0 text-white/85 hover:text-white p-2 rounded-full hover:bg-white/10 transition-colors"
                 aria-label="Close lightbox"
               >
                 <X className="w-7 h-7" />
               </button>
 
-              {/* Main Image Container */}
-              <div className="relative aspect-video md:aspect-[16/10] w-full max-h-[72vh] rounded-xl overflow-hidden bg-black/70 border border-white/10 shadow-2xl">
+              <div className="relative aspect-video md:aspect-[16/10] w-full max-h-[70vh] rounded-xl overflow-hidden bg-black/70 border border-white/10 shadow-2xl">
                 <Image
                   src={filteredPhotos[selectedPhotoIndex].src}
                   alt={filteredPhotos[selectedPhotoIndex].alt}
@@ -371,10 +441,10 @@ export function Gallery() {
                 />
               </div>
 
-              {/* Navigation Arrows */}
               {filteredPhotos.length > 1 && (
                 <>
                   <button
+                    type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       prevImage();
@@ -385,6 +455,7 @@ export function Gallery() {
                     <ChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
                   </button>
                   <button
+                    type="button"
                     onClick={(e) => {
                       e.stopPropagation();
                       nextImage();
@@ -397,7 +468,6 @@ export function Gallery() {
                 </>
               )}
 
-              {/* Caption & Metadata */}
               <div className="mt-3 text-center px-4 max-w-2xl">
                 <div className="flex items-center justify-center gap-2 mb-1">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400">
@@ -416,12 +486,12 @@ export function Gallery() {
                 </p>
               </div>
 
-              {/* Thumbnails Row */}
               {filteredPhotos.length > 1 && (
                 <div className="mt-4 flex justify-center gap-2 overflow-x-auto max-w-full pb-1 px-2 no-scrollbar">
                   {filteredPhotos.map((photo, idx) => (
                     <button
                       key={idx}
+                      type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         setSelectedPhotoIndex(idx);

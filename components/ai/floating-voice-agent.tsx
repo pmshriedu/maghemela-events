@@ -6,7 +6,6 @@ import {
   MicOff,
   Send,
   X,
-  Bot,
   Calendar,
   Clock,
   ChevronRight,
@@ -18,7 +17,9 @@ import {
   PhoneCall,
   PhoneOff,
   MessageSquare,
+  MessagesSquare,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { DynamicFestivalMap } from "@/components/map/dynamic-festival-map";
@@ -51,9 +52,6 @@ interface Message {
 }
 
 type LiveCallState = "idle" | "listening" | "hearing" | "thinking" | "speaking" | "muted";
-
-// Keep voice pipeline intact in backend/.env while showing "Coming Soon" in chat UI
-const VOICE_CALL_COMING_SOON = true;
 
 const QUICK_PROMPTS = [
   "Past festival concerts",
@@ -200,9 +198,9 @@ export default function FloatingVoiceAgent() {
       role: "assistant",
       language: "en",
       speechText:
-        "Namaste! I am Maghe AI, your festival guide for Maghey Sankranti Mela in Jorethang. Ask me anything in chat!",
+        "Namaste! I am Maghe AI, your festival guide for Maghey Sankranti Mela in Jorethang. Ask me in chat or start a Live Call anytime.",
       content:
-        "Namaste! I'm **Maghe AI**, your official concierge for **Maghey Sankranti Mela** in Jorethang, Sikkim.\n\n• Ask me about **concerts, past events, Jan 15–21 schedules, stage maps, or homestays** in English, हिंदी, or Hinglish.\n• Live Voice Call is **Coming Soon** — enjoy fast text chat right here!",
+        "Namaste! I'm **Maghe AI**, your official concierge for **Maghey Sankranti Mela** in Jorethang, Sikkim.\n\n• Ask me about **concerts, past events, Jan 15–21 schedules, stage maps, or homestays** in English, हिंदी, or Hinglish.\n• Want hands-free voice? Tap **Live Call** below to speak directly with Sanchita.",
       timestamp: new Date(),
     },
   ]);
@@ -826,7 +824,6 @@ export default function FloatingVoiceAgent() {
   }, [setSyncedLiveCallState, stopAllAudioAndStreams]);
 
   const startLiveCall = async () => {
-    if (VOICE_CALL_COMING_SOON) return;
     primeAudio();
     stopAllAudioAndStreams();
 
@@ -1034,9 +1031,8 @@ export default function FloatingVoiceAgent() {
 
   useEffect(() => {
     const onExternalLiveCall = () => {
-      setIsOpen(true);
-      if (VOICE_CALL_COMING_SOON) return;
       primeAudio();
+      setIsOpen(true);
       startLiveCallRef.current();
     };
     window.addEventListener("maghe-ai:start-live-call", onExternalLiveCall);
@@ -1047,9 +1043,9 @@ export default function FloatingVoiceAgent() {
 
   return (
     <>
-      {/* 1. Clean Orange Floating Launcher */}
+      {/* 1. Primary Maghe AI Floating Concierge Launcher (No Bot icon) */}
       {!isOpen && (
-        <div className="fixed bottom-[140px] sm:bottom-[102px] right-4 sm:right-6 z-50">
+        <div className="fixed bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-6 right-3 md:right-6 z-50">
           <div className="relative group">
             <Button
               onPointerDown={() => primeAudio()}
@@ -1057,41 +1053,62 @@ export default function FloatingVoiceAgent() {
                 primeAudio();
                 setIsOpen(true);
               }}
-              className="rounded-full w-13 h-13 sm:w-14 sm:h-14 bg-gradient-to-br from-amber-500 via-orange-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 shadow-xl hover:shadow-2xl transition-all duration-300 relative border-2 border-white/90 transform hover:scale-105 active:scale-95 flex items-center justify-center"
+              className="rounded-full w-12 h-12 md:w-14 md:h-14 bg-gradient-to-br from-amber-500 via-orange-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 shadow-[0_12px_32px_-6px_rgba(234,88,12,0.62)] hover:shadow-[0_16px_38px_-6px_rgba(234,88,12,0.78)] transition-all duration-300 relative border-2 border-white/95 transform hover:scale-105 active:scale-95 flex items-center justify-center touch-manipulation"
               size="icon"
-              aria-label="Open Maghe AI"
+              aria-label="Open Maghe AI Concierge"
             >
-              <span className="absolute inset-0 rounded-full bg-amber-400/35 animate-ping pointer-events-none" />
-              <Bot className="h-6 w-6 sm:h-7 sm:w-7 text-white relative z-10" />
+              <MessagesSquare className="h-5 w-5 md:h-6 md:w-6 text-white relative z-10" />
+              {/* Subtle live availability dot */}
+              <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 z-20">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75" />
+                <span className="relative inline-flex rounded-full h-3.5 w-3.5 bg-emerald-500 border-2 border-white" />
+              </span>
             </Button>
 
-            {/* Clean Hover Tooltip (No Sparkles) */}
-            <div className="opacity-0 group-hover:opacity-100 pointer-events-none absolute right-16 top-1/2 -translate-y-1/2 bg-gray-900/95 text-white text-xs px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap flex items-center gap-1.5 border border-amber-400/30 transition-all duration-200">
-              <MessageSquare className="h-3.5 w-3.5 text-amber-400 shrink-0" />
-              <span className="font-semibold">Maghe AI · Chat</span>
+            {/* Desktop Hover Tooltip */}
+            <div className="hidden md:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute right-16 top-1/2 -translate-y-1/2 bg-gradient-to-r from-[#fffaf0] via-amber-50 to-orange-50 text-[#2a1810] text-xs px-3 py-1.5 rounded-xl shadow-[0_10px_28px_-6px_rgba(217,119,6,0.28)] whitespace-nowrap items-center gap-1.5 border border-amber-300/80 transition-all duration-200">
+              <MessageSquare className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+              <span className="font-semibold">Maghe AI · Concierge &amp; Call</span>
             </div>
           </div>
         </div>
       )}
 
-      {/* 2. Redesigned Maghe AI Concierge Drawer (Mobile Responsive, Orange Theme, Clean Header) */}
+      {/* 2. Executive Mobile-First Maghe AI Drawer */}
       {isOpen && (
         <div
           onTouchStart={() => primeAudio()}
-          className="fixed inset-x-2 bottom-2 sm:inset-x-auto sm:bottom-6 sm:right-6 z-50 w-auto sm:w-[420px] h-[min(600px,86dvh)] max-h-[calc(100dvh-16px)] bg-white rounded-2xl shadow-2xl border border-amber-200/90 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200"
+          className="fixed inset-x-2 bottom-2 sm:inset-x-auto sm:bottom-6 sm:right-6 z-50 w-auto sm:w-[430px] h-[min(640px,calc(100dvh-16px))] sm:h-[min(650px,86dvh)] bg-white rounded-3xl shadow-[0_24px_64px_-12px_rgba(0,0,0,0.35)] border border-amber-900/15 flex flex-col overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-200"
         >
-          {/* Clean Warm Orange Header (No Status Badges) */}
-          <div className="px-4 py-3 bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 text-white flex items-center justify-between shrink-0 shadow-sm">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="relative h-9 w-9 rounded-xl bg-white/20 flex items-center justify-center shadow-xs border border-white/25 shrink-0">
-                <Bot className="h-5 w-5 text-white" />
+          {/* Radiant Light Glowing Marigold & Ivory Concierge Header */}
+          <div className="relative overflow-hidden px-4 py-3.5 bg-gradient-to-r from-[#fff8ec] via-amber-50 to-orange-100/95 text-[#2a1810] flex items-center justify-between shrink-0 border-b border-amber-200/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_20px_-6px_rgba(245,158,11,0.22)]">
+            {/* Soft Ambient Sunrise Glow Orbs */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -top-8 -left-6 h-24 w-32 rounded-full bg-amber-300/35 blur-2xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-8 right-4 h-24 w-36 rounded-full bg-orange-300/35 blur-2xl"
+            />
+
+            <div className="relative z-10 flex items-center gap-3 min-w-0">
+              <div className="relative h-10 w-10 rounded-full bg-white p-1 flex items-center justify-center shadow-[0_4px_14px_-2px_rgba(245,158,11,0.3)] border border-amber-200/90 shrink-0">
+                <Image
+                  src="/assets/logo.png"
+                  alt="Maghe AI Concierge"
+                  width={36}
+                  height={36}
+                  className="h-full w-full object-contain"
+                />
+                <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full bg-emerald-500 border-2 border-white shadow-2xs" />
               </div>
               <div className="min-w-0">
-                <h3 className="text-sm font-bold tracking-tight leading-tight truncate">
-                  Maghe AI
+                <h3 className="text-sm sm:text-base font-bold tracking-tight leading-tight truncate font-playfair text-[#2a1810]">
+                  Maghe AI Concierge
                 </h3>
-                <p className="text-[11px] text-amber-100 mt-0.5 truncate">
-                  English · हिंदी · Hinglish
+                <p className="text-[11px] font-medium text-amber-800/85 mt-0.5 truncate">
+                  Official Festival Guide · EN · हिंदी · Hinglish
                 </p>
               </div>
             </div>
@@ -1102,7 +1119,7 @@ export default function FloatingVoiceAgent() {
                 stopLiveCall();
                 setIsOpen(false);
               }}
-              className="p-2 rounded-lg hover:bg-white/20 text-white/90 hover:text-white transition-colors touch-manipulation shrink-0"
+              className="relative z-10 h-9 w-9 rounded-full bg-white/80 hover:bg-white text-amber-900 border border-amber-200/80 shadow-xs flex items-center justify-center transition-colors touch-manipulation shrink-0"
               aria-label="Close assistant"
             >
               <X className="h-4 w-4" />
@@ -1283,7 +1300,7 @@ export default function FloatingVoiceAgent() {
             /* ==================== MODE B: PURE PROFESSIONAL TEXT CHAT + LIVE CALL AT BOTTOM ==================== */
             <>
               {/* Chat Messages Body */}
-              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 sm:p-4 space-y-4 bg-gradient-to-b from-amber-50/35 to-white text-sm">
+              <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 sm:p-4 space-y-3.5 bg-gradient-to-b from-stone-50 via-amber-50/25 to-white text-sm">
                 {messages.map((m) => {
                   const isUser = m.role === "user";
                   return (
@@ -1292,10 +1309,10 @@ export default function FloatingVoiceAgent() {
                       className={`flex flex-col ${isUser ? "items-end" : "items-start"}`}
                     >
                       <div
-                        className={`max-w-[86%] rounded-2xl px-4 py-3 leading-relaxed ${
+                        className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 leading-relaxed ${
                           isUser
-                            ? "bg-gradient-to-br from-amber-500 to-orange-600 text-white rounded-tr-sm shadow-sm"
-                            : "bg-white text-gray-800 border border-amber-200/90 rounded-tl-sm shadow-xs"
+                            ? "bg-gradient-to-br from-amber-600 to-orange-600 text-white rounded-tr-xs shadow-sm"
+                            : "bg-white text-stone-800 border border-amber-200/75 rounded-tl-xs shadow-[0_2px_10px_-4px_rgba(180,83,9,0.12)]"
                         }`}
                       >
                         {m.content ? (
@@ -1474,22 +1491,22 @@ export default function FloatingVoiceAgent() {
               </div>
 
               {/* Quick Prompts Bar */}
-              <div className="px-3 py-2 bg-amber-50/40 border-t border-amber-100 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+              <div className="px-3 py-2 bg-stone-50/90 border-t border-stone-200/80 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
                 {QUICK_PROMPTS.map((prompt, i) => (
                   <button
                     key={i}
                     type="button"
                     disabled={isLoading}
                     onClick={() => sendMessage(prompt)}
-                    className="whitespace-nowrap shrink-0 text-[11px] font-medium bg-white hover:bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full border border-amber-200 shadow-2xs transition-colors"
+                    className="whitespace-nowrap shrink-0 text-[11px] font-medium bg-white hover:bg-amber-50 text-amber-950 px-3 py-1.5 rounded-full border border-amber-200/85 shadow-2xs transition-colors touch-manipulation"
                   >
                     {prompt}
                   </button>
                 ))}
               </div>
 
-              {/* Footer Composer: Pure Text Chat + Bottom Live Call (STS) Trigger (Mobile Touch-Friendly) */}
-              <div className="p-2.5 sm:p-3 bg-white border-t border-amber-200 shrink-0">
+              {/* Executive Composer Dock + Bottom Live Call Trigger */}
+              <div className="p-2.5 sm:p-3 pb-[max(0.625rem,env(safe-area-inset-bottom))] bg-white border-t border-stone-200 shrink-0">
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -1497,14 +1514,14 @@ export default function FloatingVoiceAgent() {
                   }}
                   className="flex items-center gap-2"
                 >
-                  <div className="relative flex-1 min-w-0">
+                  <div className="relative flex-1 min-w-0 flex items-center rounded-2xl bg-stone-100/90 border border-stone-200 focus-within:bg-white focus-within:ring-2 focus-within:ring-amber-500/35 focus-within:border-amber-500 transition-all">
                     <input
                       type="text"
                       value={inputText}
                       onChange={(e) => setInputText(e.target.value)}
                       placeholder="Ask Maghe AI (EN / हिंदी / Hinglish)..."
                       disabled={isLoading}
-                      className="w-full min-h-[44px] text-base sm:text-sm pl-3.5 pr-3 py-2.5 bg-amber-50/50 border border-amber-200 rounded-xl focus:outline-none focus:bg-white focus:ring-2 focus:ring-amber-500/80 focus:border-orange-500 text-gray-800 placeholder-gray-400 transition-all"
+                      className="w-full min-h-[44px] text-base sm:text-sm pl-3.5 pr-2 py-2 bg-transparent focus:outline-none text-stone-800 placeholder-stone-400"
                     />
                   </div>
 
@@ -1512,7 +1529,7 @@ export default function FloatingVoiceAgent() {
                     <button
                       type="submit"
                       disabled={isLoading}
-                      className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-600 hover:to-orange-700 text-white shadow-xs transition-all touch-manipulation shrink-0"
+                      className="min-h-[44px] min-w-[44px] flex items-center justify-center p-2.5 rounded-2xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white shadow-sm transition-all active:scale-95 touch-manipulation shrink-0"
                       title="Send message"
                       aria-label="Send message"
                     >
@@ -1520,28 +1537,24 @@ export default function FloatingVoiceAgent() {
                     </button>
                   )}
 
-                  {/* Disabled Voice Call Pill (Coming Soon — keeps chat-only active without removing backend env) */}
+                  {/* Speech-to-Speech Live Call Button */}
                   <button
                     type="button"
-                    disabled={VOICE_CALL_COMING_SOON}
-                    aria-disabled={VOICE_CALL_COMING_SOON}
-                    onPointerDown={() => {
-                      if (!VOICE_CALL_COMING_SOON) primeAudio();
-                    }}
+                    onPointerDown={() => primeAudio()}
                     onClick={() => {
-                      if (VOICE_CALL_COMING_SOON) return;
                       primeAudio();
                       startLiveCall();
                     }}
-                    className="min-h-[44px] flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl bg-stone-100 border border-stone-200 text-stone-500 font-medium text-xs cursor-not-allowed shrink-0 select-none"
-                    title="Live Voice Call — Coming Soon"
-                    aria-label="Live Voice Call Coming Soon"
+                    className="min-h-[44px] group relative flex items-center gap-1.5 px-3 sm:px-3.5 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-xs shadow-sm hover:shadow-md transition-all active:scale-95 touch-manipulation shrink-0"
+                    title="Start hands-free Speech-to-Speech Live Call"
+                    aria-label="Start Live Call"
                   >
-                    <PhoneCall className="h-3.5 w-3.5 text-amber-600/80 shrink-0" />
-                    <span className="whitespace-nowrap hidden xs:inline sm:inline">Voice Call</span>
-                    <span className="text-[10px] font-bold uppercase tracking-tight bg-amber-100 text-amber-800 border border-amber-200 px-1.5 py-0.5 rounded-md whitespace-nowrap">
-                      Soon
+                    <span className="relative flex h-2 w-2 shrink-0">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-200 opacity-85" />
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
                     </span>
+                    <PhoneCall className="h-3.5 w-3.5 shrink-0" />
+                    <span className="whitespace-nowrap">Live Call</span>
                   </button>
                 </form>
               </div>

@@ -2,7 +2,14 @@
 
 import { motion } from "framer-motion";
 import { useState, useRef, useEffect } from "react";
-import { Volume2, VolumeX } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Clapperboard,
+  MessageSquare,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import Link from "next/link";
 
 const reels = [
@@ -49,14 +56,12 @@ const reels = [
 export function Reels() {
   const [currentReelIndex, setCurrentReelIndex] = useState(0);
   const [isMuted, setIsMuted] = useState(true);
-  const [isDesktop, setIsDesktop] = useState(false);
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
   const containerRef = useRef<HTMLDivElement>(null);
   const observerRefs = useRef<(IntersectionObserver | null)[]>([]);
 
   const playVideo = (index: number) => {
     if (videoRefs.current[index]) {
-      // Pause all other videos first to prevent audio overlap
       videoRefs.current.forEach((video, i) => {
         if (i !== index && video) {
           video.pause();
@@ -64,8 +69,8 @@ export function Reels() {
       });
 
       const video = videoRefs.current[index];
-      video?.play().catch((error) => {
-        console.log("Video play failed:", error);
+      video?.play().catch(() => {
+        // Autoplay blocked until interaction
       });
     }
   };
@@ -73,28 +78,10 @@ export function Reels() {
   const toggleMute = () => {
     const currentVideo = videoRefs.current[currentReelIndex];
     if (!currentVideo) return;
-
     currentVideo.muted = !isMuted;
     setIsMuted(!isMuted);
   };
 
-  // Check if we're on desktop
-  useEffect(() => {
-    const checkIsDesktop = () => {
-      setIsDesktop(window.innerWidth >= 1024); // lg breakpoint
-    };
-
-    checkIsDesktop();
-    window.addEventListener("resize", checkIsDesktop);
-    return () => window.removeEventListener("resize", checkIsDesktop);
-  }, []);
-
-  // Auto-cycle through videos on desktop (removed - now uses video end event)
-  useEffect(() => {
-    // No longer needed - videos will auto-advance when they end
-  }, [isDesktop]);
-
-  // Play current video when index changes
   useEffect(() => {
     if (videoRefs.current[currentReelIndex]) {
       playVideo(currentReelIndex);
@@ -103,22 +90,17 @@ export function Reels() {
 
   const handleIntersection = (entries: IntersectionObserverEntry[]) => {
     entries.forEach((entry) => {
-      const index = parseInt(entry.target.getAttribute("data-index") || "0");
+      const index = parseInt(entry.target.getAttribute("data-index") || "0", 10);
       if (entry.isIntersecting) {
-        // Video is in view, play it
         setCurrentReelIndex(index);
         playVideo(index);
-      } else {
-        // Video is out of view, pause it
-        if (videoRefs.current[index]) {
-          videoRefs.current[index]?.pause();
-        }
+      } else if (videoRefs.current[index]) {
+        videoRefs.current[index]?.pause();
       }
     });
   };
 
   useEffect(() => {
-    // Set up Intersection Observer after component mounts
     const setupObservers = () => {
       if (!containerRef.current) return;
 
@@ -130,7 +112,6 @@ export function Reels() {
         observerRefs.current[index] = observer;
       });
 
-      // Observe videos that are already mounted
       videoRefs.current.forEach((video, index) => {
         if (video && observerRefs.current[index]) {
           observerRefs.current[index]?.observe(video);
@@ -138,62 +119,59 @@ export function Reels() {
       });
     };
 
-    // Small delay to ensure DOM is ready
     const timer = setTimeout(setupObservers, 100);
-
     return () => {
       clearTimeout(timer);
-      observerRefs.current.forEach((observer) => {
-        observer?.disconnect();
-      });
+      observerRefs.current.forEach((observer) => observer?.disconnect());
     };
   }, []);
 
   useEffect(() => {
-    // Auto-play first video when it's loaded
     const firstVideo = videoRefs.current[0];
-    if (firstVideo) {
-      const handleLoadedData = () => {
-        playVideo(0);
-      };
+    if (!firstVideo) return;
 
-      firstVideo.addEventListener("loadeddata", handleLoadedData);
+    const handleLoadedData = () => {
+      playVideo(0);
+    };
 
-      // If already loaded, play immediately
-      if (firstVideo.readyState >= 2) {
-        playVideo(0);
-      }
-
-      return () => {
-        firstVideo.removeEventListener("loadeddata", handleLoadedData);
-      };
+    firstVideo.addEventListener("loadeddata", handleLoadedData);
+    if (firstVideo.readyState >= 2) {
+      playVideo(0);
     }
+
+    return () => {
+      firstVideo.removeEventListener("loadeddata", handleLoadedData);
+    };
   }, []);
 
   return (
-    <section className="py-20 bg-background">
-      <div className="container mx-auto px-4">
+    <section className="py-14 sm:py-18 md:py-22 bg-background">
+      <div className="container mx-auto px-4 max-w-7xl">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
+          transition={{ duration: 0.55 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          className="text-center mb-10 sm:mb-14"
         >
-          <h2 className="text-4xl md:text-5xl font-bold mb-4 text-balance">
-            Mela Shorts & Adventures
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-emerald-500/12 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-semibold tracking-wide mb-3">
+            <Clapperboard className="h-3.5 w-3.5" />
+            <span>Vertical Stories &amp; Sikkim Trails</span>
+          </div>
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 text-balance font-playfair tracking-tight text-foreground">
+            Mela Shorts &amp; Adventures
           </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto text-balance leading-relaxed">
-            Experience Mela Shorts featuring Maghe Mela celebrations and
-            thrilling adventures at Maghey Sankranti Mela
+          <p className="text-sm sm:text-base md:text-lg text-muted-foreground max-w-2xl mx-auto text-balance leading-relaxed">
+            Experience Mela Shorts featuring vibrant festival moments and
+            nearby eco-tourism adventures across West Sikkim
           </p>
         </motion.div>
 
-        {/* Desktop Layout: Single Video + Content */}
-        <div className="hidden lg:grid lg:grid-cols-2 lg:gap-12 lg:items-center">
-          {/* Video Section */}
-          <div className="relative">
-            <div className="relative w-full max-w-sm mx-auto h-150 bg-black rounded-lg overflow-hidden">
+        {/* Desktop Layout: Interactive Phone Reel Frame + Playlist Switcher */}
+        <div className="hidden lg:grid lg:grid-cols-12 lg:gap-10 lg:items-center">
+          {/* Reel Frame */}
+          <div className="lg:col-span-5 flex justify-center">
+            <div className="relative w-full max-w-[340px] aspect-[9/16] max-h-[600px] bg-stone-950 rounded-3xl overflow-hidden shadow-2xl ring-4 ring-amber-500/20 border border-amber-500/30">
               <video
                 ref={(el) => {
                   videoRefs.current[currentReelIndex] = el;
@@ -205,139 +183,152 @@ export function Reels() {
                 preload="metadata"
                 autoPlay
                 onEnded={() => {
-                  // Pause current video and advance to next
                   const currentVideo = videoRefs.current[currentReelIndex];
-                  if (currentVideo) {
-                    currentVideo.pause();
-                  }
+                  currentVideo?.pause();
                   setCurrentReelIndex((prev) => (prev + 1) % reels.length);
-                }}
-                onError={(e) => {
-                  console.error(`Video ${currentReelIndex} failed to load:`, e);
                 }}
               />
 
-              {/* Overlay */}
-              <div className="absolute inset-0 bg-linear-to-t from-black/50 via-transparent to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/35 pointer-events-none" />
 
-              {/* Controls */}
-              <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
-                <div className="text-white flex-1">
-                  <h3 className="text-lg font-semibold">
-                    {reels[currentReelIndex].title}
-                  </h3>
-                  <p className="text-sm text-white/80 mt-1">
-                    {reels[currentReelIndex].description}
-                  </p>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    onClick={toggleMute}
-                    className="p-2 bg-black/50 rounded-full text-white hover:bg-black/70 transition-colors"
-                  >
-                    {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
-                  </button>
-                </div>
-              </div>
-
-              {/* Navigation Dots */}
-              <div className="absolute top-4 left-1/2 transform -translate-x-1/2 flex gap-2">
+              {/* Top Progress Bars */}
+              <div className="absolute top-3.5 left-3.5 right-3.5 flex gap-1.5 z-10">
                 {reels.map((_, index) => (
                   <button
                     key={index}
+                    type="button"
+                    aria-label={`Play short ${index + 1}`}
                     onClick={() => setCurrentReelIndex(index)}
-                    className={`w-2 h-2 rounded-full transition-colors ${
-                      index === currentReelIndex ? "bg-white" : "bg-white/50"
+                    className={`h-1 flex-1 rounded-full transition-all ${
+                      index === currentReelIndex
+                        ? "bg-amber-400"
+                        : "bg-white/40 hover:bg-white/70"
                     }`}
                   />
                 ))}
               </div>
+
+              {/* Prev / Next Overlay Buttons */}
+              <button
+                type="button"
+                aria-label="Previous short"
+                onClick={() =>
+                  setCurrentReelIndex(
+                    (prev) => (prev - 1 + reels.length) % reels.length
+                  )
+                }
+                className="absolute left-2.5 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/45 hover:bg-black/70 text-white backdrop-blur-xs transition-colors"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                aria-label="Next short"
+                onClick={() =>
+                  setCurrentReelIndex((prev) => (prev + 1) % reels.length)
+                }
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-2 rounded-full bg-black/45 hover:bg-black/70 text-white backdrop-blur-xs transition-colors"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+
+              {/* Bottom Caption & Audio Toggle */}
+              <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3 z-10">
+                <div className="text-white flex-1 min-w-0">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                    Short {currentReelIndex + 1} of {reels.length}
+                  </span>
+                  <h3 className="text-base font-bold leading-snug">
+                    {reels[currentReelIndex].title}
+                  </h3>
+                  <p className="text-xs text-white/85 mt-1 line-clamp-2">
+                    {reels[currentReelIndex].description}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={toggleMute}
+                  aria-label={isMuted ? "Unmute video" : "Mute video"}
+                  className="p-2.5 bg-black/55 rounded-full text-white hover:bg-black/80 border border-white/20 transition-colors shrink-0"
+                >
+                  {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+                </button>
+              </div>
             </div>
           </div>
 
-          {/* Content Section */}
-          <div className="space-y-6">
+          {/* Right Side Story + Playlist Selector */}
+          <div className="lg:col-span-7 space-y-6">
             <div>
-              <h3 className="text-3xl font-bold mb-4 text-amber-900">
-                Discover Mela Shorts & Adventures
+              <h3 className="text-3xl font-bold mb-3 font-playfair text-foreground">
+                Discover Mela Shorts &amp; Adventures
               </h3>
-              <p className="text-lg text-muted-foreground leading-relaxed mb-6">
-                Experience Mela Shorts capturing the vibrant essence of Maghe
-                Mela alongside thrilling adventures amidst the breathtaking
-                landscapes of Sikkim. From cultural celebrations to mountain
-                treks, experience the perfect blend of tradition and adventure
-                at Maghey Sankranti Mela.
-              </p>
-              <p className="text-lg text-muted-foreground leading-relaxed mb-8">
-                Join us for an unforgettable journey through scenic trails,
-                local villages, traditional homestays, and the magical
-                celebrations of Maghe Mela that offer authentic Sikkimese
-                experiences.
+              <p className="text-base text-muted-foreground leading-relaxed">
+                From sacred riverbank celebrations and folk showcases to
+                Kitam Bird Sanctuary, Tatopani Hot Springs, and scenic Chakhung
+                trails—explore West Sikkim&apos;s finest experiences alongside
+                Maghey Sankranti Mela.
               </p>
             </div>
 
-            <div className="space-y-4">
-              <div className="flex items-center gap-3">
-                <div className="w-2 h-2 bg-amber-500 rounded-full"></div>
-                <span className="text-muted-foreground">
-                  Mountain Treks & Hiking
-                </span>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                <span className="text-muted-foreground">
-                  Cultural Village Tours
-                </span>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
-                <span className="text-muted-foreground">
-                  Homestay Experiences
-                </span>
-              </div>
-              <div className="flex items-center gap-3">
-                <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                <span className="text-muted-foreground">
-                  Local Cuisine Adventures
-                </span>
-              </div>
+            <div className="grid sm:grid-cols-2 gap-2.5">
+              {reels.map((reel, idx) => {
+                const isSelected = idx === currentReelIndex;
+                return (
+                  <button
+                    key={reel.src}
+                    type="button"
+                    onClick={() => setCurrentReelIndex(idx)}
+                    className={`text-left p-3.5 rounded-2xl border transition-all ${
+                      isSelected
+                        ? "bg-gradient-to-r from-amber-500/15 to-orange-500/10 border-amber-500/45 shadow-sm"
+                        : "bg-card border-border/80 hover:border-amber-500/30 hover:bg-muted/40"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-xs font-bold text-foreground truncate">
+                        {reel.title}
+                      </span>
+                      <span
+                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                          isSelected
+                            ? "bg-amber-600 text-white"
+                            : "bg-muted text-muted-foreground"
+                        }`}
+                      >
+                        {isSelected ? "Playing" : `0${idx + 1}`}
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground line-clamp-1">
+                      {reel.description}
+                    </p>
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="pt-6">
+            <div className="pt-2">
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 px-8 py-4 bg-gradient-to-r from-green-600 to-blue-500 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+                className="inline-flex items-center gap-2 px-7 py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
               >
+                <MessageSquare className="w-4 h-4" />
                 <span>Inquire About Adventures</span>
-                <svg
-                  className="w-5 h-5"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-                  />
-                </svg>
               </Link>
             </div>
           </div>
         </div>
 
-        {/* Mobile Layout: Video Only */}
+        {/* Mobile Layout: Responsive Vertical Snap Feed */}
         <div className="lg:hidden">
           <div
             ref={containerRef}
-            className="relative w-full max-w-sm mx-auto h-150 overflow-y-auto snap-y snap-mandatory scrollbar-hide"
-            style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+            className="relative w-full max-w-[340px] mx-auto aspect-[9/16] max-h-[70dvh] overflow-y-auto snap-y snap-mandatory rounded-3xl shadow-2xl border border-amber-500/25 bg-stone-950 no-scrollbar"
           >
             {reels.map((reel, index) => (
               <div
-                key={index}
-                className="relative w-full h-150 snap-start flex items-center justify-center bg-black rounded-lg overflow-hidden"
+                key={reel.src}
+                className="relative w-full h-full snap-start flex items-center justify-center bg-stone-950 overflow-hidden"
               >
                 <video
                   ref={(el) => {
@@ -350,82 +341,61 @@ export function Reels() {
                   playsInline
                   preload="metadata"
                   onLoadedData={() => {
-                    // Auto-play when video is loaded
                     if (index === currentReelIndex) {
                       setTimeout(() => playVideo(index), 100);
                     }
                   }}
                   onEnded={() => {
-                    // Pause current video and advance to next
                     const currentVideo = videoRefs.current[index];
-                    if (currentVideo) {
-                      currentVideo.pause();
-                    }
+                    currentVideo?.pause();
                     setCurrentReelIndex((prev) => (prev + 1) % reels.length);
-                  }}
-                  onError={(e) => {
-                    console.error(`Video ${index} failed to load:`, e);
                   }}
                 />
 
-                {/* Overlay */}
-                <div className="absolute inset-0 bg-linear-to-t from-black/50 via-transparent to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/30 pointer-events-none" />
 
-                {/* Controls */}
-                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
-                  <div className="text-white flex-1">
-                    <h3 className="text-lg font-semibold">{reel.title}</h3>
-                    <p className="text-sm text-white/80 mt-1">
+                <div className="absolute top-3.5 left-3.5 right-3.5 flex gap-1 z-10">
+                  {reels.map((_, i) => (
+                    <div
+                      key={i}
+                      className={`h-1 flex-1 rounded-full transition-colors ${
+                        i === currentReelIndex ? "bg-amber-400" : "bg-white/30"
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-2 z-10">
+                  <div className="text-white flex-1 min-w-0">
+                    <h3 className="text-base font-bold">{reel.title}</h3>
+                    <p className="text-xs text-white/85 mt-0.5 line-clamp-2">
                       {reel.description}
                     </p>
                   </div>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={toggleMute}
-                      className="p-2 bg-black/50 rounded-full text-white hover:bg-black/70 transition-colors"
-                    >
-                      {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
-                    </button>
-                  </div>
-                </div>
-
-                {/* Progress Indicator */}
-                <div className="absolute top-4 left-4 right-4">
-                  <div className="flex gap-1">
-                    {reels.map((_, i) => (
-                      <div
-                        key={i}
-                        className={`h-1 flex-1 rounded-full transition-colors ${
-                          i === currentReelIndex ? "bg-white" : "bg-white/30"
-                        }`}
-                      />
-                    ))}
-                  </div>
+                  <button
+                    type="button"
+                    onClick={toggleMute}
+                    aria-label={isMuted ? "Unmute video" : "Mute video"}
+                    className="p-2.5 bg-black/55 rounded-full text-white hover:bg-black/80 border border-white/20 transition-colors shrink-0 touch-manipulation"
+                  >
+                    {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+                  </button>
                 </div>
               </div>
             ))}
           </div>
 
-          {/* Mobile CTA */}
-          <div className="text-center mt-8 lg:hidden">
+          <p className="text-center text-[11px] text-muted-foreground mt-3">
+            Swipe inside frame to watch all {reels.length} shorts
+          </p>
+
+          <div className="text-center mt-5">
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-green-600 to-blue-500 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-sm font-semibold rounded-full shadow-lg hover:shadow-xl transition-all"
             >
+              <MessageSquare className="w-4 h-4" />
               <span>Inquire About Adventures</span>
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-                />
-              </svg>
             </Link>
           </div>
         </div>

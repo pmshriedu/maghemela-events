@@ -1,42 +1,73 @@
 "use client";
 
-import Link from "next/link";
+import { useContext, useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { useState, useContext } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
+  BedDouble,
+  BookOpen,
+  Calendar,
+  Camera,
+  ChevronRight,
+  Compass,
   Home,
   Info,
-  BookOpen,
+  LayoutGrid,
   Newspaper,
-  Calendar,
-  Users,
-  MapPin,
-  Camera,
-  MoreHorizontal,
+  Phone,
   X,
-  Compass,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { motion, AnimatePresence } from "framer-motion";
 import { NavigationBlocker } from "@/components/ui/navigation-blocker";
 import { VisitorContext } from "@/components/providers/visitor-provider";
 
-const navItems = [
+const primaryTabs = [
   { href: "/", icon: Home, label: "Home" },
   { href: "/events", icon: Calendar, label: "Events" },
   { href: "/map", icon: Compass, label: "Map" },
-  { href: "/about", icon: Info, label: "About" },
-  { href: "/homestays", icon: MapPin, label: "Homestays" },
-  { href: "/gallery", icon: Camera, label: "Gallery" },
-  { href: "/blogs", icon: BookOpen, label: "Blog" },
-  { href: "/news", icon: Newspaper, label: "News" },
-  { href: "/contact", icon: Users, label: "Contact" },
+  { href: "/homestays", icon: BedDouble, label: "Stays" },
 ];
 
-const MAX_VISIBLE_ITEMS = 4;
+const moreItems = [
+  {
+    href: "/about",
+    icon: Info,
+    label: "About Mela",
+    subtitle: "72-Year Legacy",
+  },
+  {
+    href: "/gallery",
+    icon: Camera,
+    label: "Gallery",
+    subtitle: "Festival Photos",
+  },
+  {
+    href: "/blogs",
+    icon: BookOpen,
+    label: "Blogs",
+    subtitle: "Cultural Stories",
+  },
+  {
+    href: "/news",
+    icon: Newspaper,
+    label: "News",
+    subtitle: "Latest Updates",
+  },
+  {
+    href: "/contact",
+    icon: Phone,
+    label: "Contact",
+    subtitle: "Committee & Helpline",
+  },
+];
+
+function isRouteActive(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/";
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
 export function MobileNav() {
-  // ALWAYS call hooks FIRST, before any conditional logic or early returns
+  // Always call hooks first before any derived flags
   const pathname = usePathname();
   const [showMore, setShowMore] = useState(false);
   const visitorContext = useContext(VisitorContext);
@@ -45,55 +76,84 @@ export function MobileNav() {
     hasCompletedForm: true,
   };
 
-  // Determine if nav should be hidden - but don't return early
   const shouldHide =
     pathname.startsWith("/admin") || (isPopupVisible && !hasCompletedForm);
 
-  const visibleItems = navItems.slice(0, MAX_VISIBLE_ITEMS - 1);
-  const moreItems = navItems.slice(MAX_VISIBLE_ITEMS - 1);
-  const hasMoreItems = moreItems.length > 0;
+  const isMoreRouteActive = moreItems.some((item) =>
+    isRouteActive(pathname, item.href)
+  );
 
-  // Always render the component, but conditionally show/hide it
+  // Close sheet automatically on route navigation
+  useEffect(() => {
+    setShowMore(false);
+  }, [pathname]);
+
+  // Close sheet on Escape key
+  useEffect(() => {
+    if (!showMore) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setShowMore(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showMore]);
+
   return (
     <>
-      {/* Overlay for More menu */}
+      {/* Backdrop for More Sheet */}
       <AnimatePresence>
         {showMore && !shouldHide && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 md:hidden"
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 bg-black/45 backdrop-blur-xs z-40 md:hidden"
             onClick={() => setShowMore(false)}
           />
         )}
       </AnimatePresence>
 
-      {/* More Items Popup */}
+      {/* More Options Bottom Sheet */}
       <AnimatePresence>
         {showMore && !shouldHide && (
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
+            role="dialog"
+            aria-label="More navigation pages"
+            initial={{ opacity: 0, y: 24, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="fixed bottom-20 left-4 right-4 bg-background/95 backdrop-blur-xl border border-border/60 rounded-2xl shadow-2xl z-60 md:hidden"
+            exit={{ opacity: 0, y: 20, scale: 0.98 }}
+            transition={{ type: "spring", stiffness: 380, damping: 30 }}
+            className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] left-3 right-3 bg-white/95 dark:bg-stone-950/95 backdrop-blur-xl border border-amber-900/12 dark:border-white/12 rounded-3xl shadow-2xl z-60 md:hidden overflow-hidden"
           >
-            <div className="p-4">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-lg font-semibold text-foreground">
-                  More Options
-                </h3>
+            <div className="p-4 space-y-3">
+              {/* Sheet Handle & Title */}
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-bold text-foreground tracking-tight">
+                    Explore Festival
+                  </h3>
+                  <p className="text-[11px] text-muted-foreground">
+                    15–21 January · Jorethang Nayabazar
+                  </p>
+                </div>
                 <button
+                  type="button"
                   onClick={() => setShowMore(false)}
-                  className="p-2 rounded-full hover:bg-muted transition-colors"
+                  aria-label="Close navigation menu"
+                  className="h-9 w-9 rounded-full bg-muted/70 hover:bg-muted flex items-center justify-center text-foreground transition-colors touch-manipulation"
                 >
-                  <X className="h-5 w-5" />
+                  <X className="h-4 w-4" />
                 </button>
               </div>
-              <div className="grid grid-cols-2 gap-3">
-                {moreItems.map((item) => {
+
+              {/* Clean Grid + Full-Width Last Card */}
+              <div className="grid grid-cols-2 gap-2.5">
+                {moreItems.map((item, idx) => {
                   const Icon = item.icon;
-                  const isActive = pathname === item.href;
+                  const active = isRouteActive(pathname, item.href);
+                  const isLastOdd =
+                    idx === moreItems.length - 1 && moreItems.length % 2 === 1;
 
                   return (
                     <NavigationBlocker
@@ -101,16 +161,34 @@ export function MobileNav() {
                       href={item.href}
                       onClick={() => setShowMore(false)}
                       className={cn(
-                        "flex flex-col items-center justify-center gap-2 p-4 rounded-xl transition-all duration-300 border",
-                        isActive
-                          ? "bg-primary/10 text-primary border-primary/20"
-                          : "bg-muted/30 text-muted-foreground hover:bg-muted/50 border-border/30 hover:text-foreground"
+                        "flex items-center gap-3 p-3 rounded-2xl border transition-all active:scale-[0.98] touch-manipulation",
+                        isLastOdd && "col-span-2",
+                        active
+                          ? "bg-gradient-to-r from-amber-500/15 to-orange-500/10 border-amber-500/40 text-amber-900 dark:text-amber-200 shadow-2xs"
+                          : "bg-muted/35 border-border/60 text-foreground hover:bg-muted/60"
                       )}
                     >
-                      <Icon
-                        className={cn("h-6 w-6", isActive && "fill-primary/20")}
-                      />
-                      <span className="text-sm font-medium">{item.label}</span>
+                      <div
+                        className={cn(
+                          "h-9 w-9 rounded-xl flex items-center justify-center shrink-0",
+                          active
+                            ? "bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-xs"
+                            : "bg-background border border-border/70 text-primary"
+                        )}
+                      >
+                        <Icon className="h-4 w-4" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="text-xs font-bold leading-tight truncate">
+                          {item.label}
+                        </div>
+                        <div className="text-[11px] text-muted-foreground truncate mt-0.5">
+                          {item.subtitle}
+                        </div>
+                      </div>
+                      {isLastOdd && (
+                        <ChevronRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                      )}
                     </NavigationBlocker>
                   );
                 })}
@@ -120,64 +198,104 @@ export function MobileNav() {
         )}
       </AnimatePresence>
 
-      {/* Main Navigation */}
+      {/* Main Mobile Bottom Navigation Bar */}
       <nav
+        aria-label="Mobile bottom navigation"
         className={cn(
-          "md:hidden fixed bottom-0 left-0 right-0 z-50 bg-background/95 backdrop-blur-xl border-t border-border/60 shadow-2xl transition-transform duration-300",
-          shouldHide ? "translate-y-full" : "translate-y-0"
+          "md:hidden fixed bottom-0 left-0 right-0 z-50 bg-white/95 dark:bg-stone-950/95 backdrop-blur-xl border-t border-amber-900/10 dark:border-white/10 shadow-[0_-8px_30px_-10px_rgba(0,0,0,0.12)] pb-[env(safe-area-inset-bottom)] transition-transform duration-300",
+          shouldHide ? "translate-y-full pointer-events-none" : "translate-y-0"
         )}
       >
-        <div className="flex items-center justify-around h-16 px-2">
-          {visibleItems.map((item) => {
+        <div className="grid grid-cols-5 h-16 px-1">
+          {primaryTabs.map((item) => {
             const Icon = item.icon;
-            const isActive = pathname === item.href;
+            const isActive = isRouteActive(pathname, item.href);
 
             return (
               <NavigationBlocker
                 key={item.href}
                 href={item.href}
+                aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "flex flex-col items-center justify-center gap-1 flex-1 h-full transition-all duration-300 rounded-lg mx-1 relative",
+                  "relative flex flex-col items-center justify-center gap-0.5 h-full rounded-xl transition-colors touch-manipulation select-none",
                   isActive
-                    ? "text-primary bg-primary/5"
-                    : "text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                    ? "text-amber-700 dark:text-amber-400"
+                    : "text-stone-500 dark:text-stone-400 active:text-foreground"
                 )}
               >
-                <Icon
-                  className={cn("h-5 w-5", isActive && "fill-primary/20")}
-                />
-                <span className="text-xs font-medium">{item.label}</span>
                 {isActive && (
-                  <motion.div
-                    layoutId="activeTab"
-                    className="absolute bottom-1 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-primary rounded-full"
+                  <motion.span
+                    layoutId="mobileActiveIndicator"
+                    transition={{ type: "spring", stiffness: 450, damping: 32 }}
+                    className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[3px] rounded-b-full bg-gradient-to-r from-amber-500 to-orange-600"
                   />
                 )}
+
+                <span
+                  className={cn(
+                    "flex items-center justify-center w-11 h-7 rounded-full transition-colors duration-200",
+                    isActive
+                      ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                      : "bg-transparent"
+                  )}
+                >
+                  <Icon className="h-[19px] w-[19px]" />
+                </span>
+                <span
+                  className={cn(
+                    "text-[11px] leading-none tracking-tight",
+                    isActive ? "font-bold" : "font-medium"
+                  )}
+                >
+                  {item.label}
+                </span>
               </NavigationBlocker>
             );
           })}
 
           {/* More Button */}
-          {hasMoreItems && (
-            <button
-              onClick={() => setShowMore(!showMore)}
+          <button
+            type="button"
+            onClick={() => setShowMore((prev) => !prev)}
+            aria-expanded={showMore}
+            aria-label="More navigation options"
+            className={cn(
+              "relative flex flex-col items-center justify-center gap-0.5 h-full rounded-xl transition-colors touch-manipulation select-none",
+              showMore || isMoreRouteActive
+                ? "text-amber-700 dark:text-amber-400"
+                : "text-stone-500 dark:text-stone-400 active:text-foreground"
+            )}
+          >
+            {(showMore || isMoreRouteActive) && (
+              <motion.span
+                layoutId="mobileActiveIndicator"
+                transition={{ type: "spring", stiffness: 450, damping: 32 }}
+                className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-[3px] rounded-b-full bg-gradient-to-r from-amber-500 to-orange-600"
+              />
+            )}
+
+            <span
               className={cn(
-                "flex flex-col items-center justify-center gap-1 flex-1 h-full transition-all duration-300 rounded-lg mx-1 relative",
-                showMore
-                  ? "text-primary bg-primary/5"
-                  : "text-muted-foreground hover:text-foreground hover:bg-muted/30"
+                "relative flex items-center justify-center w-11 h-7 rounded-full transition-colors duration-200",
+                showMore || isMoreRouteActive
+                  ? "bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                  : "bg-transparent"
               )}
             >
-              <MoreHorizontal className="h-5 w-5" />
-              <span className="text-xs font-medium">More</span>
-              {showMore && (
-                <motion.div
-                  layoutId="activeTab"
-                  className="absolute bottom-1 left-1/2 -translate-x-1/2 w-6 h-0.5 bg-primary rounded-full"
-                />
+              <LayoutGrid className="h-[19px] w-[19px]" />
+              {isMoreRouteActive && !showMore && (
+                <span className="absolute top-1 right-2 h-1.5 w-1.5 rounded-full bg-orange-600" />
               )}
-            </button>
-          )}
+            </span>
+            <span
+              className={cn(
+                "text-[11px] leading-none tracking-tight",
+                showMore || isMoreRouteActive ? "font-bold" : "font-medium"
+              )}
+            >
+              More
+            </span>
+          </button>
         </div>
       </nav>
     </>
