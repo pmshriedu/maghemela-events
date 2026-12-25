@@ -23,7 +23,7 @@ export class SarvamSTTService {
     const apiKey =
       settings.sarvamApiKey ||
       process.env.SARVAM_API_KEY ||
-      "sk_t5iye60h_NycFndvYQAQGNHhfJuwYXQcG";
+      "";
 
     if (!apiKey) {
       return {

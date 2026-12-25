@@ -8,10 +8,11 @@ export type AccommodationArea =
 
 export interface Homestay {
   id: number;
+  dbId?: string;
   slug: string;
   name: string;
   address: string;
-  area?: AccommodationArea;
+  area?: AccommodationArea | string;
   rooms: string;
   roomCount: number;
   contactName?: string;
@@ -22,6 +23,8 @@ export interface Homestay {
   remarks?: string;
   highlights?: string[];
   stayGuidance?: string;
+  mainImage?: string | null;
+  galleryImages?: string[];
 }
 
 export const HOMESTAYS: Homestay[] = [

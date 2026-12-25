@@ -15,6 +15,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { signOut, useSession } from "next-auth/react";
 import {
+  BedDouble,
   BookOpen,
   Home,
   Newspaper,
@@ -42,12 +43,13 @@ const navItems: Array<{
     icon: Home,
     description: "Overview & Analytics",
   },
-  {
-    title: "Voice & AI Admin",
-    href: "/admin/app-admin",
-    icon: Smartphone,
-    description: "Maghe AI Voice & Config",
-  },
+  // Hidden / Commented: Sarvam Voice & AI Admin
+  // {
+  //   title: "Voice & AI Admin",
+  //   href: "/admin/app-admin",
+  //   icon: Smartphone,
+  //   description: "Maghe AI Voice & Config",
+  // },
   {
     title: "Blogs",
     href: "/admin/blogs",
@@ -65,6 +67,12 @@ const navItems: Array<{
     href: "/admin/events",
     icon: Calendar,
     description: "Manage events",
+  },
+  {
+    title: "Stays & Hotels",
+    href: "/admin/stays",
+    icon: BedDouble,
+    description: "Hotels, lodges & photos",
   },
   {
     title: "Reviews",

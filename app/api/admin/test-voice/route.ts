@@ -5,12 +5,22 @@ export async function OPTIONS() {
   return handleOptions();
 }
 
-export async function POST(request: NextRequest) {
+export async function POST(_request: NextRequest) {
+  return jsonWithCors(
+    {
+      success: false,
+      disabled: true,
+      error: "Sarvam TTS test is disabled (migrated to ElevenLabs).",
+    },
+    { status: 410 }
+  );
+
+  /*
   try {
     const body = await request.json();
     const {
       text = "नमस्ते! जोरथांग माघे संक्रांति मेला 2027 में आपका स्वागत है।",
-      apiKey = process.env.SARVAM_API_KEY || "sk_t5iye60h_NycFndvYQAQGNHhfJuwYXQcG",
+      apiKey = process.env.SARVAM_API_KEY || "",
       speaker = "sanchita_hi_assistant",
       model = "bulbul:v4-flash",
       language = "hi-IN",
@@ -57,4 +67,5 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     );
   }
+  */
 }

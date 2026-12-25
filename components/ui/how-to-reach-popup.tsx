@@ -208,11 +208,17 @@ export function HowToReachPopup() {
     return null;
   }
 
+  const isHome = pathname === "/";
+
   return (
     <>
-      {/* Secondary Floating Travel Utility (Clean Glass Pill aligned above AI orb) */}
+      {/* Left Floating Travel Utility (Stacked above Music Player on Home) */}
       <motion.div
-        className="fixed bottom-[calc(8.4rem+env(safe-area-inset-bottom))] md:bottom-[86px] right-3.5 md:right-[26px] z-40"
+        className={`fixed left-3 md:left-6 z-40 ${
+          isHome
+            ? "bottom-[calc(8.4rem+env(safe-area-inset-bottom))] md:bottom-[88px]"
+            : "bottom-[calc(4.75rem+env(safe-area-inset-bottom))] md:bottom-6"
+        }`}
         initial={{ scale: 0.8, opacity: 0 }}
         animate={{ scale: 1, opacity: 1 }}
         transition={{ delay: 0.7, duration: 0.4, type: "spring" }}
@@ -231,9 +237,9 @@ export function HowToReachPopup() {
             </Button>
           </motion.div>
 
-          {/* Desktop Hover-Only Tooltip (Never crowds mobile screen) */}
-          <div className="hidden md:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute right-14 top-1/2 -translate-y-1/2 bg-stone-900/95 text-white text-xs px-3 py-1.5 rounded-xl shadow-xl whitespace-nowrap items-center gap-1.5 border border-white/10 transition-all duration-200">
-            <Navigation className="h-3.5 w-3.5 text-amber-400 shrink-0" />
+          {/* Desktop Hover-Only Tooltip (Opens rightwards since button is on left) */}
+          <div className="hidden md:flex opacity-0 group-hover:opacity-100 pointer-events-none absolute left-14 top-1/2 -translate-y-1/2 bg-gradient-to-r from-[#fffaf0] via-amber-50 to-orange-50 text-[#2a1810] text-xs px-3 py-1.5 rounded-xl shadow-[0_10px_28px_-6px_rgba(217,119,6,0.28)] whitespace-nowrap items-center gap-1.5 border border-amber-300/80 transition-all duration-200">
+            <Navigation className="h-3.5 w-3.5 text-amber-600 shrink-0" />
             <span className="font-semibold">How to Reach</span>
           </div>
         </div>

@@ -3,7 +3,7 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import {
   ArrowRight,
-  AudioLines,
+  // AudioLines,
   Calendar,
   ChevronDown,
   MapPin,
@@ -315,9 +315,9 @@ export default function Hero() {
                 </NavigationBlocker>
               </motion.div>
 
-              {/* Secondary Frosted Glass Pair */}
-              <div className="grid grid-cols-2 sm:flex sm:flex-row gap-2.5 sm:gap-3 w-full sm:w-auto">
-                <motion.div
+              {/* Secondary Frosted Glass CTA (Sarvam Live Call CTA commented out & hidden) */}
+              <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 w-full sm:w-auto">
+                {/* <motion.div
                   whileHover={{ scale: 1.02, y: -1 }}
                   whileTap={{ scale: 0.98 }}
                   className="w-full sm:w-auto"
@@ -339,7 +339,7 @@ export default function Hero() {
                     <AudioLines className="h-4 w-4 text-emerald-300 shrink-0" />
                     <span className="truncate whitespace-nowrap">Maghe AI Live</span>
                   </Button>
-                </motion.div>
+                </motion.div> */}
 
                 <motion.div
                   whileHover={{ scale: 1.02, y: -1 }}
@@ -350,7 +350,7 @@ export default function Hero() {
                     <Button
                       size="lg"
                       variant="outline"
-                      className="w-full sm:w-auto rounded-full px-3.5 sm:px-5.5 text-xs sm:text-sm md:text-base font-semibold shadow-lg transition-all duration-300 border border-white/25 bg-white/10 hover:bg-white/18 backdrop-blur-xl text-white/95 hover:border-amber-300/55 touch-manipulation"
+                      className="w-full sm:w-auto rounded-full px-5 sm:px-6 text-sm md:text-base font-semibold shadow-lg transition-all duration-300 border border-white/30 bg-white/10 hover:bg-white/18 backdrop-blur-xl text-white/95 hover:border-amber-300/55 touch-manipulation"
                     >
                       <span className="truncate whitespace-nowrap">Our Heritage</span>
                     </Button>

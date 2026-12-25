@@ -37,23 +37,23 @@ import { Button } from "@/components/ui/button";
 const ZONE_LEGEND = [
   {
     no: "1",
-    event: "Sports / Cultural / Official Events",
-    venue: "Football Ground",
+    event: "Playground, Cultural Events",
+    venue: "Jorethang Main Playground",
   },
   {
     no: "2",
-    event: "Parking (General & VIP)",
-    venue: "Khola Bagar / School Ground",
+    event: "Parking for Vehicles",
+    venue: "Riverside (General & Akaray Parking)",
   },
   {
     no: "3",
-    event: "Entertainment Zone (Mega Mela, Tambola, Circus, Mini Goal)",
-    venue: "Nayabazar Bagar, Soreng Stand",
+    event: "Sandhiya Aarti, Meena Mela, Rangeet Retreat",
+    venue: "Nayabazar / Soreng Stand",
   },
   {
     no: "4",
-    event: "Expo Events / Exhibition",
-    venue: "Van Stand, Truck Stand, Middle Lane",
+    event: "Expo Events",
+    venue: "Van Stand",
   },
   {
     no: "5",
@@ -62,54 +62,68 @@ const ZONE_LEGEND = [
   },
   {
     no: "6",
-    event: "Saras Mela",
-    venue: "S.N.T Complex",
+    event: "Expo Exhibitions",
+    venue: "SNT Complex",
   },
   {
     no: "7",
-    event: "Bangey Bazar",
+    event: "Bangay Bazar",
     venue: "Volleyball Ground",
   },
   {
     no: "8",
-    event: "Teen Street / Art Exhibition",
+    event: "Branded Shops",
     venue: "Middle Lane",
   },
   {
     no: "9",
-    event: "J.B / Hawkers / Manihaari Shops",
-    venue: "Circular Road, 1st Lane, 3rd Lane",
+    event: "Saras Mela, J.B Line, Manihari Stalls",
+    venue: "J.B Line & Market Corridors",
   },
   {
     no: "10",
-    event: "IPR Exhibition / Departmental Stalls",
+    event: "Entertainment Zone",
     venue: "Green Park",
   },
   {
     no: "11",
-    event: "Organic Market (Oranges & Local Kiwis)",
-    venue: "Near Forest Check Post, Nayabazar",
+    event: "New Hotels",
+    venue: "Near Forest Check Post",
   },
   {
     no: "12",
-    event: "Local Hotels / Fast Food",
-    venue: "Soreng Stand, Gangtok Stand & Selective Areas",
+    event: "Local Hotels",
+    venue: "Town & Soreng Stand Areas",
   },
   {
     no: "13",
-    event: "Welcome Gates, Information Kiosks, Help Desks",
-    venue: "Nayabazar, Namgyal Hotel, RDD Office",
+    event: "Welcome Gate",
+    venue: "Festival Entry Points",
+  },
+  {
+    no: "14",
+    event: "Organic Market",
+    venue: "Food Godown",
+  },
+  {
+    no: "15",
+    event: "Departmental Stall",
+    venue: "Old Truck Stand",
   },
 ];
 
 const COLOR_ZONES = [
-  { color: "bg-orange-500", label: "1 (Orange) – Main Event / Cultural Zone" },
-  { color: "bg-blue-500", label: "2 (Blue) – General & VIP Parking Areas" },
-  { color: "bg-purple-500", label: "3 (Purple) – Entertainment / Mela Zone" },
-  { color: "bg-green-400", label: "4 (Light Green) – Exhibition & Expo" },
-  { color: "bg-yellow-500", label: "5 (Yellow) – Traditional Sales" },
-  { color: "bg-cyan-500", label: "6 (Cyan) – Saras Mela" },
-  { color: "bg-yellow-600", label: "7 (Dark Yellow) – Bangey Bazar" },
+  { color: "bg-orange-500", label: "1 (Orange) – Playground, Cultural Events" },
+  { color: "bg-blue-500", label: "2 (Blue) – Parking for Vehicles / Riverside" },
+  {
+    color: "bg-purple-500",
+    label: "3 (Purple) – Sandhiya Aarti, Meena Mela, Rangeet Retreat / Nayabazar / Soreng Stand",
+  },
+  { color: "bg-emerald-600", label: "4 & 10 (Green) – Expo Events (Van Stand) & Entertainment Zone (Green Park)" },
+  { color: "bg-yellow-500", label: "5 & 8 (Yellow) – Traditional Stalls (Old Truck Stand) & Branded Shops (Middle Lane)" },
+  { color: "bg-cyan-500", label: "6 (Cyan) – Expo Exhibitions / SNT Complex" },
+  { color: "bg-amber-700", label: "7 (Olive Amber) – Bangay Bazar / Volleyball Ground" },
+  { color: "bg-red-500", label: "9 & 12 (Red / Violet) – Saras Mela, J.B Line, Manihari Stalls & Local Hotels" },
 ];
 
 export default function EventsPage() {
@@ -397,16 +411,16 @@ export default function EventsPage() {
         {/* Live Upcoming & Past Events Carousel */}
         <UpcomingEvents />
 
-        {/* Proposed Zone Mapping */}
+        {/* 2027 Mela Venue Plot & Zone Mapping */}
         <section className="py-10 sm:py-16 px-4 bg-muted/20 border-y border-border/50">
           <div className="container mx-auto max-w-6xl space-y-8">
             <div className="text-center space-y-2">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/12 border border-amber-500/25 text-amber-800 dark:text-amber-300 text-xs font-semibold">
                 <Compass className="h-3.5 w-3.5" />
-                <span>Ground Layout &amp; Venues</span>
+                <span>Mela Venue · Ground Layout</span>
               </div>
               <h2 className="text-2xl sm:text-4xl font-bold text-foreground font-playfair">
-                Proposed Zone Mapping · Jorethang–Nayabazar
+                Jorethang–Nayabazar Maghey Sankranti Mela – 2027
               </h2>
               <div className="pt-2">
                 <Link href="/map">
@@ -420,8 +434,8 @@ export default function EventsPage() {
 
             <div className="bg-card rounded-2xl border border-border shadow-md overflow-hidden">
               <img
-                src="/assets/zone-map/ZONEMAPPINGIMAGE.jpg"
-                alt="Zone Mapping for Maghey Mela"
+                src="/assets/zone-map/mapplot2027.jpg"
+                alt="Jorethang–Nayabazar Maghey Sankranti Mela 2027 Mela Venue Plot Map"
                 className="w-full h-auto object-cover"
               />
             </div>
@@ -440,7 +454,7 @@ export default function EventsPage() {
                   "Sikkim",
                   "West Bengal",
                   "General Parking",
-                  "Parking Akaray",
+                  "Parking at Akaray",
                 ].map((lbl) => (
                   <span
                     key={lbl}
@@ -456,10 +470,10 @@ export default function EventsPage() {
             <div className="bg-card rounded-2xl border border-border p-5 sm:p-6 space-y-4">
               <div>
                 <h3 className="text-base sm:text-lg font-bold font-playfair text-foreground">
-                  Zone Legend — Proposed Events &amp; Venues
+                  Mela Venue Legend — 2027 Layout (Zones 1–15)
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Zone numbers correspond directly to the layout map above.
+                  Plot numbers 1–15 correspond directly to the 2027 venue map above.
                 </p>
               </div>
 
@@ -494,9 +508,9 @@ export default function EventsPage() {
                         Sl. No
                       </th>
                       <th className="text-left py-2.5 font-semibold">
-                        Proposed Events
+                        Mela Venue / Zone
                       </th>
-                      <th className="text-left py-2.5 font-semibold">Venue</th>
+                      <th className="text-left py-2.5 font-semibold">Location</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -535,8 +549,9 @@ export default function EventsPage() {
                 ))}
               </div>
               <p className="mt-4 pt-3 border-t border-border/60 text-xs text-muted-foreground">
-                Zones 8–13 cover supporting activities, stalls, access routes,
-                help desks &amp; visitor info kiosks.
+                Zones 11–15 mark New Hotels (Near Forest Check Post), Local
+                Hotels, Welcome Gate, Organic Market (Food Godown), and
+                Departmental Stall (Old Truck Stand).
               </p>
             </div>
           </div>

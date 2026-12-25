@@ -146,7 +146,7 @@ export class TTSProviderService {
     const apiKey =
       settings.sarvamApiKey ||
       process.env.SARVAM_API_KEY ||
-      "sk_t5iye60h_NycFndvYQAQGNHhfJuwYXQcG";
+      "";
 
     if (!apiKey) {
       console.warn("Sarvam API key not configured, skipping voice synthesis");
@@ -279,7 +279,7 @@ export class SarvamStreamingTTSSession {
       const apiKey =
         settings.sarvamApiKey ||
         process.env.SARVAM_API_KEY ||
-        "sk_t5iye60h_NycFndvYQAQGNHhfJuwYXQcG";
+        "";
 
       if (!apiKey || typeof WebSocket === "undefined") {
         this.isFailed = true;

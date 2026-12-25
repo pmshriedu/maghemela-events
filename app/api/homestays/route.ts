@@ -22,6 +22,7 @@ export async function GET() {
     if (rows.length > 0) {
       const mapped: Homestay[] = rows.map((r, idx) => ({
         id: r.sortOrder || idx + 1,
+        dbId: r.id,
         slug: r.slug,
         name: r.name,
         address: r.address,
@@ -36,6 +37,8 @@ export async function GET() {
         remarks: r.remarks || undefined,
         highlights: r.highlights,
         stayGuidance: r.stayGuidance || undefined,
+        mainImage: r.mainImage || null,
+        galleryImages: Array.isArray(r.galleryImages) ? r.galleryImages : [],
       }));
 
       return jsonWithCors({

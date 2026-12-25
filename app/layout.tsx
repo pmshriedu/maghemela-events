@@ -14,7 +14,8 @@ import { VisitorProvider } from "@/components/providers/visitor-provider";
 import { VisitorTrackingWrapper } from "@/components/ui/visitor-tracking-popup";
 import { HowToReachPopup } from "@/components/ui/how-to-reach-popup";
 import FloatingMusicPlayer from "@/components/floating-music-player";
-import FloatingVoiceAgent from "@/components/ai/floating-voice-agent";
+// import FloatingVoiceAgent from "@/components/ai/floating-voice-agent";
+import ElevenLabsWidget from "@/components/ai/elevenlabs-widget";
 import OfflineBanner from "@/components/common/offline-banner";
 
 // Main body font - clean and readable
@@ -226,7 +227,8 @@ export default function RootLayout({
             <HowToReachPopup />
             <VisitorTrackingWrapper />
             <FloatingMusicPlayer />
-            <FloatingVoiceAgent />
+            {/* <FloatingVoiceAgent /> */}
+            <ElevenLabsWidget />
           </VisitorProvider>
         </SessionProviderWrapper>
         <Analytics />

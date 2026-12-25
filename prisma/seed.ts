@@ -128,6 +128,8 @@ async function main() {
         remarks: item.remarks ?? null,
         highlights: item.highlights ?? [],
         stayGuidance: item.stayGuidance ?? null,
+        mainImage: item.mainImage ?? null,
+        galleryImages: item.galleryImages ?? [],
         sortOrder: i + 1,
       },
     });

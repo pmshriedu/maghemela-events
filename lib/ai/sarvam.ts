@@ -17,7 +17,7 @@ export class SarvamClient {
     return (
       settings.sarvamApiKey ||
       process.env.SARVAM_API_KEY ||
-      "sk_t5iye60h_NycFndvYQAQGNHhfJuwYXQcG"
+      ""
     );
   }
 

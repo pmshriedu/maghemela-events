@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { signOut } from "next-auth/react";
 import {
+  BedDouble,
   BookOpen,
   Home,
   Newspaper,
@@ -30,15 +31,21 @@ const navItems: Array<{
     href: "/admin/dashboard",
     icon: Home,
   },
-  {
-    title: "Voice & AI Admin",
-    href: "/admin/app-admin",
-    icon: Smartphone,
-  },
+  // Hidden / Commented: Sarvam Voice & AI Admin
+  // {
+  //   title: "Voice & AI Admin",
+  //   href: "/admin/app-admin",
+  //   icon: Smartphone,
+  // },
   {
     title: "Blogs",
     href: "/admin/blogs",
     icon: BookOpen,
+  },
+  {
+    title: "Stays & Hotels",
+    href: "/admin/stays",
+    icon: BedDouble,
   },
   {
     title: "News",

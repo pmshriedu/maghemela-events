@@ -77,24 +77,26 @@ model Visitor {
 }
 
 model Accommodation {
-  id           String   @id @default(cuid())
-  slug         String   @unique
-  name         String
-  type         String
-  address      String
-  area         String?
-  rooms        String
-  roomCount    Int      @default(0)
-  contactName  String?
-  contact      String
-  amenities    String[]
-  description  String
-  remarks      String?
-  highlights   String[]
-  stayGuidance String?
-  sortOrder    Int      @default(0)
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id            String   @id @default(cuid())
+  slug          String   @unique
+  name          String
+  type          String
+  address       String
+  area          String?
+  rooms         String
+  roomCount     Int      @default(0)
+  contactName   String?
+  contact       String
+  amenities     String[]
+  description   String
+  remarks       String?
+  highlights    String[]
+  stayGuidance  String?
+  mainImage     String?
+  galleryImages String[] @default([])
+  sortOrder     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
 }
 
 enum Role {

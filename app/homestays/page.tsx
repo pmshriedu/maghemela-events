@@ -16,6 +16,7 @@ import {
   Compass,
   Copy,
   Home,
+  Images,
   Mail,
   MapPin,
   MessageCircle,
@@ -125,54 +126,97 @@ function AccommodationCard({
       }}
       className="group relative overflow-hidden rounded-2xl bg-card border border-border/80 hover:border-primary/40 hover:shadow-xl transition-all duration-300 p-0 h-full flex flex-col cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
     >
-      {/* Top gradient accent bar */}
-      <div
-        className={`h-1.5 w-full bg-gradient-to-r ${
-          isHomestay
-            ? "from-emerald-500 via-teal-500 to-green-600"
-            : "from-amber-500 via-orange-500 to-red-500"
-        }`}
-      />
+      {/* Top Visual Media Header (Main Image OR Gradient Icon Backdrop Fallback) */}
+      <div className="relative h-40 w-full overflow-hidden shrink-0">
+        {accommodation.mainImage ? (
+          <>
+            <img
+              src={accommodation.mainImage}
+              alt={accommodation.name}
+              className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
+          </>
+        ) : (
+          <div
+            className={`relative h-full w-full flex items-center justify-center overflow-hidden bg-gradient-to-br ${
+              isHomestay
+                ? "from-emerald-600/20 via-teal-500/15 to-amber-500/18"
+                : "from-amber-500/22 via-orange-500/16 to-rose-500/15"
+            }`}
+          >
+            {/* Decorative soft ambient halo + faint pattern */}
+            <div
+              aria-hidden="true"
+              className={`absolute h-36 w-36 rounded-full blur-2xl ${
+                isHomestay ? "bg-emerald-400/25" : "bg-amber-400/30"
+              }`}
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 opacity-20"
+              style={{
+                backgroundImage:
+                  "radial-gradient(circle at 1px 1px, currentColor 1px, transparent 0)",
+                backgroundSize: "16px 16px",
+              }}
+            />
+            <div className="relative h-16 w-16 rounded-2xl bg-white/90 dark:bg-stone-900/90 border border-white/80 dark:border-white/15 shadow-md flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
+              {isHomestay ? (
+                <Home className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
+              ) : (
+                <Building2 className="h-8 w-8 text-amber-600 dark:text-amber-400" />
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Top-left Property Type Pill */}
+        <span
+          className={`absolute top-3 left-3 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide backdrop-blur-md shadow-xs ${
+            isHomestay
+              ? "bg-emerald-700/90 text-white border border-emerald-400/40"
+              : "bg-amber-600/90 text-white border border-amber-300/40"
+          }`}
+        >
+          {isHomestay ? (
+            <Home className="h-3 w-3" />
+          ) : (
+            <Building2 className="h-3 w-3" />
+          )}
+          {isHomestay ? "Homestay" : "Hotel / Lodge"}
+        </span>
+
+        {/* Top-right Gallery Count or Remarks */}
+        <div className="absolute top-3 right-3 flex items-center gap-1.5">
+          {accommodation.galleryImages && accommodation.galleryImages.length > 0 && (
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-black/55 text-white backdrop-blur-md">
+              <Images className="h-3 w-3" />
+              {accommodation.galleryImages.length + (accommodation.mainImage ? 1 : 0)}
+            </span>
+          )}
+          {accommodation.remarks ? (
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-rose-600/90 text-white shadow-xs">
+              <AlertCircle className="h-3 w-3 shrink-0" />
+              {accommodation.remarks}
+            </span>
+          ) : accommodation.area ? (
+            <span className="text-[11px] font-semibold text-gray-900 bg-white/90 backdrop-blur-md px-2.5 py-0.5 rounded-full shadow-2xs">
+              {accommodation.area}
+            </span>
+          ) : null}
+        </div>
+      </div>
 
       <div className="p-4 sm:p-5 flex-1 flex flex-col gap-3">
-        {/* Header Badges & Title */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <span
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide ${
-                isHomestay
-                  ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25"
-                  : "bg-amber-500/12 text-amber-800 dark:text-amber-300 border border-amber-500/25"
-              }`}
-            >
-              {isHomestay ? (
-                <Home className="h-3 w-3" />
-              ) : (
-                <Building2 className="h-3 w-3" />
-              )}
-              {isHomestay ? "Homestay" : "Hotel / Lodge"}
-            </span>
-
-            {accommodation.remarks ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/25">
-                <AlertCircle className="h-3 w-3 shrink-0" />
-                {accommodation.remarks}
-              </span>
-            ) : accommodation.area ? (
-              <span className="text-[11px] font-medium text-muted-foreground bg-muted/60 px-2.5 py-0.5 rounded-full">
-                {accommodation.area}
-              </span>
-            ) : null}
-          </div>
-
-          <div>
-            <h3 className="text-lg sm:text-xl font-bold text-foreground group-hover:text-primary transition-colors font-playfair leading-snug">
-              {accommodation.name}
-            </h3>
-            <div className="flex items-center gap-1.5 text-xs sm:text-sm text-muted-foreground mt-1">
-              <MapPin className="h-3.5 w-3.5 text-primary/80 shrink-0" />
-              <span className="truncate">{accommodation.address}</span>
-            </div>
+        {/* Title & Address */}
+        <div>
+          <h3 className="text-lg sm:text-xl font-bold text-foreground group-hover:text-primary transition-colors font-playfair leading-snug">
+            {accommodation.name}
+          </h3>
+          <div className="flex items-center gap-1.5 text-xs sm:text-sm text-muted-foreground mt-1">
+            <MapPin className="h-3.5 w-3.5 text-primary/80 shrink-0" />
+            <span className="truncate">{accommodation.address}</span>
           </div>
         </div>
 
@@ -267,10 +311,24 @@ function StayDetailsModal({
   onOpenChange: (open: boolean) => void;
 }) {
   const [copiedPhone, setCopiedPhone] = useState(false);
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+
+  useEffect(() => {
+    setActivePhotoIndex(0);
+  }, [stay?.slug]);
 
   if (!stay) return null;
 
   const isHomestay = stay.type === "homestay";
+  const allPhotos = Array.from(
+    new Set(
+      [stay.mainImage, ...(stay.galleryImages || [])].filter(
+        (u): u is string => Boolean(u && u.trim())
+      )
+    )
+  );
+  const activePhoto = allPhotos[activePhotoIndex] || allPhotos[0] || null;
+
   const phoneList = parsePhoneNumbers(stay.contact);
   const formattedPhones = phoneList.map(formatIndianPhone);
   const primaryDigits = phoneList[0];
@@ -292,24 +350,46 @@ function StayDetailsModal({
         showCloseButton={false}
         className="w-[calc(100%-1rem)] sm:max-w-xl max-h-[90dvh] p-0 gap-0 rounded-2xl overflow-hidden flex flex-col border border-border shadow-2xl"
       >
-        {/* Top Modal Banner Header */}
+        {/* Top Modal Photo / Icon Backdrop Header */}
         <div
-          className={`relative px-4 pt-5 pb-4 sm:px-6 sm:pt-6 sm:pb-5 text-white shrink-0 bg-gradient-to-br ${
+          className={`relative px-4 pt-5 pb-4 sm:px-6 sm:pt-6 sm:pb-5 text-white shrink-0 overflow-hidden bg-gradient-to-br ${
             isHomestay
               ? "from-emerald-700 via-teal-700 to-emerald-900"
               : "from-amber-600 via-orange-600 to-amber-800"
-          }`}
+          } ${activePhoto ? "min-h-[190px] sm:min-h-[220px] flex flex-col justify-end" : ""}`}
         >
+          {activePhoto ? (
+            <>
+              <img
+                src={activePhoto}
+                alt={stay.name}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/25" />
+            </>
+          ) : (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute right-6 top-1/2 -translate-y-1/2 opacity-15"
+            >
+              {isHomestay ? (
+                <Home className="h-28 w-28 text-white" />
+              ) : (
+                <Building2 className="h-28 w-28 text-white" />
+              )}
+            </div>
+          )}
+
           <button
             type="button"
             onClick={() => onOpenChange(false)}
             aria-label="Close stay details"
-            className="absolute top-3.5 right-3.5 h-9 w-9 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 flex items-center justify-center text-white transition-colors touch-manipulation"
+            className="absolute top-3.5 right-3.5 z-20 h-9 w-9 rounded-full bg-black/35 hover:bg-black/55 border border-white/25 flex items-center justify-center text-white transition-colors touch-manipulation"
           >
             <X className="h-4 w-4" />
           </button>
 
-          <DialogHeader className="text-left pr-10 space-y-2">
+          <DialogHeader className="relative z-10 text-left pr-10 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/20 backdrop-blur-xs border border-white/25 text-white">
                 {isHomestay ? (
@@ -373,6 +453,40 @@ function StayDetailsModal({
               </div>
             </div>
           </div>
+
+          {/* Photo Gallery Strip (when property has photos) */}
+          {allPhotos.length > 0 && (
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <h4 className="text-sm font-bold uppercase tracking-wider text-muted-foreground">
+                  Photos ({allPhotos.length})
+                </h4>
+                <span className="text-[11px] text-muted-foreground">
+                  Tap thumbnail to preview
+                </span>
+              </div>
+              <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
+                {allPhotos.map((photoUrl, idx) => (
+                  <button
+                    key={`${photoUrl}-${idx}`}
+                    type="button"
+                    onClick={() => setActivePhotoIndex(idx)}
+                    className={`relative aspect-[4/3] rounded-lg overflow-hidden border-2 transition-all ${
+                      activePhotoIndex === idx
+                        ? "border-amber-600 ring-2 ring-amber-400/40"
+                        : "border-transparent opacity-80 hover:opacity-100"
+                    }`}
+                  >
+                    <img
+                      src={photoUrl}
+                      alt={`${stay.name} photo ${idx + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Overview */}
           <div className="space-y-2">

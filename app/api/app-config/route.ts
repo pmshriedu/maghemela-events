@@ -21,10 +21,11 @@ export async function GET() {
         dates: "15-21 January 2027",
         location: "Jorethang Nayabazar, Sikkim",
         voice: {
-          enabled: s.voiceEnabled,
-          sarvamApiKey: s.sarvamApiKey,
-          sttModel: s.sarvamSttModel,
-          ttsModel: s.sarvamTtsModel,
+          enabled: false,
+          // Sarvam config commented out / disabled (using ElevenLabs Convai widget)
+          // sarvamApiKey: s.sarvamApiKey,
+          // sttModel: s.sarvamSttModel,
+          // ttsModel: s.sarvamTtsModel,
           speakers: {
             en: s.defaultSpeakerEn,
             hi: s.defaultSpeakerHi,
