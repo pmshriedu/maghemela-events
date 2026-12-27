@@ -14,7 +14,7 @@ import { VisitorProvider } from "@/components/providers/visitor-provider";
 import { VisitorTrackingWrapper } from "@/components/ui/visitor-tracking-popup";
 import { HowToReachPopup } from "@/components/ui/how-to-reach-popup";
 import FloatingMusicPlayer from "@/components/floating-music-player";
-// import FloatingVoiceAgent from "@/components/ai/floating-voice-agent";
+import FloatingFootballTrigger from "@/components/floating-football-trigger";
 import ElevenLabsWidget from "@/components/ai/elevenlabs-widget";
 import OfflineBanner from "@/components/common/offline-banner";
 
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     template: "%s | Maghey Sankranti Mela",
   },
   description:
-    "Experience the 71-year legacy of Maghey Sankranti Mela at Jorethang Nayabazar, Sikkim. Join thousands for cultural performances, adventure activities, holy dips, and festivities celebrating Sikkim's rich heritage from January 15-21.",
+    "Experience the 71-year legacy of Maghey Sankranti Mela at Jorethang Nayabazar, Sikkim. Join thousands for cultural performances, adventure activities, holy dips, and festivities celebrating Sikkim's rich heritage from January 15-22.",
   keywords: [
     "Maghey Sankranti Mela",
     "Jorethang Nayabazar",
@@ -82,7 +82,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Maghey Sankranti Mela - Sikkim's Grandest Cultural Festival",
     description:
-      "Experience 72 years of cultural heritage at Jorethang Nayabazar, Sikkim. Join thousands for cultural performances, adventure activities, and traditional celebrations from January 15-21.",
+      "Experience 72 years of cultural heritage at Jorethang Nayabazar, Sikkim. Join thousands for cultural performances, adventure activities, and traditional celebrations from January 15-22.",
     url: "https://magheymela.com",
     siteName: "Maghey Sankranti Mela",
     locale: "en_US",
@@ -178,7 +178,7 @@ export default function RootLayout({
               description:
                 "Sikkim's grandest cultural festival celebrating 72 years of heritage, tradition, and unity at the sacred confluence of Rangeet and Rammam rivers.",
               startDate: "2027-01-15",
-              endDate: "2027-01-21",
+              endDate: "2027-01-22",
               eventStatus: "https://schema.org/EventScheduled",
               eventAttendanceMode:
                 "https://schema.org/OfflineEventAttendanceMode",
@@ -227,7 +227,7 @@ export default function RootLayout({
             <HowToReachPopup />
             <VisitorTrackingWrapper />
             <FloatingMusicPlayer />
-            {/* <FloatingVoiceAgent /> */}
+            <FloatingFootballTrigger />
             <ElevenLabsWidget />
           </VisitorProvider>
         </SessionProviderWrapper>

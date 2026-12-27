@@ -27,6 +27,7 @@ import {
   Calendar,
   Star,
   Smartphone,
+  Trophy,
   UserCheck,
 } from "lucide-react";
 
@@ -73,6 +74,12 @@ const navItems: Array<{
     href: "/admin/stays",
     icon: BedDouble,
     description: "Hotels, lodges & photos",
+  },
+  {
+    title: "Gold Cup '27",
+    href: "/admin/football",
+    icon: Trophy,
+    description: "Football fixtures & scores",
   },
   {
     title: "Reviews",

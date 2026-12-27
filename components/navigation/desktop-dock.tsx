@@ -13,6 +13,7 @@ import {
   Info,
   Newspaper,
   Phone,
+  Trophy,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { NavigationBlocker } from "@/components/ui/navigation-blocker";
@@ -28,6 +29,7 @@ interface NavItem {
 const navItems: NavItem[] = [
   { href: "/", icon: Home, label: "Home", group: "primary" },
   { href: "/events", icon: Calendar, label: "Events", group: "primary" },
+  { href: "/football", icon: Trophy, label: "Gold Cup", group: "explore" },
   { href: "/map", icon: Compass, label: "Map", group: "primary" },
   { href: "/homestays", icon: BedDouble, label: "Stays", group: "primary" },
   { href: "/about", icon: Info, label: "About", group: "explore" },

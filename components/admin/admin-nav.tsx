@@ -17,6 +17,7 @@ import {
   Menu,
   X,
   Smartphone,
+  Trophy,
   UserCheck,
 } from "lucide-react";
 
@@ -46,6 +47,11 @@ const navItems: Array<{
     title: "Stays & Hotels",
     href: "/admin/stays",
     icon: BedDouble,
+  },
+  {
+    title: "Gold Cup '27",
+    href: "/admin/football",
+    icon: Trophy,
   },
   {
     title: "News",

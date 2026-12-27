@@ -52,7 +52,7 @@ export const HOMESTAYS: Homestay[] = [
       "Warm cultural immersion ideal for families and small groups",
     ],
     stayGuidance:
-      "Contact the host directly by phone to reserve cottages ahead of the Jan 15–21 Maghey Sankranti Mela rush.",
+      "Contact the host directly by phone to reserve cottages ahead of the Jan 15–22 Maghey Sankranti Mela rush.",
   },
   {
     id: 2,
@@ -172,7 +172,7 @@ export const HOMESTAYS: Homestay[] = [
       "Ideal base for cultural troupes and extended family visits",
     ],
     stayGuidance:
-      "Call directly to check multi-room group bookings for Jan 15–21 festival week.",
+      "Call directly to check multi-room group bookings for Jan 15–22 festival week.",
   },
   {
     id: 7,
@@ -223,7 +223,7 @@ export const HOTELS: Homestay[] = [
       "Convenient 3-room lodge for solo travelers and small families",
     ],
     stayGuidance:
-      "Call Ajay Rai (+91 79081 28787) directly to check room availability during Jan 15–21.",
+      "Call Ajay Rai (+91 79081 28787) directly to check room availability during Jan 15–22.",
   },
   {
     id: 9,
@@ -311,7 +311,7 @@ export const HOTELS: Homestay[] = [
       "Quick walking access to Main Cultural Stage and bazaar stalls",
     ],
     stayGuidance:
-      "Call Sannak Gurung (+91 83708 21555) directly for Jan 15–21 festival reservations.",
+      "Call Sannak Gurung (+91 83708 21555) directly for Jan 15–22 festival reservations.",
   },
   {
     id: 13,
@@ -511,7 +511,7 @@ export const HOTELS: Homestay[] = [
       "Direct inquiry with Jitakchar Silwal",
     ],
     stayGuidance:
-      "Call Jitakchar Silwal (+91 86705 79273) directly for room availability during Jan 15–21.",
+      "Call Jitakchar Silwal (+91 86705 79273) directly for room availability during Jan 15–22.",
   },
   {
     id: 22,
@@ -577,7 +577,7 @@ export const HOTELS: Homestay[] = [
       "Direct assistance from Bikram Rai",
     ],
     stayGuidance:
-      "Call Bikram Rai (+91 97332 30695) directly for Jan 15–21 reservations.",
+      "Call Bikram Rai (+91 97332 30695) directly for Jan 15–22 reservations.",
   },
   {
     id: 25,

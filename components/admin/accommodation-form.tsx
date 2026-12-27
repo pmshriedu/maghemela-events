@@ -702,7 +702,7 @@ export function AccommodationForm({
                 onChange={(e) =>
                   setFormData({ ...formData, stayGuidance: e.target.value })
                 }
-                placeholder="Call the manager ahead of Jan 15–21 festival dates to confirm availability."
+                placeholder="Call the manager ahead of Jan 15–22 festival dates to confirm availability."
               />
             </div>
           </div>

@@ -1,5 +1,5 @@
 import { NextRequest } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getAllNews } from "@/lib/news-queries";
 import { jsonWithCors, handleOptions } from "@/lib/cors";
 
 export async function OPTIONS() {
@@ -8,14 +8,13 @@ export async function OPTIONS() {
 
 export async function GET(request: NextRequest) {
   try {
-    const news = await prisma.news.findMany({
-      orderBy: { createdAt: "desc" },
-    });
+    const news = await getAllNews();
 
     const mapped = news.map((n) => ({
       id: n.id,
       title: n.title,
       message: n.content,
+      link: n.link ?? null,
       category: "announcement",
       date: n.createdAt.toISOString(),
       eventDate: n.eventDate ? n.eventDate.toISOString() : null,

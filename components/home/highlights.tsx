@@ -18,8 +18,9 @@ const highlights = [
     title: "Sports & Games",
     category: "Athletics",
     icon: Trophy,
+    href: "/football",
     description:
-      "All India CM Gold Cup Football matches, traditional sports competitions, and games for all ages.",
+      "12th All India CM Gold Cup Football matches, traditional sports competitions, and games for all ages.",
     image: "/assets/Festival Highlights/sports.jpg",
     accent: "from-emerald-500 to-teal-600",
   },
@@ -56,7 +57,7 @@ export function Highlights() {
         >
           <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-amber-500/12 border border-amber-500/25 text-amber-800 dark:text-amber-300 text-xs font-semibold tracking-wide mb-3">
             <Compass className="h-3.5 w-3.5" />
-            <span>15–21 January · Curated Experiences</span>
+            <span>15–22 January · Curated Experiences</span>
           </div>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold mb-3 text-balance font-playfair tracking-tight text-foreground">
             Festival Highlights
@@ -80,7 +81,7 @@ export function Highlights() {
                 className="group"
               >
                 <Link
-                  href="/events"
+                  href={(highlight as { href?: string }).href || "/events"}
                   className="h-full rounded-2xl overflow-hidden bg-card border border-border/80 hover:border-amber-500/45 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col"
                 >
                   <div className="relative aspect-[4/3] bg-amber-100 dark:bg-stone-900 overflow-hidden">

@@ -18,7 +18,7 @@ const FESTIVE_DOTS = [
 
 export function FestivalLoader({
   label = "Maghey Sankranti Mela",
-  sublabel = "15–21 Jan · Jorethang",
+  sublabel = "15–22 Jan · Jorethang",
   fullScreen = true,
   className = "",
 }: FestivalLoaderProps) {
@@ -26,6 +26,7 @@ export function FestivalLoader({
     <div
       role="status"
       aria-live="polite"
+      data-fullscreen-loader={fullScreen ? "true" : undefined}
       className={`${
         fullScreen
           ? "min-h-screen w-full bg-[#fffbf2]"

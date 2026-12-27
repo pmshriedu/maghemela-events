@@ -15,6 +15,7 @@ import {
   LayoutGrid,
   Newspaper,
   Phone,
+  Trophy,
   X,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -29,6 +30,12 @@ const primaryTabs = [
 ];
 
 const moreItems = [
+  {
+    href: "/football",
+    icon: Trophy,
+    label: "Gold Cup '27",
+    subtitle: "5–22 Jan · Football",
+  },
   {
     href: "/about",
     icon: Info,
@@ -134,7 +141,7 @@ export function MobileNav() {
                     Explore Festival
                   </h3>
                   <p className="text-[11px] text-muted-foreground">
-                    15–21 January · Jorethang Nayabazar
+                    15–22 January · Jorethang Nayabazar
                   </p>
                 </div>
                 <button

@@ -200,7 +200,7 @@ export default function FloatingVoiceAgent() {
       speechText:
         "Namaste! I am Maghe AI, your festival guide for Maghey Sankranti Mela in Jorethang. Ask me in chat or start a Live Call anytime.",
       content:
-        "Namaste! I'm **Maghe AI**, your official concierge for **Maghey Sankranti Mela** in Jorethang, Sikkim.\n\n• Ask me about **concerts, past events, Jan 15–21 schedules, stage maps, or homestays** in English, हिंदी, or Hinglish.\n• Want hands-free voice? Tap **Live Call** below to speak directly with Sanchita.",
+        "Namaste! I'm **Maghe AI**, your official concierge for **Maghey Sankranti Mela** in Jorethang, Sikkim.\n\n• Ask me about **concerts, past events, Jan 15–22 schedules, stage maps, or homestays** in English, हिंदी, or Hinglish.\n• Want hands-free voice? Tap **Live Call** below to speak directly with Sanchita.",
       timestamp: new Date(),
     },
   ]);

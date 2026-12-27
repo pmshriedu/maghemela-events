@@ -333,3 +333,103 @@ elevenlabs-convai {
 }
 
 /* Default system cursors - no custom cursors */
+
+/* GPU Compositor Keyframes for Floating Football Idle Bounce & Spin */
+@keyframes football-idle-bounce {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1.03, 0.95);
+  }
+  14.9% {
+    transform: translate3d(0, -18px, 0) scale(0.96, 1.04);
+  }
+  29.8% {
+    transform: translate3d(0, 0, 0) scale(1.09, 0.9);
+  }
+  41.9% {
+    transform: translate3d(0, -10px, 0) scale(0.97, 1.03);
+  }
+  52.8% {
+    transform: translate3d(0, 0, 0) scale(1.04, 0.95);
+  }
+  60.9% {
+    transform: translate3d(0, -4px, 0) scale(0.99, 1.01);
+  }
+  67.65%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1, 1);
+  }
+}
+
+@keyframes football-idle-spin {
+  0% {
+    transform: rotate(0deg);
+    animation-timing-function: ease-out;
+  }
+  23.7% {
+    transform: rotate(210deg);
+    animation-timing-function: ease-out;
+  }
+  48.7% {
+    transform: rotate(320deg);
+    animation-timing-function: ease-out;
+  }
+  67.65%,
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes football-idle-shadow {
+  0% {
+    transform: translateX(-50%) scaleX(1.05);
+    opacity: 0.45;
+  }
+  14.9% {
+    transform: translateX(-50%) scaleX(0.52);
+    opacity: 0.16;
+  }
+  29.8% {
+    transform: translateX(-50%) scaleX(1.12);
+    opacity: 0.52;
+  }
+  41.9% {
+    transform: translateX(-50%) scaleX(0.68);
+    opacity: 0.24;
+  }
+  52.8% {
+    transform: translateX(-50%) scaleX(1.04);
+    opacity: 0.42;
+  }
+  60.9% {
+    transform: translateX(-50%) scaleX(0.85);
+    opacity: 0.3;
+  }
+  67.65%,
+  100% {
+    transform: translateX(-50%) scaleX(0.95);
+    opacity: 0.38;
+  }
+}
+
+.animate-football-idle-bounce {
+  animation: football-idle-bounce 3.4s ease-in-out infinite;
+  will-change: transform;
+}
+
+.animate-football-idle-spin {
+  animation: football-idle-spin 3.4s ease-out infinite;
+  will-change: transform;
+}
+
+.animate-football-idle-shadow {
+  animation: football-idle-shadow 3.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-football-idle-bounce,
+  .animate-football-idle-spin,
+  .animate-football-idle-shadow {
+    animation: none !important;
+  }
+}

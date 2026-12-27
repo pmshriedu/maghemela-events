@@ -114,7 +114,7 @@ export default function AboutPage() {
               <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1 text-xs sm:text-sm">
                 <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-card border border-border">
                   <Calendar className="h-3.5 w-3.5 text-primary" />
-                  <span>15–21 January</span>
+                  <span>15–22 January</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-card border border-border">
                   <MapPin className="h-3.5 w-3.5 text-emerald-600" />
@@ -287,7 +287,7 @@ export default function AboutPage() {
             <div className="rounded-2xl sm:rounded-3xl bg-gradient-to-br from-amber-500/12 via-card to-emerald-500/10 border border-amber-500/25 p-6 sm:p-8 text-center sm:text-left flex flex-col sm:flex-row sm:items-center justify-between gap-6">
               <div className="space-y-2 max-w-xl">
                 <h2 className="text-xl sm:text-2xl font-bold font-playfair text-foreground">
-                  Join the Celebration (15–21 January)
+                  Join the Celebration (15–22 January)
                 </h2>
                 <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                   Be part of our 72-year continuing legacy at Jorethang

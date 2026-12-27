@@ -18,7 +18,7 @@ export async function GET() {
       config: {
         appName: "Maghe",
         festivalName: "Maghey Sankranti Mela 2027",
-        dates: "15-21 January 2027",
+        dates: "15-22 January 2027",
         location: "Jorethang Nayabazar, Sikkim",
         voice: {
           enabled: false,

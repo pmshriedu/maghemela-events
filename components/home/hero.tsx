@@ -277,7 +277,7 @@ export default function Hero() {
             <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2 sm:gap-2.5 mb-3.5 sm:mb-5">
               <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/12 backdrop-blur-md border border-white/25 text-white text-xs sm:text-sm font-medium shadow-md">
                 <Calendar className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-amber-400 shrink-0" />
-                <span>15–21 January</span>
+                <span>15–22 January</span>
               </div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/12 backdrop-blur-md border border-white/25 text-white text-xs sm:text-sm font-medium shadow-md">
                 <MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-emerald-400 shrink-0" />
@@ -291,7 +291,7 @@ export default function Hero() {
               confluence of Rangeet and Rammam rivers. Celebrating 72 years of
               heritage, tradition, and unity from{" "}
               <span className="text-amber-300 font-semibold">
-                January 15-21
+                January 15-22
               </span>{" "}
               at Jorethang Nayabazar, Namchi District.
             </p>

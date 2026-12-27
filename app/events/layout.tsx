@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const metadata: Metadata = {
   title: "Events & Activities - Maghey Sankranti Mela",
   description:
-    "Explore all events and activities at Maghey Sankranti Mela. From cultural performances to adventure sports, spiritual ceremonies, and food festivals at Jorethang Nayabazar, Sikkim from January 15-21.",
+    "Explore all events and activities at Maghey Sankranti Mela. From cultural performances to adventure sports, spiritual ceremonies, and food festivals at Jorethang Nayabazar, Sikkim from January 15-22.",
   keywords: [
     "Maghey Sankranti events",
     "festival activities",

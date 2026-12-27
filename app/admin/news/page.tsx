@@ -2,6 +2,7 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
+import { getAllNews } from "@/lib/news-queries";
 import { NewsTable } from "@/components/admin/news-table";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,11 +18,7 @@ export default async function AdminNewsPage() {
   }
 
   const [news, newsStats] = await Promise.all([
-    prisma.news.findMany({
-      orderBy: {
-        createdAt: "desc",
-      },
-    }),
+    getAllNews(),
     {
       total: await prisma.news.count(),
       thisMonth: await prisma.news.count({

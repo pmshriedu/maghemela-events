@@ -161,7 +161,7 @@ export function Banner() {
 
             <div className="inline-flex items-center gap-1.5 text-[11px] sm:text-xs font-medium text-muted-foreground">
               <Calendar className="h-3.5 w-3.5 text-amber-600 shrink-0" />
-              <span>15–21 January · Jorethang</span>
+              <span>15–22 January · Jorethang</span>
             </div>
           </div>
 

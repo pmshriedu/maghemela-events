@@ -449,7 +449,7 @@ function StayDetailsModal({
               </div>
               <div className="mt-1 flex items-center gap-1.5 text-sm font-bold text-foreground">
                 <Calendar className="h-4 w-4 text-primary shrink-0" />
-                <span>15–21 Jan</span>
+                <span>15–22 Jan</span>
               </div>
             </div>
           </div>
@@ -549,7 +549,7 @@ function StayDetailsModal({
                 </h4>
                 <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">
                   {stay.stayGuidance ||
-                    "Confirm room availability early ahead of Maghey Sankranti Mela week (Jan 15–21)."}
+                    "Confirm room availability early ahead of Maghey Sankranti Mela week (Jan 15–22)."}
                 </p>
               </div>
             </div>
@@ -686,7 +686,7 @@ function StayDetailsModal({
               </a>
               <a
                 href={`https://wa.me/91${primaryDigits}?text=${encodeURIComponent(
-                  `Namaste! I found ${stay.name} on the Maghey Sankranti Mela portal and would like to inquire about booking during Jan 15–21.`
+                  `Namaste! I found ${stay.name} on the Maghey Sankranti Mela portal and would like to inquire about booking during Jan 15–22.`
                 )}`}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -834,7 +834,7 @@ export default function HomestaysPage() {
             >
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-card/90 border border-border shadow-2xs text-xs font-semibold text-primary mb-4">
                 <Calendar className="h-3.5 w-3.5" />
-                <span>15–21 January · Jorethang &amp; West Sikkim</span>
+                <span>15–22 January · Jorethang &amp; West Sikkim</span>
               </div>
 
               <h1 className="text-3xl sm:text-5xl font-bold text-foreground font-playfair tracking-tight mb-3">
@@ -1049,7 +1049,7 @@ export default function HomestaysPage() {
                 <div>
                   <h2 className="text-xl sm:text-2xl font-bold text-foreground font-playfair flex items-center gap-2">
                     <ShieldCheck className="h-5 w-5 text-primary shrink-0" />
-                    <span>Visitor Stay Guidelines (15–21 January)</span>
+                    <span>Visitor Stay Guidelines (15–22 January)</span>
                   </h2>
                   <p className="text-xs sm:text-sm text-muted-foreground mt-1">
                     Tips for smooth booking and authentic Sikkimese hospitality during
@@ -1075,7 +1075,7 @@ export default function HomestaysPage() {
                     <span>Booking Recommendations</span>
                   </h3>
                   <ul className="text-xs sm:text-sm space-y-2 text-muted-foreground">
-                    <li>• Book early — festival demand peaks between 15–21 January</li>
+                    <li>• Book early — festival demand peaks between 15–22 January</li>
                     <li>• Call hosts/managers directly for live room availability</li>
                     <li>• Check properties in Baiguney, Sisney &amp; Chakhung for group stays</li>
                     <li>• Tap any card above for full amenities &amp; directions</li>

@@ -132,7 +132,7 @@ export default function EventsPage() {
   const events = [
     {
       title: "Sandhya Aarati",
-      date: "15-21 January",
+      date: "15-22 January",
       time: "5pm-6pm",
       location: "River Confluence",
       description:
@@ -145,7 +145,7 @@ export default function EventsPage() {
     },
     {
       title: "Traditional Culture & Heritage Mela",
-      date: "15-21 January",
+      date: "15-22 January",
       time: "24/7",
       location: "Heritage Pavilion",
       description:
@@ -158,7 +158,7 @@ export default function EventsPage() {
     },
     {
       title: "Golden Music & Dance Competition",
-      date: "15-21 January",
+      date: "15-22 January",
       time: "10:00 AM - 8:00 PM",
       location: "Main Stage",
       description:
@@ -170,22 +170,22 @@ export default function EventsPage() {
       image: "/assets/gallery/eve/Golden Music & Dance Competition.jpeg",
     },
     {
-      title: "11th All India Chief Minister's Gold Cup Football Tournament",
-      date: "5-21 January",
-      time: "11am-5pm",
-      location: "Renovated Football Stadium",
+      title: "12th All India Chief Minister's Gold Cup Football Tournament",
+      date: "5-22 January 2027",
+      time: "1:30 PM (Final 12:00 PM)",
+      location: "Jorethang Football Stadium",
       description:
-        "AIFF-guided football tournament featuring local and regional teams",
+        "16 teams competing in knockout football fixtures from 5 Jan to the Grand Final on 22 Jan 2027",
       category: "Sports",
       group: "Sports & Adventure",
       color: "from-green-500 to-emerald-500",
       icon: Trophy,
-      image:
-        "/assets/gallery/eve/11th All India Chief Minister's Gold Cup Football Tournament.jpeg",
+      href: "/football",
+      image: "/footballbanner.jpeg",
     },
     {
       title: "Agriculture & Floriculture Exhibition",
-      date: "15-21 January",
+      date: "15-22 January",
       time: "9:00 AM - 7:00 PM",
       location: "Agriculture Pavilion",
       description:
@@ -198,7 +198,7 @@ export default function EventsPage() {
     },
     {
       title: "Adventure & River Tourism Activities",
-      date: "15-21 January",
+      date: "15-22 January",
       time: "8:00 AM - 6:00 PM",
       location: "Adventure Zone & Riverside",
       description:
@@ -211,7 +211,7 @@ export default function EventsPage() {
     },
     {
       title: "SARAS Mela",
-      date: "15-21 January",
+      date: "15-22 January",
       time: "24/7",
       location: "Women's Pavilion",
       description:
@@ -224,7 +224,7 @@ export default function EventsPage() {
     },
     {
       title: "Bangey Bazar 2.0",
-      date: "15-21 January",
+      date: "15-22 January",
       time: "24/7",
       location: "Main Festival Ground",
       description:
@@ -237,7 +237,7 @@ export default function EventsPage() {
     },
     {
       title: "Investors Meet & Business Summit",
-      date: "15-21 January",
+      date: "15-22 January",
       time: "10am-10pm",
       location: "Business Pavilion",
       description:
@@ -250,7 +250,7 @@ export default function EventsPage() {
     },
     {
       title: "Food & Cuisine Festival",
-      date: "15-21 January",
+      date: "15-22 January",
       time: "24/7",
       location: "Food Court & Stalls",
       description:
@@ -263,7 +263,7 @@ export default function EventsPage() {
     },
     {
       title: "Teen's Street",
-      date: "15-21 January",
+      date: "15-22 January",
       time: "10am - 12pm",
       location: "Youth Zone",
       description:
@@ -276,7 +276,7 @@ export default function EventsPage() {
     },
     {
       title: "Children's Fun Zone",
-      date: "15-21 January",
+      date: "15-22 January",
       time: "10am-10pm",
       location: "Kids Area",
       description:
@@ -289,7 +289,7 @@ export default function EventsPage() {
     },
     {
       title: "Tourism Promotion & Destination Showcase",
-      date: "15-21 January",
+      date: "15-22 January",
       time: "24/7",
       location: "Tourism Pavilion",
       description:
@@ -303,7 +303,7 @@ export default function EventsPage() {
     },
     {
       title: "Government Services & Public Outreach Pavilion",
-      date: "15-21 January",
+      date: "15-22 January",
       time: "10am-10pm",
       location: "Government Pavilion",
       description:
@@ -317,7 +317,7 @@ export default function EventsPage() {
     },
     {
       title: "Merchandise",
-      date: "15-21 January",
+      date: "15-22 January",
       time: "24/7",
       location: "Merchandise Stalls",
       description:
@@ -330,7 +330,7 @@ export default function EventsPage() {
     },
     {
       title: "Rural Sports & Others",
-      date: "5-21 January",
+      date: "5-22 January",
       time: "8am - 5pm",
       location: "Sports Ground",
       description:
@@ -379,7 +379,7 @@ export default function EventsPage() {
             >
               <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-card/90 border border-border text-xs font-semibold text-primary mb-4">
                 <Calendar className="h-3.5 w-3.5" />
-                <span>Seven Days · 16 Major Festival Attractions</span>
+                <span>Eight Days · 16 Major Festival Attractions</span>
               </div>
               <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold text-foreground mb-4 font-playfair tracking-tight">
                 Events &amp; Activities
@@ -393,7 +393,7 @@ export default function EventsPage() {
               <div className="flex flex-wrap justify-center gap-2.5 text-xs sm:text-sm">
                 <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-card rounded-full border border-border">
                   <Calendar className="h-3.5 w-3.5 text-primary" />
-                  <span>15–21 January</span>
+                  <span>15–22 January</span>
                 </span>
                 <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-card rounded-full border border-border">
                   <MapPin className="h-3.5 w-3.5 text-emerald-600" />
@@ -422,11 +422,20 @@ export default function EventsPage() {
               <h2 className="text-2xl sm:text-4xl font-bold text-foreground font-playfair">
                 Jorethang–Nayabazar Maghey Sankranti Mela – 2027
               </h2>
-              <div className="pt-2">
+              <div className="pt-2 flex flex-wrap justify-center gap-2.5">
                 <Link href="/map">
                   <Button className="rounded-full bg-gradient-to-r from-amber-600 to-orange-600 text-white font-semibold gap-2">
                     <Compass className="h-4 w-4" />
                     <span>Open Live Interactive Map</span>
+                  </Button>
+                </Link>
+                <Link href="/football">
+                  <Button
+                    variant="outline"
+                    className="rounded-full border-amber-500/40 font-semibold gap-2"
+                  >
+                    <Trophy className="h-4 w-4 text-amber-600" />
+                    <span>2027 Gold Cup Fixtures</span>
                   </Button>
                 </Link>
               </div>
@@ -634,6 +643,17 @@ export default function EventsPage() {
                         <MapPin className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
                         <span>{event.location}</span>
                       </div>
+                      {(event as { href?: string }).href && (
+                        <div className="pt-2">
+                          <Link
+                            href={(event as { href?: string }).href!}
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-700 hover:text-amber-800 dark:text-amber-300"
+                          >
+                            <Trophy className="h-3.5 w-3.5" />
+                            <span>View Fixtures &amp; Bracket →</span>
+                          </Link>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </div>

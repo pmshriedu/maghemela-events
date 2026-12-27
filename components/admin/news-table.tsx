@@ -4,10 +4,11 @@ import { useState } from "react"
 import type { News } from "@prisma/client"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
-import { Edit, Trash2 } from "lucide-react"
+import { Edit, ExternalLink, Trash2 } from "lucide-react"
 import { format } from "date-fns"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
+import { normalizeNewsLink } from "@/lib/news-utils"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -42,7 +43,7 @@ export function NewsTable({ news }: { news: News[] }) {
       })
 
       router.refresh()
-    } catch (error) {
+    } catch {
       toast({
         title: "Error",
         description: "Failed to delete news article",
@@ -56,12 +57,13 @@ export function NewsTable({ news }: { news: News[] }) {
 
   return (
     <>
-      <div className="rounded-md border">
+      <div className="rounded-md border overflow-x-auto">
         <Table>
           <TableHeader>
             <TableRow>
               <TableHead>Title</TableHead>
               <TableHead>Event Date</TableHead>
+              <TableHead>External Link</TableHead>
               <TableHead>Created</TableHead>
               <TableHead className="text-right">Actions</TableHead>
             </TableRow>
@@ -69,26 +71,48 @@ export function NewsTable({ news }: { news: News[] }) {
           <TableBody>
             {news.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={4} className="text-center text-muted-foreground">
+                <TableCell colSpan={5} className="text-center text-muted-foreground">
                   No news articles found
                 </TableCell>
               </TableRow>
             ) : (
-              news.map((item) => (
-                <TableRow key={item.id}>
-                  <TableCell className="font-medium">{item.title}</TableCell>
-                  <TableCell>{item.eventDate ? format(new Date(item.eventDate), "MMM d, yyyy") : "—"}</TableCell>
-                  <TableCell>{format(new Date(item.createdAt), "MMM d, yyyy")}</TableCell>
-                  <TableCell className="text-right space-x-2">
-                    <Button variant="ghost" size="sm" onClick={() => router.push(`/admin/news/${item.id}`)}>
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button variant="ghost" size="sm" onClick={() => setDeleteId(item.id)}>
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))
+              news.map((item) => {
+                const safeLink = normalizeNewsLink(item.link)
+                return (
+                  <TableRow key={item.id}>
+                    <TableCell className="font-medium max-w-xs truncate">{item.title}</TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {item.eventDate ? format(new Date(item.eventDate), "MMM d, yyyy") : "—"}
+                    </TableCell>
+                    <TableCell>
+                      {safeLink ? (
+                        <a
+                          href={safeLink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-2.5 py-0.5 text-xs font-medium text-amber-800 hover:bg-amber-100 transition-colors"
+                        >
+                          <span>Open Link</span>
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      ) : (
+                        <span className="text-muted-foreground">—</span>
+                      )}
+                    </TableCell>
+                    <TableCell className="whitespace-nowrap">
+                      {format(new Date(item.createdAt), "MMM d, yyyy")}
+                    </TableCell>
+                    <TableCell className="text-right space-x-2 whitespace-nowrap">
+                      <Button variant="ghost" size="sm" onClick={() => router.push(`/admin/news/${item.id}`)}>
+                        <Edit className="h-4 w-4" />
+                      </Button>
+                      <Button variant="ghost" size="sm" onClick={() => setDeleteId(item.id)}>
+                        <Trash2 className="h-4 w-4 text-destructive" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                )
+              })
             )}
           </TableBody>
         </Table>

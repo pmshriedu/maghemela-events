@@ -1,17 +1,15 @@
-import { prisma } from "@/lib/prisma";
+import { getAllNews } from "@/lib/news-queries";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ArrowRight, Calendar, Newspaper } from "lucide-react";
+import { ArrowRight, Calendar, ExternalLink, Newspaper } from "lucide-react";
 import { format } from "date-fns";
 import Link from "next/link";
+import { getNewsLinkLabel, normalizeNewsLink } from "@/lib/news-utils";
 
 export async function NewsPreview() {
-  let news: any[] = [];
+  let news: Awaited<ReturnType<typeof getAllNews>> = [];
   try {
-    news = await prisma.news.findMany({
-      take: 3,
-      orderBy: { createdAt: "desc" },
-    });
+    news = await getAllNews(3);
   } catch (error) {
     console.error("Failed to fetch news:", error);
   }
@@ -48,9 +46,13 @@ export async function NewsPreview() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-          {news.map((item) => (
-            <Link key={item.id} href="/news" className="group block h-full">
-              <Card className="h-full rounded-2xl bg-card border border-border/80 hover:border-amber-500/45 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col">
+          {news.map((item) => {
+            const safeLink = normalizeNewsLink(item.link);
+            return (
+              <Card
+                key={item.id}
+                className="group h-full rounded-2xl bg-card border border-border/80 hover:border-amber-500/45 hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col"
+              >
                 <CardHeader className="pb-3">
                   <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-300 bg-amber-500/10 border border-amber-500/20 px-2.5 py-1 rounded-full w-fit mb-2">
                     <Calendar className="h-3.5 w-3.5" />
@@ -58,22 +60,41 @@ export async function NewsPreview() {
                       ? format(new Date(item.eventDate), "MMM d, yyyy")
                       : format(new Date(item.createdAt), "MMM d, yyyy")}
                   </div>
-                  <CardTitle className="text-lg sm:text-xl font-playfair leading-snug group-hover:text-primary transition-colors">
-                    {item.title}
-                  </CardTitle>
+                  <Link href="/news" className="block">
+                    <CardTitle className="text-lg sm:text-xl font-playfair leading-snug group-hover:text-primary transition-colors">
+                      {item.title}
+                    </CardTitle>
+                  </Link>
                 </CardHeader>
                 <CardContent className="flex-1 flex flex-col justify-between gap-4">
                   <p className="text-xs sm:text-sm text-muted-foreground line-clamp-3 leading-relaxed">
                     {item.content}
                   </p>
-                  <div className="flex items-center text-xs font-semibold text-primary">
-                    <span>Read Notice</span>
-                    <ArrowRight className="ml-1.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/50">
+                    <Link
+                      href="/news"
+                      className="inline-flex items-center text-xs font-semibold text-primary hover:underline"
+                    >
+                      <span>Read Notice</span>
+                      <ArrowRight className="ml-1.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
+                    </Link>
+
+                    {safeLink && (
+                      <a
+                        href={safeLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/12 hover:bg-amber-500/20 border border-amber-500/30 px-2.5 py-1 text-[11px] font-semibold text-amber-800 dark:text-amber-300 transition-colors"
+                      >
+                        <span>{getNewsLinkLabel(safeLink)}</span>
+                        <ExternalLink className="h-3 w-3 shrink-0" />
+                      </a>
+                    )}
                   </div>
                 </CardContent>
               </Card>
-            </Link>
-          ))}
+            );
+          })}
         </div>
 
         <div className="mt-8 text-center md:hidden">

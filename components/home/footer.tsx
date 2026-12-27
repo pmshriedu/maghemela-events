@@ -13,6 +13,7 @@ import Link from "next/link";
 const quickLinks = [
   { href: "/about", label: "About Us" },
   { href: "/events", label: "Events" },
+  { href: "/football", label: "Gold Cup '27" },
   { href: "/map", label: "Festival Map" },
   { href: "/homestays", label: "Homestays" },
   { href: "/gallery", label: "Gallery" },
@@ -65,7 +66,7 @@ export function Footer() {
             <div className="flex flex-wrap gap-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-300/30 text-amber-200 text-xs font-semibold">
                 <Calendar className="h-3.5 w-3.5 text-amber-300" />
-                <span>15–21 January</span>
+                <span>15–22 January</span>
               </span>
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-amber-100 text-xs font-medium">
                 <MapPin className="h-3.5 w-3.5 text-emerald-300" />

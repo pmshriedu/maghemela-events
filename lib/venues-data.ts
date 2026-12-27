@@ -53,8 +53,8 @@ export const VENUES: VenueData[] = [
   },
   {
     id: "venue-football-stadium",
-    name: "Renovated Jorethang Football Stadium",
-    description: "State-of-the-art turf stadium hosting the prestigious 11th All India Chief Minister's Gold Cup Football Tournament featuring top regional teams.",
+    name: "Jorethang Football Stadium",
+    description: "State-of-the-art turf stadium hosting the prestigious 12th All India Chief Minister's Gold Cup Football Tournament (5–22 January 2027) featuring 16 regional, national, and international teams.",
     category: "Sports",
     address: "Stadium Road",
     city: "Jorethang",

@@ -1,9 +1,8 @@
 import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
-import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { redirect, notFound } from "next/navigation";
+import { getNewsById } from "@/lib/news-queries";
 import { NewsForm } from "@/components/admin/news-form";
-import { notFound } from "next/navigation";
 
 export default async function EditNewsPage({
   params,
@@ -17,9 +16,7 @@ export default async function EditNewsPage({
     redirect("/admin/login");
   }
 
-  const news = await prisma.news.findUnique({
-    where: { id },
-  });
+  const news = await getNewsById(id);
 
   if (!news) {
     notFound();

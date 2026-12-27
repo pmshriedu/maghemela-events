@@ -43,7 +43,7 @@ export default function ContactPage() {
       icon: Calendar,
       title: "Festival Dates & Hours",
       details: [
-        "15th January – 21st January (7 Days)",
+        "15th January – 22nd January (8 Days)",
         "Daily Events: 6:00 AM – 10:00 PM",
       ],
       accent: "text-orange-600 dark:text-orange-400 bg-orange-500/12",

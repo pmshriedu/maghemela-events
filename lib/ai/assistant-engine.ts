@@ -587,8 +587,8 @@ RULES:
 
     const reply =
       activeLang === "hi"
-        ? `**मेला कार्यक्रमों का पूरा विवरण (कुल ${totalCount} कार्यक्रम)**\n\n• **बीते (Past) कॉन्सर्ट्स व इवेंट्स:** ${pastCount}\n• **आगामी दिनांकित इवेंट्स:** ${upcomingCount}\n• **वार्षिक मेला गतिविधियां (15–21 जनवरी):** ${activityCount}\n\nआप नीचे प्रमुख कार्यक्रम देख सकते हैं या सभी इवेंट्स ब्राउज़ कर सकते हैं।`
-        : `**Maghey Mela Event Summary (${totalCount} Total Programs)**\n\n• **Past Events (concluded):** ${pastCount}\n• **Upcoming Dated Concerts:** ${upcomingCount}\n• **Seasonal Mela Activities (15–21 Jan):** ${activityCount}\n\nExplore highlights below or browse the full Events schedule!`;
+        ? `**मेला कार्यक्रमों का पूरा विवरण (कुल ${totalCount} कार्यक्रम)**\n\n• **बीते (Past) कॉन्सर्ट्स व इवेंट्स:** ${pastCount}\n• **आगामी दिनांकित इवेंट्स:** ${upcomingCount}\n• **वार्षिक मेला गतिविधियां (15–22 जनवरी):** ${activityCount}\n\nआप नीचे प्रमुख कार्यक्रम देख सकते हैं या सभी इवेंट्स ब्राउज़ कर सकते हैं।`
+        : `**Maghey Mela Event Summary (${totalCount} Total Programs)**\n\n• **Past Events (concluded):** ${pastCount}\n• **Upcoming Dated Concerts:** ${upcomingCount}\n• **Seasonal Mela Activities (15–22 Jan):** ${activityCount}\n\nExplore highlights below or browse the full Events schedule!`;
 
     const speech =
       activeLang === "hi"
@@ -813,11 +813,11 @@ RULES:
         const pastNoteEn = inv.pastEvents.length > 0 ? ` (Our ${inv.pastEvents.length} past concerts from Jan 2026 have already concluded.)` : "";
         const pastNoteHi = inv.pastEvents.length > 0 ? ` (जनवरी 2026 के ${inv.pastEvents.length} कॉन्सर्ट पूरे हो चुके हैं।)` : "";
         if (activeLang === "hi") {
-          directReply = `आगामी मौसमी मेला गतिविधियों (15–21 जनवरी) में **${names}** और अन्य प्रमुख आकर्षण शामिल हैं।${pastNoteHi} आप बीते कॉन्सर्ट या नीचे दिए गए कार्ड देख सकते हैं।`;
+          directReply = `आगामी मौसमी मेला गतिविधियों (15–22 जनवरी) में **${names}** और अन्य प्रमुख आकर्षण शामिल हैं।${pastNoteHi} आप बीते कॉन्सर्ट या नीचे दिए गए कार्ड देख सकते हैं।`;
           directSpeech = `आगामी मेले की मुख्य गतिविधियों में ${names} शामिल हैं।${pastNoteHi} नीचे उनके विवरण देख सकते हैं।`;
         } else {
-          directReply = `Upcoming seasonal festival activities (15–21 January) feature **${names}** and more!${pastNoteEn} Tap any card below for details or ask me about past concerts too.`;
-          directSpeech = `For upcoming seasonal festival activities, we have ${names}, and more running 15 to 21 January.${pastNoteEn} Check out the cards below!`;
+          directReply = `Upcoming seasonal festival activities (15–22 January) feature **${names}** and more!${pastNoteEn} Tap any card below for details or ask me about past concerts too.`;
+          directSpeech = `For upcoming seasonal festival activities, we have ${names}, and more running 15 to 22 January.${pastNoteEn} Check out the cards below!`;
         }
       } else {
         toolResultText = "NO_DATA_FOUND";
@@ -884,7 +884,7 @@ RULES:
       relatedEvents = events.slice(0, 4);
       if (events.length > 0) {
         toolResultText =
-          `Official Maghey Sankranti Mela Dates: 15th January – 21st January (7 days; daily events 6 AM – 10 PM; CM Gold Cup 5–21 Jan).\nSeasonal & Scheduled Highlights:\n` +
+          `Official Maghey Sankranti Mela Dates: 15th January – 22nd January (8 days; daily events 6 AM – 10 PM; CM Gold Cup 5–22 Jan).\nSeasonal & Scheduled Highlights:\n` +
           events
             .slice(0, 6)
             .map(
@@ -1019,11 +1019,11 @@ RULES:
 
     case "festival_dates_timings": {
       if (activeLang === "hi") {
-        directReply = `**मेला तिथियाँ और दैनिक समय (15–21 जनवरी)**\n\n• **मुख्य महोत्सव अवधि:** प्रतिवर्ष **15 जनवरी से 21 जनवरी** (7 दिवसीय उत्सव; फुटबॉल गोल्ड कप 5–21 जनवरी तक)\n• **दैनिक समय:** मुख्य गतिविधियां सुबह **6:00 AM से रात 10:00 PM** तक\n• **प्रमुख समय:** संध्या आरती **5:00–6:00 PM** · मेन स्टेज कॉन्सर्ट्स **6:00–10:00 PM** · फूड व मार्केट ज़ोन (24/7)`;
-        directSpeech = `माघे संक्रांति मेला 15 जनवरी से 21 जनवरी तक 7 दिनों के लिए आयोजित होता है। मुख्य कार्यक्रम सुबह 6 बजे से रात 10 बजे तक चलते हैं, संध्या आरती शाम 5 से 6 बजे और कॉन्सर्ट्स शाम 6 से 10 बजे तक होते हैं।`;
+        directReply = `**मेला तिथियाँ और दैनिक समय (15–22 जनवरी)**\n\n• **मुख्य महोत्सव अवधि:** प्रतिवर्ष **15 जनवरी से 22 जनवरी** (8 दिवसीय उत्सव; फुटबॉल गोल्ड कप 5–22 जनवरी तक)\n• **दैनिक समय:** मुख्य गतिविधियां सुबह **6:00 AM से रात 10:00 PM** तक\n• **प्रमुख समय:** संध्या आरती **5:00–6:00 PM** · मेन स्टेज कॉन्सर्ट्स **6:00–10:00 PM** · फूड व मार्केट ज़ोन (24/7)`;
+        directSpeech = `माघे संक्रांति मेला 15 जनवरी से 22 जनवरी तक 8 दिनों के लिए आयोजित होता है। मुख्य कार्यक्रम सुबह 6 बजे से रात 10 बजे तक चलते हैं, संध्या आरती शाम 5 से 6 बजे और कॉन्सर्ट्स शाम 6 से 10 बजे तक होते हैं।`;
       } else {
-        directReply = `**Official Festival Dates & Daily Hours**\n\n• **Festival Dates:** **15th January – 21st January** (7 days; CM's Gold Cup Football runs **5–21 Jan**)\n• **Daily Hours:** **6:00 AM – 10:00 PM**\n• **Key Timings:** Sandhya Aarati (**5:00–6:00 PM**) · Main Stage Concerts (**6:00–10:00 PM**) · Heritage, SARAS, Bangey Bazar & Food Court open daily (select stalls 24/7)`;
-        directSpeech = `Maghey Sankranti Mela runs for seven days from January 15th to 21st, with daily events from 6 AM to 10 PM, Sandhya Aarati from 5 to 6 PM, and headliner concerts from 6 to 10 PM.`;
+        directReply = `**Official Festival Dates & Daily Hours**\n\n• **Festival Dates:** **15th January – 22nd January** (8 days; CM's Gold Cup Football runs **5–22 Jan**)\n• **Daily Hours:** **6:00 AM – 10:00 PM**\n• **Key Timings:** Sandhya Aarati (**5:00–6:00 PM**) · Main Stage Concerts (**6:00–10:00 PM**) · Heritage, SARAS, Bangey Bazar & Food Court open daily (select stalls 24/7)`;
+        directSpeech = `Maghey Sankranti Mela runs for eight days from January 15th to 22nd, with daily events from 6 AM to 10 PM, Sandhya Aarati from 5 to 6 PM, and headliner concerts from 6 to 10 PM.`;
       }
       fallbackActions.push({ type: "navigate", route: "/events", label: activeLang === "hi" ? "कार्यक्रम देखें" : "Explore Events" });
       break;

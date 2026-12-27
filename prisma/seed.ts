@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { ALL_ACCOMMODATIONS } from "../lib/homestays-data";
+import { INITIAL_FOOTBALL_MATCHES } from "../lib/football-data";
 
 // Initialize Prisma client with adapter for v7
 const connectionString = process.env.DATABASE_URL;
@@ -82,7 +83,7 @@ async function main() {
         id: "1",
         title: "Maghey Sankranti Mela 2027",
         content:
-          "We are thrilled to announce Maghey Sankranti Mela 2027 from 15–21 January at Jorethang Nayabazar! Join us for cultural programs, concerts, and heritage festivities.",
+          "We are thrilled to announce Maghey Sankranti Mela 2027 from 15–22 January at Jorethang Nayabazar! Join us for cultural programs, concerts, and heritage festivities.",
         eventDate: new Date("2027-01-15"),
         updatedAt: new Date(),
       },
@@ -91,6 +92,27 @@ async function main() {
   } else {
     console.log(`📰 Preserving existing ${newsCount} news item(s).`);
   }
+
+  // Ensure the official Namchi Dec 26 Press Conference notice with link exists idempotently
+  const pressConfLink =
+    "https://www.facebook.com/Sikkimorganic/videos/namchi26-december-press-conference-spearheaded-by-mla-salghari-zoom-and-advisor-/1513971187360334/?mibextid=wwXIfr&rdid=RxJMc3JGPtKpUfoF";
+  await prisma.news.upsert({
+    where: { id: "press-conference-namchi-dec-26-2026" },
+    update: {
+      link: pressConfLink,
+    },
+    create: {
+      id: "press-conference-namchi-dec-26-2026",
+      title: "Press Conference on Maghey Sankranti Mela 2027 — Namchi",
+      content:
+        "Official press conference held on 26 December at Namchi, spearheaded by Hon’ble MLA of 08 Zoom–Salghari Constituency and Advisor, Shri Madan Cintury, briefing media on preparations, schedules, and arrangements for the 72nd Maghey Sankranti Mela 2027.\n\nWatch the full press conference video using the official link below.",
+      link: pressConfLink,
+      eventDate: new Date("2026-12-26T00:00:00.000Z"),
+      createdAt: new Date("2026-12-26T12:00:00.000Z"),
+      updatedAt: new Date(),
+    },
+  });
+  console.log("🎥 Upserted Namchi Dec 26 Press Conference news item with link.");
 
   // Seed deduplicated homestays & hotels (idempotent upsert by unique slug)
   for (let i = 0; i < ALL_ACCOMMODATIONS.length; i++) {
@@ -141,6 +163,52 @@ async function main() {
   );
   console.log(
     `🏨 Upserted ${ALL_ACCOMMODATIONS.length} accommodations (${totalSeededRooms} total rooms/cottages) with zero duplicates.`
+  );
+
+  // Seed 12th CM Gold Cup 2027 football fixtures (preserve any updated live scores/winners)
+  for (const m of INITIAL_FOOTBALL_MATCHES) {
+    await prisma.footballMatch.upsert({
+      where: { id: m.id },
+      update: {
+        round: m.round,
+        roundLabel: m.roundLabel,
+        bracket: m.bracket,
+        matchNumber: m.matchNumber,
+        dateLabel: m.dateLabel,
+        timeLabel: m.timeLabel,
+        matchDate: new Date(m.matchDate),
+        venue: m.venue,
+        sourceA: m.sourceA ?? null,
+        sourceB: m.sourceB ?? null,
+        sortOrder: m.sortOrder,
+      },
+      create: {
+        id: m.id,
+        round: m.round,
+        roundLabel: m.roundLabel,
+        bracket: m.bracket,
+        matchNumber: m.matchNumber,
+        dateLabel: m.dateLabel,
+        timeLabel: m.timeLabel,
+        matchDate: new Date(m.matchDate),
+        venue: m.venue,
+        teamA: m.teamA,
+        teamALoc: m.teamALoc ?? null,
+        teamB: m.teamB,
+        teamBLoc: m.teamBLoc ?? null,
+        sourceA: m.sourceA ?? null,
+        sourceB: m.sourceB ?? null,
+        status: m.status,
+        scoreA: m.scoreA,
+        scoreB: m.scoreB,
+        winnerSlot: m.winnerSlot,
+        statusNote: m.statusNote ?? null,
+        sortOrder: m.sortOrder,
+      },
+    });
+  }
+  console.log(
+    `⚽ Upserted ${INITIAL_FOOTBALL_MATCHES.length} 2027 Gold Cup football fixtures.`
   );
 
   console.log("✅ Database has been successfully seeded!");
