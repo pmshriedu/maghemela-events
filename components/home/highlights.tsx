@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Compass, Palette, Trophy, Utensils, Landmark } from "lucide-react";
 
@@ -85,10 +86,13 @@ export function Highlights() {
                   className="h-full rounded-2xl overflow-hidden bg-card border border-border/80 hover:border-amber-500/45 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1 flex flex-col"
                 >
                   <div className="relative aspect-[4/3] bg-amber-100 dark:bg-stone-900 overflow-hidden">
-                    <img
+                    <Image
                       src={highlight.image}
                       alt={highlight.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      quality={78}
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
                     <span

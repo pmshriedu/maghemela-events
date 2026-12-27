@@ -442,9 +442,13 @@ export default function EventsPage() {
             </div>
 
             <div className="bg-card rounded-2xl border border-border shadow-md overflow-hidden">
-              <img
+              <Image
                 src="/assets/zone-map/mapplot2027.jpg"
                 alt="Jorethang–Nayabazar Maghey Sankranti Mela 2027 Mela Venue Plot Map"
+                width={3536}
+                height={2277}
+                sizes="(max-width: 1024px) 100vw, 1152px"
+                quality={82}
                 className="w-full h-auto object-cover"
               />
             </div>

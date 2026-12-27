@@ -45,15 +45,16 @@ const BANNER_CONFETTI_COLORS = [
   "#38bdf8", // sky
 ];
 
-const BANNER_CONFETTI = Array.from({ length: 24 }, (_, i) => ({
+const BANNER_CONFETTI = Array.from({ length: 14 }, (_, i) => ({
   id: i,
-  left: ((i * 37 + 9) % 94) + 3,
+  left: ((i * 41 + 9) % 94) + 3,
   isRibbon: i % 2 === 0,
   size: i % 3 === 0 ? 9 : 6,
   color: BANNER_CONFETTI_COLORS[i % BANNER_CONFETTI_COLORS.length],
   duration: 4.2 + (i % 5) * 0.75,
   delay: (i % 6) * 0.45,
   drift: i % 2 === 0 ? 14 : -14,
+  desktopOnly: i % 2 === 1,
 }));
 
 export function Banner() {
@@ -119,7 +120,9 @@ export function Banner() {
         {BANNER_CONFETTI.map((p) => (
           <motion.span
             key={p.id}
-            className={p.isRibbon ? "rounded-xs" : "rounded-full"}
+            className={`${p.isRibbon ? "rounded-xs" : "rounded-full"} ${
+              p.desktopOnly ? "hidden sm:block" : ""
+            }`}
             style={{
               position: "absolute",
               left: `${p.left}%`,
@@ -195,6 +198,7 @@ export function Banner() {
                         fill
                         aria-hidden="true"
                         sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1152px"
+                        quality={40}
                         className="object-cover scale-110 blur-2xl opacity-45 pointer-events-none select-none"
                       />
 
@@ -205,6 +209,7 @@ export function Banner() {
                         fill
                         priority={index === 0}
                         sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1152px"
+                        quality={82}
                         className="object-contain select-none"
                       />
                     </div>

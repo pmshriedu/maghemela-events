@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import Image from "next/image";
 import { Film, Play, ExternalLink } from "lucide-react";
 
 const videos = [
@@ -72,10 +73,13 @@ export function Videos() {
                 className="block rounded-2xl overflow-hidden bg-card border border-border/80 hover:border-amber-500/45 shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-1"
               >
                 <div className="relative aspect-video overflow-hidden bg-stone-950">
-                  <img
+                  <Image
                     src={getYouTubeThumbnail(video.url)}
                     alt={video.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    fill
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                    quality={75}
+                    className="object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-black/35 group-hover:bg-black/45 transition-colors" />
                   <div className="absolute inset-0 flex items-center justify-center">

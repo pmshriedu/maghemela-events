@@ -134,6 +134,8 @@ export default function AboutPage() {
                 src="/assets/about/about.JPEG"
                 alt="Maghey Sankranti Mela - Sacred confluence of Rangeet and Rammam rivers"
                 fill
+                sizes="(max-width: 1024px) 100vw, 896px"
+                quality={78}
                 className="object-cover"
                 priority
               />

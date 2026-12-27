@@ -133,6 +133,8 @@ function AccommodationCard({
             <img
               src={accommodation.mainImage}
               alt={accommodation.name}
+              loading="lazy"
+              decoding="async"
               className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/15 to-transparent" />
@@ -363,6 +365,7 @@ function StayDetailsModal({
               <img
                 src={activePhoto}
                 alt={stay.name}
+                decoding="async"
                 className="absolute inset-0 h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/25" />
@@ -480,6 +483,8 @@ function StayDetailsModal({
                     <img
                       src={photoUrl}
                       alt={`${stay.name} photo ${idx + 1}`}
+                      loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover"
                     />
                   </button>

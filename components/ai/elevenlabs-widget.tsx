@@ -162,7 +162,7 @@ export function ElevenLabsWidget() {
       </div>
       <Script
         src="https://unpkg.com/@elevenlabs/convai-widget-embed"
-        strategy="afterInteractive"
+        strategy="lazyOnload"
         onLoad={() => {
           setTimeout(() => injectShadowStyles(), 100);
           setTimeout(() => injectShadowStyles(), 500);

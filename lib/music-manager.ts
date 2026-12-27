@@ -30,10 +30,10 @@ class MusicManager {
     if (this.initialized) return;
     this.initialized = true;
 
-    // Create audio element
+    // Defer downloading the 5.6MB audio track until the user taps play
     this.audio = new Audio("/assets/music/loop-music.mp3");
     this.audio.loop = true;
-    this.audio.preload = "auto";
+    this.audio.preload = "none";
     this.audio.volume = 0.7;
 
     // Restore current time from sessionStorage

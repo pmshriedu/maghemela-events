@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -509,11 +510,14 @@ export function FootballPortal({ initialMatches }: FootballPortalProps) {
 
   const DesktopBracketTree = () => (
     <div className="relative overflow-hidden min-w-[960px] rounded-3xl bg-gradient-to-br from-[#052312] via-[#0d4a25] to-[#063318] border border-emerald-400/35 p-5 sm:p-7 shadow-2xl">
-      <img
+      <Image
         src="/stadiumbg.jpg"
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-45 blur-[1px] scale-[1.02]"
+        fill
+        sizes="1152px"
+        quality={70}
+        className="pointer-events-none object-cover object-center opacity-45 blur-[1px] scale-[1.02]"
       />
       <div
         aria-hidden="true"
@@ -614,11 +618,15 @@ export function FootballPortal({ initialMatches }: FootballPortalProps) {
       {/* A. GREEN STADIUM CHAMPIONSHIP HERO SECTION */}
       <section className="relative overflow-hidden bg-gradient-to-br from-[#052312] via-[#0d4a25] to-[#063318] text-white py-12 sm:py-16 md:py-20 px-4 border-b border-emerald-400/30">
         {/* Crisp Lightly Blurred Green Stadium Turf Backdrop */}
-        <img
+        <Image
           src="/stadiumbg.jpg"
           alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-55 blur-[1px] scale-[1.02]"
+          fill
+          priority
+          sizes="100vw"
+          quality={70}
+          className="pointer-events-none object-cover object-center opacity-55 blur-[1px] scale-[1.02]"
         />
         <div
           aria-hidden="true"
@@ -868,9 +876,13 @@ export function FootballPortal({ initialMatches }: FootballPortalProps) {
             aria-label="Open full-size tournament fixtures poster"
             className="w-full block cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
           >
-            <img
+            <Image
               src={TOURNAMENT_INFO.posterUrl}
               alt="Official fixtures bracket poster of the 12th All India Chief Minister's Gold Cup Football Tournament 2027 at Jorethang Football Stadium, Sikkim (5 January to 22 January 2027)"
+              width={1170}
+              height={828}
+              sizes="100vw"
+              quality={85}
               className="w-full h-auto object-contain mx-auto block"
             />
           </button>

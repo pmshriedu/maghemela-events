@@ -192,6 +192,7 @@ export function Gallery() {
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(
     null
   );
+  const [showAllInPreview, setShowAllInPreview] = useState(false);
 
   const filteredPhotos = galleryPhotos.filter((photo) => {
     if (activeFilter === "all") return true;
@@ -202,6 +203,11 @@ export function Gallery() {
     if (activeFilter === "haat") return photo.category === "Haat & Stalls";
     return true;
   });
+
+  const visiblePhotos =
+    showAllInPreview || filteredPhotos.length <= 12
+      ? filteredPhotos
+      : filteredPhotos.slice(0, 12);
 
   const openModal = (index: number) => {
     setSelectedPhotoIndex(index);
@@ -281,6 +287,7 @@ export function Gallery() {
                   onClick={() => {
                     setActiveFilter(filter.id);
                     setSelectedPhotoIndex(null);
+                    setShowAllInPreview(false);
                   }}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-medium transition-all duration-200 cursor-pointer border whitespace-nowrap shrink-0 touch-manipulation ${
                     isActive
@@ -305,13 +312,17 @@ export function Gallery() {
           <div className="flex items-center justify-between text-xs text-muted-foreground mb-4 px-1">
             <span>
               Showing{" "}
-              <strong className="text-foreground">{filteredPhotos.length}</strong>{" "}
+              <strong className="text-foreground">{visiblePhotos.length}</strong>{" "}
+              of <strong className="text-foreground">{filteredPhotos.length}</strong>{" "}
               photo{filteredPhotos.length === 1 ? "" : "s"}
             </span>
             {activeFilter !== "all" && (
               <button
                 type="button"
-                onClick={() => setActiveFilter("all")}
+                onClick={() => {
+                  setActiveFilter("all");
+                  setShowAllInPreview(false);
+                }}
                 className="text-primary hover:underline font-semibold"
               >
                 Reset to all photos
@@ -321,7 +332,7 @@ export function Gallery() {
 
           {/* Gallery Grid */}
           <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
-            {filteredPhotos.map((photo, index) => (
+            {visiblePhotos.map((photo, index) => (
               <motion.div
                 key={`${photo.src}-${index}`}
                 initial={{ opacity: 0, scale: 0.96 }}
@@ -333,21 +344,12 @@ export function Gallery() {
                 }`}
                 onClick={() => openModal(index)}
               >
-                {photo.isPoster && (
-                  <Image
-                    src={photo.src}
-                    alt=""
-                    fill
-                    aria-hidden="true"
-                    sizes="(max-width: 640px) 50vw, 25vw"
-                    className="object-cover scale-110 blur-xl opacity-45 pointer-events-none"
-                  />
-                )}
                 <Image
                   src={photo.src || "/placeholder.svg"}
                   alt={photo.alt}
                   fill
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                  quality={75}
                   className={`${
                     photo.isPoster ? "object-contain p-1.5" : "object-cover"
                   } group-hover:scale-105 transition-transform duration-500`}
@@ -392,8 +394,17 @@ export function Gallery() {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2, duration: 0.5 }}
             viewport={{ once: true }}
-            className="text-center mt-8 sm:mt-12"
+            className="text-center mt-8 sm:mt-12 flex flex-wrap items-center justify-center gap-3"
           >
+            {!showAllInPreview && filteredPhotos.length > 12 && (
+              <button
+                type="button"
+                onClick={() => setShowAllInPreview(true)}
+                className="inline-flex items-center gap-2 px-6 py-3 sm:px-7 sm:py-3.5 bg-card text-foreground border border-border hover:border-amber-500/45 rounded-full font-semibold text-sm sm:text-base transition-all duration-200 shadow-xs"
+              >
+                <span>Show All {filteredPhotos.length} Photos</span>
+              </button>
+            )}
             <Link
               href="/gallery"
               className="inline-flex items-center gap-2 px-6 py-3 sm:px-8 sm:py-3.5 bg-gradient-to-r from-amber-600 to-orange-600 text-white rounded-full font-semibold text-sm sm:text-base hover:from-amber-700 hover:to-orange-700 transition-all duration-300 shadow-md hover:shadow-xl transform hover:-translate-y-0.5"

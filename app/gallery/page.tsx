@@ -382,21 +382,12 @@ export default function GalleryPage() {
                   onClick={() => openModal(index)}
                 >
                   <div className="relative aspect-[4/3] overflow-hidden">
-                    {image.isPoster && (
-                      <Image
-                        src={image.src}
-                        alt=""
-                        fill
-                        aria-hidden="true"
-                        sizes="(max-width: 640px) 50vw, 25vw"
-                        className="object-cover scale-110 blur-xl opacity-45 pointer-events-none"
-                      />
-                    )}
                     <Image
                       src={image.src}
                       alt={image.title}
                       fill
                       sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                      quality={75}
                       className={`${
                         image.isPoster
                           ? "object-contain p-1.5"

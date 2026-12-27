@@ -58,15 +58,16 @@ const CELEBRATION_COLORS = [
   "#fde047", // warm yellow
 ];
 
-const CONFETTI_PARTICLES = Array.from({ length: 34 }, (_, i) => ({
+const CONFETTI_PARTICLES = Array.from({ length: 18 }, (_, i) => ({
   id: i,
-  left: ((i * 29 + 7) % 96) + 2,
+  left: ((i * 37 + 7) % 96) + 2,
   size: i % 4 === 0 ? 10 : i % 3 === 0 ? 8 : 6,
   isRibbon: i % 3 === 0,
   color: CELEBRATION_COLORS[i % CELEBRATION_COLORS.length],
   duration: 4.5 + (i % 5) * 0.9,
-  delay: (i % 7) * 0.45,
+  delay: (i % 6) * 0.45,
   drift: i % 2 === 0 ? 18 : -18,
+  desktopOnly: i % 2 === 1,
 }));
 
 const FestiveCelebrationLayer = () => {
@@ -79,7 +80,7 @@ const FestiveCelebrationLayer = () => {
       <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-sky-500 via-amber-400 via-50% to-emerald-500 opacity-85 z-20" />
 
       {/* Warm Celebratory Ambient Glows */}
-      <div className="absolute -top-24 left-1/3 w-[480px] sm:w-[720px] h-[340px] rounded-full bg-amber-500/20 blur-[110px]" />
+      <div className="hidden sm:block absolute -top-24 left-1/3 w-[480px] sm:w-[720px] h-[340px] rounded-full bg-amber-500/20 blur-[110px]" />
       <div className="hidden md:block absolute top-1/3 -left-24 w-72 h-72 rounded-full bg-orange-500/15 blur-[95px]" />
       <div className="hidden md:block absolute bottom-1/4 -right-24 w-72 h-72 rounded-full bg-emerald-500/15 blur-[95px]" />
 
@@ -87,14 +88,15 @@ const FestiveCelebrationLayer = () => {
       {CONFETTI_PARTICLES.map((p) => (
         <motion.div
           key={p.id}
-          className={p.isRibbon ? "rounded-xs" : "rounded-full"}
+          className={`${p.isRibbon ? "rounded-xs" : "rounded-full"} ${
+            p.desktopOnly ? "hidden sm:block" : ""
+          }`}
           style={{
             position: "absolute",
             left: `${p.left}%`,
             width: p.isRibbon ? p.size * 0.55 : p.size,
             height: p.isRibbon ? p.size * 1.6 : p.size,
             background: p.color,
-            boxShadow: `0 0 8px ${p.color}66`,
           }}
           initial={{
             y: -24,
@@ -145,10 +147,25 @@ export default function Hero() {
     "/assets/herosection/drone4.mp4",
     "/assets/herosection/drone7.mp4",
   ];
+  const [loadedVideos, setLoadedVideos] = useState<number[]>([0]);
+
+  useEffect(() => {
+    const nextIdx = (currentVideoIndex + 1) % videos.length;
+    const prefetchTimer = setTimeout(() => {
+      setLoadedVideos((prev) =>
+        prev.includes(nextIdx) ? prev : [...prev, nextIdx]
+      );
+    }, 5500);
+    return () => clearTimeout(prefetchTimer);
+  }, [currentVideoIndex, videos.length]);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setCurrentVideoIndex((prevIndex) => (prevIndex + 1) % videos.length);
+      setCurrentVideoIndex((prevIndex) => {
+        const next = (prevIndex + 1) % videos.length;
+        setLoadedVideos((prev) => (prev.includes(next) ? prev : [...prev, next]));
+        return next;
+      });
     }, 8000);
     return () => clearInterval(interval);
   }, [videos.length]);
@@ -158,28 +175,33 @@ export default function Hero() {
       ref={containerRef}
       className="relative min-h-[74dvh] sm:min-h-[78dvh] lg:min-h-[82dvh] flex items-center justify-center overflow-hidden bg-stone-950"
     >
-      {/* Background Video Slideshow */}
+      {/* Background Video Slideshow (Progressive Loading — 1 active clip first instead of 4x 30MB downloads) */}
       <motion.div
         className="absolute inset-0 w-full h-full bg-stone-950"
         style={isClient ? { scale } : {}}
       >
-        {videos.map((videoSrc, index) => (
-          <motion.video
-            key={videoSrc}
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="auto"
-            className="absolute inset-0 w-full h-full object-cover"
-            initial={{ opacity: index === 0 ? 1 : 0 }}
-            animate={{ opacity: index === currentVideoIndex ? 1 : 0 }}
-            transition={{ duration: 2, ease: "easeInOut" }}
-          >
-            <source src={videoSrc} type="video/mp4" />
-            Your browser does not support the video tag.
-          </motion.video>
-        ))}
+        {videos.map((videoSrc, index) => {
+          if (!loadedVideos.includes(index)) return null;
+          return (
+            <motion.video
+              key={videoSrc}
+              autoPlay
+              loop
+              muted
+              playsInline
+              preload={index === 0 ? "metadata" : "none"}
+              poster={
+                index === 0 ? "/heritage-festival-celebration.jpg" : undefined
+              }
+              className="absolute inset-0 w-full h-full object-cover"
+              initial={{ opacity: index === 0 ? 1 : 0 }}
+              animate={{ opacity: index === currentVideoIndex ? 1 : 0 }}
+              transition={{ duration: 2, ease: "easeInOut" }}
+            >
+              <source src={videoSrc} type="video/mp4" />
+            </motion.video>
+          );
+        })}
         {/* Fallback background for mobile */}
         <div className="absolute inset-0 bg-[url('/heritage-festival-celebration.jpg')] bg-cover bg-center md:hidden" />
       </motion.div>
@@ -217,6 +239,8 @@ export default function Hero() {
                 alt="Maghey Sankranti Mela Logo"
                 width={96}
                 height={96}
+                sizes="(max-width: 640px) 72px, 96px"
+                quality={85}
                 className="object-contain drop-shadow-md w-18 h-18 sm:w-20 sm:h-20 lg:w-24 lg:h-24"
                 priority
               />
@@ -255,6 +279,8 @@ export default function Hero() {
                   alt="Maghey Sankranti Mela - Jorethang, Nayabazar, Namchi District, Sikkim"
                   width={1369}
                   height={970}
+                  sizes="(max-width: 640px) 270px, (max-width: 1024px) 448px, 576px"
+                  quality={85}
                   className="w-full h-auto object-contain drop-shadow-[0_14px_35px_rgba(0,0,0,0.7)] rounded-lg"
                   priority
                   style={{

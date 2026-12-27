@@ -22,24 +22,28 @@ import OfflineBanner from "@/components/common/offline-banner";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  display: "swap",
 });
 
 // Cursive font for special headings
 const dancingScript = Dancing_Script({
   subsets: ["latin"],
   variable: "--font-dancing",
+  display: "swap",
 });
 
 // Elegant serif font for hero titles
 const playfairDisplay = Playfair_Display({
   subsets: ["latin"],
   variable: "--font-playfair",
+  display: "swap",
 });
 
 // Royal/heritage font for special occasions
 const cinzel = Cinzel({
   subsets: ["latin"],
   variable: "--font-cinzel",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -164,6 +168,8 @@ export default function RootLayout({
     <html lang="en">
       <head>
         <link rel="manifest" href="/manifest.json" />
+        <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://unpkg.com" />
         <meta name="theme-color" content="#EA580C" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="default" />

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -86,6 +87,8 @@ export function HomestayCard({
             <img
               src={mainImage}
               alt={name}
+              loading="lazy"
+              decoding="async"
               className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
@@ -295,9 +298,12 @@ export function HomestayPreview() {
                 key={photo.src}
                 className="group relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden bg-amber-100 border border-border/70 shadow-xs"
               >
-                <img
+                <Image
                   src={photo.src}
                   alt={photo.alt}
+                  fill
+                  sizes="(max-width: 768px) 50vw, 33vw"
+                  quality={75}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-2.5 sm:p-3">

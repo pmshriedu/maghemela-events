@@ -334,12 +334,14 @@ export function Reels() {
                   ref={(el) => {
                     videoRefs.current[index] = el;
                   }}
-                  src={reel.src}
+                  src={
+                    Math.abs(index - currentReelIndex) <= 1 ? reel.src : undefined
+                  }
                   data-index={index}
                   className="w-full h-full object-cover"
                   muted={isMuted}
                   playsInline
-                  preload="metadata"
+                  preload={index === currentReelIndex ? "metadata" : "none"}
                   onLoadedData={() => {
                     if (index === currentReelIndex) {
                       setTimeout(() => playVideo(index), 100);

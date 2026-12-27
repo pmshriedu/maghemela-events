@@ -62,6 +62,8 @@ export async function BlogPreview() {
                       src={blog.coverImage || "/placeholder.svg"}
                       alt={blog.title}
                       fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      quality={75}
                       className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   </div>
