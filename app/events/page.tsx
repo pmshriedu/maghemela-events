@@ -136,7 +136,7 @@ export default function EventsPage() {
       time: "5pm-6pm",
       location: "River Confluence",
       description:
-        "Sacred evening prayers at the confluence of Rangeet and Rammam rivers with traditional rituals",
+        "Sacred evening Aarati with circling lamps, prayers, and devotional music at the Rangeet–Rammam confluence, led by the Mandir Committee and spiritual groups.",
       category: "Spiritual",
       group: "Spiritual & Culture",
       color: "from-orange-500 to-red-500",
@@ -149,7 +149,7 @@ export default function EventsPage() {
       time: "24/7",
       location: "Heritage Pavilion",
       description:
-        "Showcase of traditional arts, crafts, music, dance and cultural performances",
+        "Traditional Sikkimese dress, crafts, music, and folk dances paired with community stalls sharing village heritage and cultural stories.",
       category: "Cultural",
       group: "Spiritual & Culture",
       color: "from-amber-500 to-yellow-500",
@@ -162,7 +162,7 @@ export default function EventsPage() {
       time: "10:00 AM - 8:00 PM",
       location: "Main Stage",
       description:
-        "Competitive showcase of music and dance performances featuring local and regional talent",
+        "Finals showcase bringing Golden Feet, Golden Beat, and Golden Voice together on 18 January with live singing and dance acts into the evening.",
       category: "Cultural",
       group: "Spiritual & Culture",
       color: "from-yellow-500 to-orange-500",
@@ -175,7 +175,7 @@ export default function EventsPage() {
       time: "1:30 PM (Final 12:00 PM)",
       location: "Jorethang Football Stadium",
       description:
-        "16 teams competing in knockout football fixtures from 5 Jan to the Grand Final on 22 Jan 2027",
+        "16-team knockout championship from 5 January featuring quarter-finals (15–17 Jan), semi-finals (19–20 Jan), and the Grand Final on 22 January.",
       category: "Sports",
       group: "Sports & Adventure",
       color: "from-green-500 to-emerald-500",
@@ -189,7 +189,7 @@ export default function EventsPage() {
       time: "9:00 AM - 7:00 PM",
       location: "Agriculture Pavilion",
       description:
-        "Display of local agricultural produce, floriculture innovations and farming techniques",
+        "Terrace gardening, grafting demonstrations, floriculture displays, and Sikkim produce including oranges, tomatoes, avocados, and button mushrooms.",
       category: "Agriculture",
       group: "Trade & Stalls",
       color: "from-lime-500 to-green-500",
@@ -202,7 +202,7 @@ export default function EventsPage() {
       time: "8:00 AM - 6:00 PM",
       location: "Adventure Zone & Riverside",
       description:
-        "River rafting, camping, trekking, zip-lining and other adventure sports",
+        "Paragliding from Zoom Dara to the riverside bagar, Rangeet rafting, motorbiking, Zoom Rock Garden climbing demos, and proposed helicopter joyrides.",
       category: "Adventure",
       group: "Sports & Adventure",
       color: "from-teal-500 to-cyan-500",
@@ -215,7 +215,7 @@ export default function EventsPage() {
       time: "24/7",
       location: "Women's Pavilion",
       description:
-        "National scale women empowerment exhibition featuring SHGs and women entrepreneurs",
+        "Rural women self-help group exhibition offering locally prepared foods, handloom textiles, and village crafts directly from the makers.",
       category: "Empowerment",
       group: "Trade & Stalls",
       color: "from-purple-500 to-pink-500",
@@ -228,7 +228,7 @@ export default function EventsPage() {
       time: "24/7",
       location: "Main Festival Ground",
       description:
-        "Enhanced organic marketplace showcasing youth entrepreneurship and local products",
+        "Adults-only Stone Age Living evening hub featuring thatched bamboo huts, open-fire roasted meats, local dishes, karaoke, comedy, and live acts.",
       category: "Commerce",
       group: "Trade & Stalls",
       color: "from-blue-500 to-cyan-500",
@@ -241,7 +241,7 @@ export default function EventsPage() {
       time: "10am-10pm",
       location: "Business Pavilion",
       description:
-        "Networking event for startups, MSMEs, investors and business development",
+        "B2B networking forum connecting local producers and entrepreneurs with distributors, buyers, hospitality operators, and prospective investors.",
       category: "Business",
       group: "Trade & Stalls",
       color: "from-slate-500 to-gray-600",
@@ -254,7 +254,7 @@ export default function EventsPage() {
       time: "24/7",
       location: "Food Court & Stalls",
       description:
-        "Traditional and modern cuisine from Sikkim and neighboring regions",
+        "Traditional family recipes, seasonal ingredients, and contemporary kitchens serving authentic Sikkimese and regional dishes for families and friends.",
       category: "Culinary",
       group: "Food & Youth",
       color: "from-red-500 to-orange-500",
@@ -267,7 +267,7 @@ export default function EventsPage() {
       time: "10am - 12pm",
       location: "Youth Zone",
       description:
-        "Dedicated space for teenagers with gaming, music, dance and interactive activities",
+        "Gen Z youth hub between matches and evening concerts featuring live music, dance showcases, gaming, photography, and young creators' visual art.",
       category: "Youth",
       group: "Food & Youth",
       color: "from-violet-500 to-purple-500",
@@ -280,7 +280,7 @@ export default function EventsPage() {
       time: "10am-10pm",
       location: "Kids Area",
       description:
-        "Safe play area with rides, games, educational activities and entertainment for children",
+        "Family-friendly play zone combining rides, group games, hands-on craft workshops, and storytelling sessions for younger festival visitors.",
       category: "Family",
       group: "Food & Youth",
       color: "from-pink-500 to-rose-500",
@@ -293,7 +293,7 @@ export default function EventsPage() {
       time: "24/7",
       location: "Tourism Pavilion",
       description:
-        "Showcase of Sikkim's tourist destinations, travel packages and hospitality services",
+        "Five-day, four-night West Sikkim circuit showcase linking Jorethang with Zoom, Tatopani hot springs, Kitam Bird Sanctuary, Chisopani, and Chirbirey.",
       category: "Tourism",
       group: "Trade & Stalls",
       color: "from-sky-500 to-blue-500",
@@ -307,7 +307,7 @@ export default function EventsPage() {
       time: "10am-10pm",
       location: "Government Pavilion",
       description:
-        "Information and services from various government departments and public schemes",
+        "Departmental exhibits covering grafting, terrace gardening, fish breeds, local produce, and guidance on qualifying for public welfare schemes.",
       category: "Public Service",
       group: "Trade & Stalls",
       color: "from-indigo-500 to-blue-500",
@@ -321,7 +321,7 @@ export default function EventsPage() {
       time: "24/7",
       location: "Merchandise Stalls",
       description:
-        "Official festival merchandise, local handicrafts and souvenir shopping",
+        "Official festival merchandise, Bagarey Bazar riverside stalls beside the Rangeet, Housie venues, Meena Mela attractions near Akar Bridge, and crafts.",
       category: "Shopping",
       group: "Trade & Stalls",
       color: "from-emerald-500 to-teal-500",
@@ -334,7 +334,7 @@ export default function EventsPage() {
       time: "8am - 5pm",
       location: "Sports Ground",
       description:
-        "Traditional rural sports competitions, folk games and cultural sports activities",
+        "Traditional rural sports competitions and folk games alongside the Mela programme, sharing showcase days with the Gold Cup knockout stages.",
       category: "Traditional Sports",
       group: "Sports & Adventure",
       color: "from-orange-600 to-red-600",

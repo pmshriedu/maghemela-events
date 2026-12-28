@@ -2,7 +2,7 @@
   {
     "id": "act-1",
     "title": "Sandhya Aarati",
-    "description": "Sacred evening prayers at the confluence of Rangeet and Rangam rivers with traditional rituals",
+    "description": "Sacred evening Aarati with circling lamps, prayers, and devotional music at the Rangeet–Rammam confluence, led by the Mandir Committee and spiritual groups.",
     "date": "2027-01-15T00:00:00.000Z",
     "displayDate": "15-22 January",
     "time": "5pm-6pm",
@@ -14,7 +14,7 @@
   {
     "id": "act-2",
     "title": "Traditional Culture & Heritage Mela",
-    "description": "Showcase of traditional arts, crafts, music, dance and cultural performances",
+    "description": "Traditional Sikkimese dress, crafts, music, and folk dances paired with community stalls sharing village heritage and cultural stories.",
     "date": "2027-01-15T00:00:00.000Z",
     "displayDate": "15-22 January",
     "time": "24/7",
@@ -26,7 +26,7 @@
   {
     "id": "act-3",
     "title": "Golden Music & Dance Competition",
-    "description": "Competitive showcase of music and dance performances featuring local and regional talent",
+    "description": "Finals showcase bringing Golden Feet, Golden Beat, and Golden Voice together on 18 January with live singing and dance acts into the evening.",
     "date": "2027-01-15T00:00:00.000Z",
     "displayDate": "15-22 January",
     "time": "10:00 AM - 8:00 PM",
@@ -37,20 +37,20 @@
   },
   {
     "id": "act-4",
-    "title": "11th All India Chief Minister's Gold Cup Football Tournament",
-    "description": "AIFF-guided football tournament featuring local and regional teams",
-    "date": "2027-01-15T00:00:00.000Z",
+    "title": "12th All India Chief Minister's Gold Cup Football Tournament",
+    "description": "16-team knockout championship from 5 January featuring quarter-finals (15–17 Jan), semi-finals (19–20 Jan), and the Grand Final on 22 January.",
+    "date": "2027-01-05T00:00:00.000Z",
     "displayDate": "5-22 January",
-    "time": "11am-5pm",
-    "venueName": "Renovated Football Stadium",
+    "time": "1:30 PM (Final 12:00 PM)",
+    "venueName": "Jorethang Football Stadium",
     "category": "Sports",
-    "image": "https://www.magheymela.com/assets/gallery/eve/11th%20All%20India%20Chief%20Minister's%20Gold%20Cup%20Football%20Tournament.jpeg",
+    "image": "https://www.magheymela.com/footballbanner.jpeg",
     "isFestivalActivity": true
   },
   {
     "id": "act-5",
     "title": "Agriculture & Floriculture Exhibition",
-    "description": "Display of local agricultural produce, floriculture innovations and farming techniques",
+    "description": "Terrace gardening, grafting demonstrations, floriculture displays, and Sikkim produce including oranges, tomatoes, avocados, and button mushrooms.",
     "date": "2027-01-15T00:00:00.000Z",
     "displayDate": "15-22 January",
     "time": "9:00 AM - 7:00 PM",
@@ -62,7 +62,7 @@
   {
     "id": "act-6",
     "title": "Adventure & River Tourism Activities",
-    "description": "River rafting, camping, trekking, zip-lining and other adventure sports",
+    "description": "Paragliding from Zoom Dara to the riverside bagar, Rangeet rafting, motorbiking, Zoom Rock Garden climbing demos, and proposed helicopter joyrides.",
     "date": "2027-01-15T00:00:00.000Z",
     "displayDate": "15-22 January",
     "time": "8:00 AM - 6:00 PM",
@@ -74,7 +74,7 @@
   {
     "id": "act-7",
     "title": "SARAS Mela",
-    "description": "National scale women empowerment exhibition featuring SHGs and women entrepreneurs",
+    "description": "Rural women self-help group exhibition offering locally prepared foods, handloom textiles, and village crafts directly from the makers.",
     "date": "2027-01-15T00:00:00.000Z",
     "displayDate": "15-22 January",
     "time": "24/7",
@@ -86,7 +86,7 @@
   {
     "id": "act-8",
     "title": "Bangey Bazar 2.0",
-    "description": "Enhanced organic marketplace showcasing youth entrepreneurship and local products",
+    "description": "Adults-only Stone Age Living evening hub featuring thatched bamboo huts, open-fire roasted meats, local dishes, karaoke, comedy, and live acts.",
     "date": "2027-01-15T00:00:00.000Z",
     "displayDate": "15-22 January",
     "time": "24/7",
@@ -98,7 +98,7 @@
   {
     "id": "act-9",
     "title": "Investors Meet & Business Summit",
-    "description": "Networking event for startups, MSMEs, investors and business development",
+    "description": "B2B networking forum connecting local producers and entrepreneurs with distributors, buyers, hospitality operators, and prospective investors.",
     "date": "2027-01-15T00:00:00.000Z",
     "displayDate": "15-22 January",
     "time": "10am-10pm",
@@ -110,7 +110,7 @@
   {
     "id": "act-10",
     "title": "Food & Cuisine Festival",
-    "description": "Traditional and modern cuisine from Sikkim and neighboring regions",
+    "description": "Traditional family recipes, seasonal ingredients, and contemporary kitchens serving authentic Sikkimese and regional dishes for families and friends.",
     "date": "2027-01-15T00:00:00.000Z",
     "displayDate": "15-22 January",
     "time": "24/7",
@@ -122,7 +122,7 @@
   {
     "id": "act-11",
     "title": "Teen's Street",
-    "description": "Dedicated space for teenagers with gaming, music, dance and interactive activities",
+    "description": "Gen Z youth hub between matches and evening concerts featuring live music, dance showcases, gaming, photography, and young creators' visual art.",
     "date": "2027-01-15T00:00:00.000Z",
     "displayDate": "15-22 January",
     "time": "10am - 12pm",
@@ -134,7 +134,7 @@
   {
     "id": "act-12",
     "title": "Children's Fun Zone",
-    "description": "Safe play area with rides, games, educational activities and entertainment for children",
+    "description": "Family-friendly play zone combining rides, group games, hands-on craft workshops, and storytelling sessions for younger festival visitors.",
     "date": "2027-01-15T00:00:00.000Z",
     "displayDate": "15-22 January",
     "time": "10am-10pm",
@@ -146,7 +146,7 @@
   {
     "id": "act-13",
     "title": "Tourism Promotion & Destination Showcase",
-    "description": "Showcase of Sikkim's tourist destinations, travel packages and hospitality services",
+    "description": "Five-day, four-night West Sikkim circuit showcase linking Jorethang with Zoom, Tatopani hot springs, Kitam Bird Sanctuary, Chisopani, and Chirbirey.",
     "date": "2027-01-15T00:00:00.000Z",
     "displayDate": "15-22 January",
     "time": "24/7",
@@ -158,7 +158,7 @@
   {
     "id": "act-14",
     "title": "Government Services & Public Outreach Pavilion",
-    "description": "Information and services from various government departments and public schemes",
+    "description": "Departmental exhibits covering grafting, terrace gardening, fish breeds, local produce, and guidance on qualifying for public welfare schemes.",
     "date": "2027-01-15T00:00:00.000Z",
     "displayDate": "15-22 January",
     "time": "10am-10pm",
@@ -170,7 +170,7 @@
   {
     "id": "act-15",
     "title": "Merchandise",
-    "description": "Official festival merchandise, local handicrafts and souvenir shopping",
+    "description": "Official festival merchandise, Bagarey Bazar riverside stalls beside the Rangeet, Housie venues, Meena Mela attractions near Akar Bridge, and crafts.",
     "date": "2027-01-15T00:00:00.000Z",
     "displayDate": "15-22 January",
     "time": "24/7",
@@ -182,8 +182,8 @@
   {
     "id": "act-16",
     "title": "Rural Sports & Others",
-    "description": "Traditional rural sports competitions, folk games and cultural sports activities",
-    "date": "2027-01-15T00:00:00.000Z",
+    "description": "Traditional rural sports competitions and folk games alongside the Mela programme, sharing showcase days with the Gold Cup knockout stages.",
+    "date": "2027-01-05T00:00:00.000Z",
     "displayDate": "5-22 January",
     "time": "8am - 5pm",
     "venueName": "Sports Ground",
