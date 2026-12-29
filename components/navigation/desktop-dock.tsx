@@ -13,6 +13,7 @@ import {
   Info,
   Newspaper,
   Phone,
+  ShieldCheck,
   Trophy,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -36,6 +37,7 @@ const navItems: NavItem[] = [
   { href: "/gallery", icon: Camera, label: "Gallery", group: "explore" },
   { href: "/blogs", icon: BookOpen, label: "Blog", group: "explore" },
   { href: "/news", icon: Newspaper, label: "News", group: "explore" },
+  { href: "/duty-booths", icon: ShieldCheck, label: "Booths", group: "explore" },
   { href: "/contact", icon: Phone, label: "Contact", group: "explore" },
 ];
 

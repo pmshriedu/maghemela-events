@@ -15,6 +15,7 @@ import {
   LayoutGrid,
   Newspaper,
   Phone,
+  ShieldCheck,
   Trophy,
   X,
 } from "lucide-react";
@@ -65,6 +66,12 @@ const moreItems = [
     icon: Phone,
     label: "Contact",
     subtitle: "Committee & Helpline",
+  },
+  {
+    href: "/duty-booths",
+    icon: ShieldCheck,
+    label: "Mela Duty Booths",
+    subtitle: "Police Sectors I–V & 24×7 Contacts",
   },
 ];
 

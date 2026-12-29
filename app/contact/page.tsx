@@ -154,6 +154,13 @@ export default function ContactPage() {
                   <Mail className="h-4 w-4 text-primary" />
                   <span>contact@magheymela.in</span>
                 </a>
+                <Link
+                  href="/duty-booths"
+                  className="inline-flex items-center gap-2 min-h-[42px] px-5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors"
+                >
+                  <ShieldCheck className="h-4 w-4" />
+                  <span>Mela Duty Booths &amp; Police Help</span>
+                </Link>
               </div>
             </motion.div>
           </div>
