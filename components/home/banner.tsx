@@ -26,10 +26,18 @@ const BANNER_SLIDES: BannerSlide[] = [
     ctaLabel: "View Events",
   },
   {
-    id: "festival-banner",
-    src: "/assets/banner/banner.jpg",
-    alt: "Maghey Sankranti Mela Banner",
-    badge: "Official Festival Banner",
+    id: "banner-new-1",
+    src: "/assets/banner/bannernew1.jpg",
+    alt: "Welcome to Maghey Sankranti Mela 2027 featuring Kuma Sagar, Neha Kakkar & Istri's Band (15–22 Jan 2027)",
+    badge: "2027 Headline Performers",
+    href: "/events",
+    ctaLabel: "View Events",
+  },
+  {
+    id: "banner-new-2",
+    src: "/assets/banner/bannernew2.jpg",
+    alt: "Maghey Sankranti Mela 2027 Official Festival Banner — 15th to 22nd Jan 2027, Jorethang Nayabazar",
+    badge: "15–22 Jan · Official Banner",
     href: "/events",
     ctaLabel: "View Events",
   },
@@ -189,27 +197,17 @@ export function Banner() {
                   {BANNER_SLIDES.map((slide, index) => (
                     <div
                       key={slide.id}
-                      className="relative flex-[0_0_100%] min-w-0 aspect-[2.36/1] min-h-[160px] sm:min-h-[240px] md:min-h-[320px] lg:min-h-[390px] overflow-hidden"
+                      className="relative flex-[0_0_100%] min-w-0 aspect-[2.36/1] min-h-[160px] sm:min-h-[240px] md:min-h-[320px] lg:min-h-[390px] overflow-hidden bg-gradient-to-br from-[#2a1408] via-[#1b0d06] to-[#2e160a]"
                     >
-                      {/* Soft ambient color backdrop matching the poster */}
-                      <Image
-                        src={slide.src}
-                        alt=""
-                        fill
-                        aria-hidden="true"
-                        sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1152px"
-                        quality={40}
-                        className="object-cover scale-110 blur-2xl opacity-45 pointer-events-none select-none"
-                      />
-
-                      {/* Crisp Full-Width Banner Artwork */}
+                      {/* Single Optimized Full-Width Banner Artwork */}
                       <Image
                         src={slide.src}
                         alt={slide.alt}
                         fill
                         priority={index === 0}
+                        loading={index === 0 ? "eager" : "lazy"}
                         sizes="(max-width: 640px) 100vw, (max-width: 1280px) 92vw, 1152px"
-                        quality={82}
+                        quality={80}
                         className="object-contain select-none"
                       />
                     </div>

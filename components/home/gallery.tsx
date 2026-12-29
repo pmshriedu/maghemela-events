@@ -31,6 +31,14 @@ export interface GalleryPhoto {
 const galleryPhotos: GalleryPhoto[] = [
   // 1. Latest Additions
   {
+    src: "/assets/gallery/gallery2027new1.png",
+    alt: "Maghey Sankranti Mela 2027 Lineup & 16 Major Activities Poster",
+    category: "Entertainment",
+    period: "latest",
+    periodLabel: "Latest",
+    isPoster: true,
+  },
+  {
     src: "/magheimages/2027/1827ba85-d75d-4224-932f-3091a16f2677.JPG",
     alt: "Maghey Sankranti Mela — Save The Dates Poster (English)",
     category: "Community",
