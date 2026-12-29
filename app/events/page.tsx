@@ -72,7 +72,7 @@ const ZONE_LEGEND = [
   },
   {
     no: "8",
-    event: "Branded Shops",
+    event: "Generation Next Street",
     venue: "Middle Lane",
   },
   {
