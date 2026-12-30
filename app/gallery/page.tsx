@@ -24,13 +24,13 @@ interface GalleryItem {
 }
 
 const MAGHE_2027_FILES: GalleryItem[] = [
-  {
-    src: "/assets/gallery/gallery2027new1.png",
-    title: "72nd Maghey Sankranti Mela 2027 — Main Lineup & 16 Major Activities Poster",
-    category: "Entertainment",
-    year: "2027",
-    isPoster: true,
-  },
+  // {
+  //   src: "/assets/gallery/gallery2027new1.png",
+  //   title: "72nd Maghey Sankranti Mela 2027 — Main Lineup & 16 Major Activities Poster",
+  //   category: "Entertainment",
+  //   year: "2027",
+  //   isPoster: true,
+  // },
   {
     src: "/magheimages/2027/1827ba85-d75d-4224-932f-3091a16f2677.JPG",
     title: "72nd Edition Maghey Sankranti Mela 2027 — Save The Dates (15–22 Jan)",

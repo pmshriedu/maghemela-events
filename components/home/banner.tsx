@@ -25,14 +25,14 @@ const BANNER_SLIDES: BannerSlide[] = [
     href: "/events",
     ctaLabel: "View Events",
   },
-  {
-    id: "banner-new-1",
-    src: "/assets/banner/bannernew1.jpg",
-    alt: "Welcome to Maghey Sankranti Mela 2027 featuring Kuma Sagar, Neha Kakkar & Istri's Band (15–22 Jan 2027)",
-    badge: "2027 Headline Performers",
-    href: "/events",
-    ctaLabel: "View Events",
-  },
+  // {
+  //   id: "banner-new-1",
+  //   src: "/assets/banner/bannernew1.jpg",
+  //   alt: "Welcome to Maghey Sankranti Mela 2027 featuring Kuma Sagar, Neha Kakkar & Istri's Band (15–22 Jan 2027)",
+  //   badge: "2027 Headline Performers",
+  //   href: "/events",
+  //   ctaLabel: "View Events",
+  // },
   {
     id: "banner-new-2",
     src: "/assets/banner/bannernew2.jpg",

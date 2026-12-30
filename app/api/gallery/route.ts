@@ -13,7 +13,8 @@ export async function GET(request: NextRequest) {
   const category = searchParams.get("category");
   const limit = searchParams.get("limit") ? parseInt(searchParams.get("limit")!, 10) : undefined;
 
-  let items = [...GALLERY_ITEMS];
+  // Temporarily hide unfinalized gallery2027new1.png poster
+  let items = GALLERY_ITEMS.filter((item) => item.id !== "maghe-2027-new1");
 
   if (category && category !== "all") {
     const q = category.toLowerCase();
