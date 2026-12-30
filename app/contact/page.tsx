@@ -155,11 +155,11 @@ export default function ContactPage() {
                   <span>contact@magheymela.in</span>
                 </a>
                 <Link
-                  href="/duty-booths"
+                  href="/police"
                   className="inline-flex items-center gap-2 min-h-[42px] px-5 py-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors"
                 >
                   <ShieldCheck className="h-4 w-4" />
-                  <span>Mela Duty Booths &amp; Police Help</span>
+                  <span>Police Plan, Map &amp; Duty Booths</span>
                 </Link>
               </div>
             </motion.div>

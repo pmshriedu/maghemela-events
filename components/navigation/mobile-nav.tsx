@@ -68,10 +68,10 @@ const moreItems = [
     subtitle: "Committee & Helpline",
   },
   {
-    href: "/duty-booths",
+    href: "/police",
     icon: ShieldCheck,
-    label: "Mela Duty Booths",
-    subtitle: "Police Sectors I–V & 24×7 Contacts",
+    label: "Police & Booths",
+    subtitle: "Action Plan, Map & 24×7 Contacts",
   },
 ];
 

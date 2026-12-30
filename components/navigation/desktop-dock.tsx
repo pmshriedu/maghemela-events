@@ -37,7 +37,7 @@ const navItems: NavItem[] = [
   { href: "/gallery", icon: Camera, label: "Gallery", group: "explore" },
   { href: "/blogs", icon: BookOpen, label: "Blog", group: "explore" },
   { href: "/news", icon: Newspaper, label: "News", group: "explore" },
-  { href: "/duty-booths", icon: ShieldCheck, label: "Booths", group: "explore" },
+  { href: "/police", icon: ShieldCheck, label: "Police & Booths", group: "explore" },
   { href: "/contact", icon: Phone, label: "Contact", group: "explore" },
 ];
 
@@ -90,7 +90,7 @@ export function DesktopDock() {
         aria-label={item.label}
         aria-current={isActive ? "page" : undefined}
         className={cn(
-          "relative group flex items-center gap-2 px-3 py-2 lg:px-3.5 lg:py-2 rounded-full text-xs font-semibold transition-colors duration-200 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500",
+          "relative group flex items-center gap-1.5 xl:gap-2 px-3 py-2 lg:px-2.5 xl:px-3.5 rounded-full text-xs font-semibold transition-colors duration-200 select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500",
           isActive
             ? "text-white"
             : "text-stone-600 dark:text-stone-300 hover:text-amber-900 dark:hover:text-amber-200"
@@ -142,7 +142,7 @@ export function DesktopDock() {
         (isNearBottom || shouldHide) && "pointer-events-none"
       )}
     >
-      <div className="flex items-center gap-1 p-1.5 rounded-full bg-white/90 dark:bg-stone-950/90 backdrop-blur-xl border border-amber-900/12 dark:border-white/12 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.22)] ring-1 ring-black/5 dark:ring-white/5">
+      <div className="max-w-[calc(100vw-1.5rem)] flex items-center gap-1 p-1.5 rounded-full bg-white/90 dark:bg-stone-950/90 backdrop-blur-xl border border-amber-900/12 dark:border-white/12 shadow-[0_12px_40px_-10px_rgba(0,0,0,0.22)] ring-1 ring-black/5 dark:ring-white/5">
         <div className="flex items-center gap-0.5">
           {primaryItems.map(renderNavItem)}
         </div>

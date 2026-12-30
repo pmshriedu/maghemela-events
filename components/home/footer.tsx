@@ -19,6 +19,7 @@ const quickLinks = [
   { href: "/gallery", label: "Gallery" },
   { href: "/news", label: "News" },
   { href: "/blogs", label: "Blog" },
+  { href: "/police", label: "Police Plan" },
   { href: "/duty-booths", label: "Duty Booths" },
   { href: "/contact", label: "Contact" },
 ];

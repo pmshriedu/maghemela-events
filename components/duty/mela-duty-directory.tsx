@@ -96,7 +96,11 @@ function OfficerContactRow({
   );
 }
 
-export function MelaDutyDirectory() {
+export function MelaDutyDirectory({
+  embedded = false,
+}: {
+  embedded?: boolean;
+}) {
   const [searchQuery, setSearchQuery] = useState("");
   const [activeTab, setActiveTab] = useState<CategoryTab>("all");
   const [shiftFilter, setShiftFilter] = useState<ShiftFilter>("all");
@@ -233,75 +237,97 @@ export function MelaDutyDirectory() {
     filteredStationGroups.length > 0 ||
     showIrBnThana;
 
+  const WrapperTag = embedded ? "div" : "main";
+
   return (
-    <main className="min-h-screen bg-gradient-to-b from-background via-muted/15 to-background pb-28 md:pb-16">
+    <WrapperTag
+      className={
+        embedded
+          ? "w-full"
+          : "min-h-screen bg-gradient-to-b from-background via-muted/15 to-background pb-28 md:pb-16"
+      }
+    >
       {/* Hero Header */}
-      <section className="relative pt-8 pb-8 sm:pt-12 sm:pb-12 px-4 bg-gradient-to-br from-amber-500/12 via-orange-500/6 to-emerald-500/10 border-b border-border/60">
-        <div className="container mx-auto max-w-6xl">
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
-            <Link href="/contact">
-              <Button
-                variant="ghost"
-                size="sm"
-                className="rounded-full gap-1.5 text-muted-foreground hover:text-foreground"
-              >
-                <ArrowLeft className="h-4 w-4" />
-                <span>Back to Contact</span>
-              </Button>
-            </Link>
-
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/12 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-semibold">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              <span>
-                Active IST Window: {SHIFT_META[liveShift].label} (
-                {SHIFT_META[liveShift].timing})
-              </span>
-            </div>
-          </div>
-
-          <div className="max-w-3xl space-y-3">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-card/90 border border-border text-xs font-semibold text-primary">
-              <ShieldCheck className="h-3.5 w-3.5" />
-              <span>Public Safety, Traffic &amp; 24×7 Police Assistance</span>
-            </div>
-
-            <h1 className="text-3xl sm:text-5xl font-bold font-playfair tracking-tight text-foreground">
-              Mela Duty Booths &amp; Sectors
-            </h1>
-
-            <p className="text-sm sm:text-base md:text-lg text-muted-foreground leading-relaxed">
-              Verified sector officers, 12 police assistance booths, Female QRT,
-              highway patrolling teams, and Thana control contacts across
-              Jorethang Nayabazar. Tap any number to call directly.
-            </p>
-          </div>
-
-          {/* Quick Summary Stats */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5 mt-6">
-            {[
-              { label: "Police Sectors", value: "5 Sectors", sub: "I through V" },
-              { label: "Assistance Booths", value: "12 Booths", sub: "Plus Main Venue" },
-              { label: "24×7 Duty Shifts", value: "3 Shifts", sub: "09:00 · 17:00 · 01:00" },
-              { label: "Special Units", value: "QRT & Patrols", sub: "Female QRT + IRBn" },
-            ].map((stat) => (
-              <div
-                key={stat.label}
-                className="rounded-2xl bg-card/90 backdrop-blur-xs border border-border/80 px-3.5 py-3 shadow-2xs"
-              >
-                <div className="text-[11px] font-medium text-muted-foreground">
-                  {stat.label}
-                </div>
-                <div className="text-base sm:text-lg font-bold text-foreground font-playfair mt-0.5">
-                  {stat.value}
-                </div>
-                <div className="text-[11px] text-amber-700 dark:text-amber-300 font-medium">
-                  {stat.sub}
-                </div>
+      {!embedded && (
+        <section className="relative pt-8 pb-8 sm:pt-12 sm:pb-12 px-4 bg-gradient-to-br from-amber-500/12 via-orange-500/6 to-emerald-500/10 border-b border-border/60">
+          <div className="container mx-auto max-w-6xl">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <Link href="/contact">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="rounded-full gap-1.5 text-muted-foreground hover:text-foreground"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                    <span>Back to Contact</span>
+                  </Button>
+                </Link>
+                <Link href="/police">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="rounded-full gap-1.5 border-amber-500/35 bg-card/80 text-amber-800 dark:text-amber-300"
+                  >
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                    <span>Police Action Plan &amp; Map</span>
+                  </Button>
+                </Link>
               </div>
-            ))}
+
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/12 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 text-xs font-semibold">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span>
+                  Active IST Window: {SHIFT_META[liveShift].label} (
+                  {SHIFT_META[liveShift].timing})
+                </span>
+              </div>
+            </div>
+
+            <div className="max-w-3xl space-y-3">
+              <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-card/90 border border-border text-xs font-semibold text-primary">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                <span>Public Safety, Traffic &amp; 24×7 Police Assistance</span>
+              </div>
+
+              <h1 className="text-3xl sm:text-5xl font-bold font-playfair tracking-tight text-foreground">
+                Mela Duty Booths &amp; Sectors
+              </h1>
+
+              <p className="text-sm sm:text-base md:text-lg text-muted-foreground leading-relaxed">
+                Verified sector officers, 12 police assistance booths, Female QRT,
+                highway patrolling teams, and Thana control contacts across
+                Jorethang Nayabazar. Tap any number to call directly.
+              </p>
+            </div>
+
+            {/* Quick Summary Stats */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5 mt-6">
+              {[
+                { label: "Police Sectors", value: "5 Sectors", sub: "I through V" },
+                { label: "Assistance Booths", value: "12 Booths", sub: "Plus Main Venue" },
+                { label: "24×7 Duty Shifts", value: "3 Shifts", sub: "09:00 · 17:00 · 01:00" },
+                { label: "Special Units", value: "QRT & Patrols", sub: "Female QRT + IRBn" },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className="rounded-2xl bg-card/90 backdrop-blur-xs border border-border/80 px-3.5 py-3 shadow-2xs"
+                >
+                  <div className="text-[11px] font-medium text-muted-foreground">
+                    {stat.label}
+                  </div>
+                  <div className="text-base sm:text-lg font-bold text-foreground font-playfair mt-0.5">
+                    {stat.value}
+                  </div>
+                  <div className="text-[11px] text-amber-700 dark:text-amber-300 font-medium">
+                    {stat.sub}
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Sticky Filter & Search Control Bar */}
       <section className="sticky top-0 z-30 bg-background/90 backdrop-blur-xl border-b border-border/70 py-3.5 px-4 shadow-2xs">
@@ -892,6 +918,6 @@ export function MelaDutyDirectory() {
           </div>
         </div>
       </section>
-    </main>
+    </WrapperTag>
   );
 }
