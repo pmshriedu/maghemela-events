@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { useState, useRef, useEffect } from "react";
 import {
+  BedDouble,
   ChevronLeft,
   ChevronRight,
   Clapperboard,
@@ -13,6 +14,27 @@ import {
 import Link from "next/link";
 
 const reels = [
+  {
+    src: "/assets/shorts-video/2027/apun-ko-garden-homestay.mp4",
+    title: "Apun Ko Garden Homestay",
+    tag: "2027 · Stay",
+    description:
+      "Accommodation stay along the connecting Zoom, Tatopani & Rock Garden circuit near Jorethang",
+  },
+  {
+    src: "/assets/shorts-video/2027/riverside-eco-homestay.mp4",
+    title: "Riverside Eco Homestay",
+    tag: "2027 · Stay",
+    description:
+      "Scenic Rangeet riverside eco-homestay connecting Jorethang Mela with Tatopani & Rock Garden",
+  },
+  {
+    src: "/assets/shorts-video/2027/wayside-amenity.mp4",
+    title: "Wayside Amenity (Zoom)",
+    tag: "2027 · Stay",
+    description:
+      "Cottage accommodation at Zoom Wayside Amenity serving visitors along the Zoom, Rock Garden & Tatopani route",
+  },
   {
     src: "/assets/shorts-video/maghe-mela-jan10-reel.mp4",
     title: "Maghe Mela Highlights",
@@ -162,8 +184,8 @@ export function Reels() {
             Mela Shorts &amp; Adventures
           </h2>
           <p className="text-sm sm:text-base md:text-lg text-muted-foreground max-w-2xl mx-auto text-balance leading-relaxed">
-            Experience Mela Shorts featuring vibrant festival moments and
-            nearby eco-tourism adventures across West Sikkim
+            Watch 2027 stay spotlights around Zoom, Tatopani &amp; Rock Garden
+            alongside vibrant festival moments and eco-tourism trails
           </p>
         </motion.div>
 
@@ -261,13 +283,13 @@ export function Reels() {
           <div className="lg:col-span-7 space-y-6">
             <div>
               <h3 className="text-3xl font-bold mb-3 font-playfair text-foreground">
-                Discover Mela Shorts &amp; Adventures
+                Connecting Stays &amp; Mela Adventures
               </h3>
               <p className="text-base text-muted-foreground leading-relaxed">
-                From sacred riverbank celebrations and folk showcases to
-                Kitam Bird Sanctuary, Tatopani Hot Springs, and scenic Chakhung
-                trails—explore West Sikkim&apos;s finest experiences alongside
-                Maghey Sankranti Mela.
+                Explore verified homestays and wayside cottages in nearby
+                connecting areas including <strong>Zoom</strong>,{" "}
+                <strong>Tatopani</strong>, and <strong>Zoom Rock Garden</strong>,
+                alongside Kitam Bird Sanctuary and Chakhung trails.
               </p>
             </div>
 
@@ -290,13 +312,17 @@ export function Reels() {
                         {reel.title}
                       </span>
                       <span
-                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
                           isSelected
                             ? "bg-amber-600 text-white"
-                            : "bg-muted text-muted-foreground"
+                            : reel.tag
+                              ? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25"
+                              : "bg-muted text-muted-foreground"
                         }`}
                       >
-                        {isSelected ? "Playing" : `0${idx + 1}`}
+                        {isSelected
+                          ? "Playing"
+                          : reel.tag || String(idx + 1).padStart(2, "0")}
                       </span>
                     </div>
                     <p className="text-[11px] text-muted-foreground line-clamp-1">
@@ -307,10 +333,17 @@ export function Reels() {
               })}
             </div>
 
-            <div className="pt-2">
+            <div className="pt-2 flex flex-wrap items-center gap-3">
+              <Link
+                href="/homestays"
+                className="inline-flex items-center gap-2 px-6 py-3.5 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
+              >
+                <BedDouble className="w-4 h-4" />
+                <span>Explore Stays &amp; Homestays</span>
+              </Link>
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 px-7 py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
+                className="inline-flex items-center gap-2 px-6 py-3.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold rounded-full shadow-lg hover:shadow-xl transition-all duration-300"
               >
                 <MessageSquare className="w-4 h-4" />
                 <span>Inquire About Adventures</span>
@@ -369,6 +402,11 @@ export function Reels() {
 
                 <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-2 z-10">
                   <div className="text-white flex-1 min-w-0">
+                    {reel.tag && (
+                      <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-amber-300 mb-0.5">
+                        {reel.tag}
+                      </span>
+                    )}
                     <h3 className="text-base font-bold">{reel.title}</h3>
                     <p className="text-xs text-white/85 mt-0.5 line-clamp-2">
                       {reel.description}
@@ -391,10 +429,17 @@ export function Reels() {
             Swipe inside frame to watch all {reels.length} shorts
           </p>
 
-          <div className="text-center mt-5">
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+            <Link
+              href="/homestays"
+              className="inline-flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-amber-600 to-orange-600 text-white text-sm font-semibold rounded-full shadow-lg hover:shadow-xl transition-all"
+            >
+              <BedDouble className="w-4 h-4" />
+              <span>Explore Stays</span>
+            </Link>
             <Link
               href="/contact"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-sm font-semibold rounded-full shadow-lg hover:shadow-xl transition-all"
+              className="inline-flex items-center gap-2 px-5 py-3 bg-gradient-to-r from-emerald-600 to-teal-600 text-white text-sm font-semibold rounded-full shadow-lg hover:shadow-xl transition-all"
             >
               <MessageSquare className="w-4 h-4" />
               <span>Inquire About Adventures</span>
